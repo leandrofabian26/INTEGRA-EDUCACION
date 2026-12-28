@@ -120,7 +120,8 @@ export const temas: Tema[] = [
         "Pide permiso antes de publicar fotos de otros.",
       ],
     },
-    comoSeJuega: "Estamos preparando el juego de este nivel.",
+    comoSeJuega: "Aguanta 5 minutos en la selva mientras llegan virus, spyware y otros enemigos que quieren tus datos. Recoge palabras que protegen para tener más poder. Cada minuto hay una pausa con una pregunta.",
+    juego: "/juegos/datos",
   },
   {
     id: "desinformacion",

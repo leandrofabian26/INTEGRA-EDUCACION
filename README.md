@@ -4,8 +4,8 @@ Juegos de ciudadanía digital y autocuidado en línea para niños y niñas de gr
 
 ## Estado
 
-- **Listo:** identidad de la app, acceso de estudiantes, zona del docente, funcionamiento sin internet, puntos, insignias y los juegos de las dos primeras secciones (ciberacoso y desconocidos en los videojuegos).
-- **Siguiente:** un juego para cada una de las otras secciones (`src/content/temas.ts`): datos personales y noticias falsas.
+- **Listo:** identidad de la app, acceso de estudiantes, zona del docente, funcionamiento sin internet, puntos, insignias y los juegos de las tres primeras secciones (ciberacoso, desconocidos en los videojuegos y datos personales).
+- **Siguiente:** el juego de la última sección (`src/content/temas.ts`): noticias falsas.
 
 ## Niveles
 
@@ -26,6 +26,16 @@ Juego en 3D de 10 niveles (`/juegos/desconocidos`). Los obstáculos llevan escri
 - Reglas: `src/lib/rio.ts`. Siempre queda un camino libre.
 - Dibujo en 3D (Three.js): `src/juego3d/`. Se carga solo al entrar al juego y baja la nitidez si el equipo va lento.
 - Para revisar todos los niveles sin pasarlos, en desarrollo: `/juegos/desconocidos?prueba`.
+
+## La selva de los datos: mis datos personales
+
+Juego en 2D de un solo nivel (`/juegos/datos`): hay que aguantar 5 minutos mientras llegan cada vez más enemigos, y más fuertes. Se dispara solo; el estudiante se mueve con las flechas, con W A S D o con el dedo. Las palabras que protegen dan poderes. Cada minuto hay una pausa con una actividad al azar; si se equivoca ve la respuesta correcta y sigue, sin perder nada.
+
+- Glosarios y las 50 actividades: `src/content/selva.ts`.
+- Reglas, puntos y escogencia de actividades: `src/lib/selva.ts`. No se repite una actividad hasta que hayan salido todas las de su clase.
+- Enemigos, poderes y dificultad: `src/juego2d/mundo.ts`. No dibuja, así que se puede simular sin pantalla.
+- Dibujos y pantalla: `src/juego2d/dibujos.ts` y `escenaSelva.ts`. Hay un máximo de 130 enemigos (70 en modo ligero) y baja solo si el equipo va lento.
+- Para revisar una parte avanzada, en desarrollo: `/juegos/datos?prueba=200` empieza en el segundo 200.
 
 ## Diseño
 

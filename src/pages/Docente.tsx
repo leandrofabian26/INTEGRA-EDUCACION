@@ -8,8 +8,9 @@ import CampoClave from "@/components/CampoClave";
 import MensajeError from "@/components/MensajeError";
 import PantallaAcceso from "@/components/layout/PantallaAcceso";
 import { palabrasCiberacoso } from "@/content/palabrasCiberacoso";
-import { insignias, insigniasRio } from "@/content/insignias";
+import { insignias, insigniasRio, insigniasSelva } from "@/content/insignias";
 import { nivelesRio } from "@/content/rio";
+import { enReloj } from "@/lib/selva";
 import {
   accesoDisponible, cambiarClave, crearDocente, eventosACSV, hayDocente, leerEventos, listarProgresos, listarUsuarios, registrarEvento, validarDocente, type FilaJuego, type Usuario,
 } from "@/lib/almacen";
@@ -84,6 +85,8 @@ function PanelDocente() {
     if (!filas.length) return ["Todavía no ha jugado."];
     return filas.map((s) => s.juego === "desconocidos"
       ? `Desconocidos: ${s.puntos} puntos · ${s.superados} de ${nivelesRio.length} niveles superados · insignias: ${s.insignias.length} de ${insigniasRio.length}`
+      : s.juego === "datos"
+      ? `Mis datos personales: ${s.puntos} puntos · respuestas correctas: ${s.acertadas} de ${s.respondidas} · mejor tiempo: ${enReloj(s.mejorTiempo)} · insignias: ${s.insignias.length} de ${insigniasSelva.length}`
       : `Ciberacoso: ${s.puntos} puntos · ${s.partida?.encontradas.length ?? 0} de ${palabrasCiberacoso.length} parejas en su juego actual · juegos terminados: ${s.completados} · insignias: ${s.insignias.length} de ${insignias.length}`);
   };
 

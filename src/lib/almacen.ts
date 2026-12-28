@@ -8,6 +8,7 @@
 import { openDB, type DBSchema, type IDBPDatabase } from "idb";
 import { progresoVacio, type ProgresoJuego } from "./memoria";
 import { progresoRioVacio, type ProgresoRio } from "./rio";
+import { progresoSelvaVacio, type ProgresoSelva } from "./selva";
 import { errorDeClave, errorDeUsuario, normalizarUsuario } from "./acceso";
 
 type Secreto = { sal: string; claveHash: string; fallos: number; bloqueadoHasta: number };
@@ -16,9 +17,9 @@ export type Evento = { id?: number; usuario: string; tipo: string; detalle: stri
 export type Resultado = { ok: true } | { ok: false; error: string };
 
 /* Lo que guarda cada juego. */
-type Progresos = { ciberacoso: ProgresoJuego; desconocidos: ProgresoRio };
+type Progresos = { ciberacoso: ProgresoJuego; desconocidos: ProgresoRio; datos: ProgresoSelva };
 export type FilaJuego = { [J in keyof Progresos]: Progresos[J] & { clave: string; usuario: string; juego: J } }[keyof Progresos];
-const vacios: { [J in keyof Progresos]: () => Progresos[J] } = { ciberacoso: progresoVacio, desconocidos: progresoRioVacio };
+const vacios: { [J in keyof Progresos]: () => Progresos[J] } = { ciberacoso: progresoVacio, desconocidos: progresoRioVacio, datos: progresoSelvaVacio };
 
 interface Esquema extends DBSchema {
   usuarios: { key: string; value: Usuario };
