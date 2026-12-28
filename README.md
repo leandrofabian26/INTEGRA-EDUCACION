@@ -1,6 +1,6 @@
 # Navega Seguro
 
-Simulador de toma de decisiones sobre ciudadanía digital y autocuidado en línea, para estudiantes de grado 6 de San José del Guaviare. Hace parte de un proyecto de investigación acción de la Maestría en Educación, Corporación Universitaria Iberoamericana.
+Juegos de ciudadanía digital y autocuidado en línea para niños y niñas de grado sexto, de 11 a 13 años aproximadamente, de una institución educativa de San José del Guaviare. Hace parte de un proyecto de investigación acción de la Maestría en Educación, Corporación Universitaria Iberoamericana.
 
 ## Estado
 
