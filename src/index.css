@@ -6,7 +6,7 @@
 @tailwind utilities;
 
 /*
-  INTEGRA — hoja base.
+  Navega Seguro — hoja base.
   Un solo tema (claro, alto contraste). El tamaño de letra se controla con
   la variable --escala, que ajusta el control "A− / A+" de la cabecera.
 */
@@ -14,26 +14,26 @@
   :root {
     --escala: 1;
 
-    --background: 46 100% 98%;      /* papel  #FFFDF7 */
+    --background: 195 60% 97%;      /* espuma */
     --foreground: 0 0% 10%;         /* tinta  #1A1A1A */
     --card: 0 0% 100%;
     --card-foreground: 0 0% 10%;
     --popover: 0 0% 100%;
     --popover-foreground: 0 0% 10%;
-    --primary: 213 65% 33%;         /* río    #1D4E89 */
+    --primary: 197 90% 26%;         /* mar    #075A7E */
     --primary-foreground: 0 0% 100%;
-    --secondary: 213 50% 93%;       /* río claro */
+    --secondary: 195 55% 91%;       /* mar claro */
     --secondary-foreground: 0 0% 10%;
-    --muted: 42 45% 94%;            /* arena claro */
+    --muted: 195 45% 94%;
     --muted-foreground: 0 0% 25%;   /* #404040 — nunca gris claro */
-    --accent: 42 45% 94%;
+    --accent: 195 45% 94%;
     --accent-foreground: 0 0% 10%;
     --destructive: 0 70% 35%;
     --destructive-foreground: 0 0% 100%;
-    --border: 42 32% 85%;           /* arena  #E6DFCE */
+    --border: 196 30% 80%;
     --input: 0 0% 45%;              /* borde de campos bien visible */
-    --ring: 213 65% 33%;
-    --radius: 0.5rem;
+    --ring: 197 90% 26%;
+    --radius: 0.75rem;
   }
 
   * { @apply border-border; }
@@ -73,7 +73,7 @@
 @layer components {
   /* Botón grande de acción principal: uno por pantalla */
   .btn-principal {
-    @apply inline-flex items-center justify-center gap-3 rounded-lg bg-primary text-primary-foreground font-bold px-6 min-h-[3.25rem] text-[1.1rem] border-2 border-primary no-underline hover:bg-[#163d6b] hover:border-[#163d6b];
+    @apply inline-flex items-center justify-center gap-3 rounded-lg bg-primary text-primary-foreground font-bold px-6 min-h-[3.25rem] text-[1.1rem] border-2 border-primary no-underline hover:bg-[#05425d] hover:border-[#05425d];
   }
   .btn-secundario {
     @apply inline-flex items-center justify-center gap-3 rounded-lg bg-card text-primary font-bold px-6 min-h-[3.25rem] text-[1.1rem] border-2 border-primary no-underline hover:bg-secondary;

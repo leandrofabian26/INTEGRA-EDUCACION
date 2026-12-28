@@ -7,9 +7,9 @@ export function useSesion() {
   const [cargando, setCargando] = useState(true);
 
   useEffect(() => {
-    const correo = sesionActual();
-    if (!correo) { setCargando(false); return; }
-    obtenerUsuario(correo).then((u) => { setUsuario(u ?? null); setCargando(false); });
+    const actual = sesionActual();
+    if (!actual) { setCargando(false); return; }
+    obtenerUsuario(actual).then((u) => { setUsuario(u ?? null); setCargando(false); });
   }, []);
 
   return { usuario, cargando };

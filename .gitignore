@@ -12,7 +12,7 @@ dist
 dist-ssr
 *.local
 
-# Credenciales locales (Supabase, etc.)
+# Credenciales locales
 .env
 .env.*
 !.env.example

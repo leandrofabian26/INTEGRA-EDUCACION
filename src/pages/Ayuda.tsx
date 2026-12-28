@@ -3,18 +3,17 @@ import PageHeader from "@/components/layout/PageHeader";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
 const preguntas = [
-  { p: "¿Qué pasa si no hay internet?", r: "INTEGRA sigue funcionando. Los módulos, el foro y su avance quedan guardados en este computador. Arriba a la derecha siempre se ve si hay conexión o no. Cuando vuelve la señal, lo que escribió en el foro se envía a los colegas y aparece un aviso." },
-  { p: "¿Puedo usar INTEGRA en otro computador?", r: "Su cuenta y su avance quedan guardados en el computador donde los creó. Si cambia de equipo, cree la cuenta de nuevo allí; en la próxima versión el avance viajará con usted cuando haya señal." },
-  { p: "Me equivoqué en un paso. ¿Dañé algo?", r: "No. En INTEGRA no se puede dañar nada. Puede repetir cualquier paso las veces que quiera con el botón «Repetir este paso»." },
-  { p: "La letra se ve muy pequeña.", r: "Arriba a la derecha están los botones A− y A+. Toque A+ hasta que lea con comodidad. El tamaño queda guardado." },
-  { p: "El computador se bloqueó o no responde.", r: "Espere un minuto. Si sigue igual, mantenga presionado el botón de encendido unos 10 segundos hasta que se apague, espere y vuelva a encenderlo. Su avance en INTEGRA no se pierde." },
-  { p: "¿A quién le pregunto si me trabo?", r: "Escriba en el Foro; los colegas de la sede y el acompañante del proyecto responden. También puede pedir ayuda en la próxima jornada presencial." },
+  { p: "Olvidé mi clave. ¿Qué hago?", r: "Cuéntale a tu docente. Puede ponerte una clave nueva en este mismo equipo." },
+  { p: "¿Puedo entrar desde otro computador?", r: "Por ahora tu usuario solo funciona en el equipo donde lo creaste. Usa siempre el mismo." },
+  { p: "¿Qué pasa si no hay internet?", r: "Si ya abriste la app antes en este equipo, puedes seguir usándola sin internet." },
+  { p: "La letra se ve muy pequeña.", r: "Arriba están los botones A− y A+. Toca A+ hasta que leas bien." },
+  { p: "Algo que me pasó en internet me hizo sentir mal.", r: "No es tu culpa y no tienes que resolverlo solo. Habla con un adulto de confianza: alguien de tu familia, tu docente o la persona de orientación del colegio." },
 ];
 
 export default function Ayuda() {
   return (
     <Layout>
-      <PageHeader title="Ayuda" description="Respuestas a lo que más se pregunta. Si su duda no está aquí, escríbala en el foro." />
+      <PageHeader title="Ayuda" description="Toca una pregunta para ver la respuesta." />
       <Accordion type="single" collapsible className="space-y-3">
         {preguntas.map((item, i) => (
           <AccordionItem key={i} value={`p${i}`} className="panel p-0 border-2">
@@ -23,9 +22,6 @@ export default function Ayuda() {
           </AccordionItem>
         ))}
       </Accordion>
-      <p className="mt-10 panel bg-integra-arenaClaro">
-        Acompañamiento del proyecto: Leandro Favian Lugo Mahecha, investigador de la Maestría en Educación, Corporación Universitaria Iberoamericana.
-      </p>
     </Layout>
   );
 }
