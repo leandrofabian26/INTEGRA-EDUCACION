@@ -34,7 +34,7 @@ export default function Login() {
   return (
     <PantallaAcceso>
       <h1 className="mb-6">Entrar</h1>
-      <form onSubmit={entrar} className="panel space-y-6" noValidate>
+      <form onSubmit={entrar} className="space-y-5" noValidate>
         <div className="space-y-2">
           <Label htmlFor="usuario">Usuario</Label>
           <Input id="usuario" autoComplete="off" autoCapitalize="none" spellCheck={false} value={usuario} onChange={(e) => setUsuario(e.target.value)} />

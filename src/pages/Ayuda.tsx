@@ -16,7 +16,7 @@ export default function Ayuda() {
       <PageHeader title="Ayuda" description="Toca una pregunta para ver la respuesta." />
       <Accordion type="single" collapsible className="space-y-3">
         {preguntas.map((item, i) => (
-          <AccordionItem key={i} value={`p${i}`} className="panel p-0 border-2">
+          <AccordionItem key={i} value={`p${i}`} className="panel p-0 md:p-0">
             <AccordionTrigger className="px-6 py-4 text-left text-[1.1rem] font-bold hover:no-underline [&_svg]:h-7 [&_svg]:w-7">{item.p}</AccordionTrigger>
             <AccordionContent className="px-6 pb-6 text-[1.05rem]">{item.r}</AccordionContent>
           </AccordionItem>

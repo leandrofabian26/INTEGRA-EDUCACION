@@ -44,7 +44,7 @@ export default function Register() {
     return (
       <PantallaAcceso>
         <h1 className="mb-6">¡Listo! Guarda estos datos</h1>
-        <dl className="panel bg-navega-solClaro border-navega-sol grid grid-cols-[6rem_1fr] items-baseline gap-4 mb-6">
+        <dl className="rounded-2xl p-5 bg-navega-solClaro grid grid-cols-[6rem_1fr] items-baseline gap-4 mb-6">
           <dt className="font-bold">Usuario</dt><dd className="text-[1.6rem] font-bold break-all">{normalizarUsuario(usuario)}</dd>
           <dt className="font-bold">Clave</dt><dd className="text-[1.6rem] font-bold tracking-[0.3em]">{clave}</dd>
         </dl>
@@ -58,7 +58,7 @@ export default function Register() {
     <PantallaAcceso>
       <h1 className="mb-2">Crear mi usuario</h1>
       <p className="mb-6">Inventa un apodo. No uses tu nombre completo, tu teléfono ni tu documento.</p>
-      <form onSubmit={crear} className="panel space-y-6" noValidate>
+      <form onSubmit={crear} className="space-y-5" noValidate>
         <div className="space-y-2">
           <Label htmlFor="usuario">Usuario inventado</Label>
           <Input

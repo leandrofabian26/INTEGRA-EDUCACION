@@ -36,7 +36,7 @@ export default function Docente() {
     setDentro(true);
   };
 
-  if (accesoDisponible() && existe === null) return <p className="p-8">Cargando…</p>;
+  if (accesoDisponible() && existe === null) return <p className="p-8 text-white">Cargando…</p>;
   if (dentro) return <PanelDocente />;
 
   return (
@@ -47,7 +47,7 @@ export default function Docente() {
           ? "Escriba su clave para ver los usuarios de este equipo."
           : "Es la primera vez en este equipo. Cree una clave antes de entregarlo a los estudiantes y guárdela bien: no se puede recuperar."}
       </p>
-      <form onSubmit={entrar} className="panel space-y-6" noValidate>
+      <form onSubmit={entrar} className="space-y-5" noValidate>
         <div className="space-y-2">
           <Label htmlFor="clave-docente">{existe ? "Clave del docente" : "Clave nueva (mínimo 8 caracteres)"}</Label>
           <Input id="clave-docente" type="password" autoComplete="off" value={clave} onChange={(e) => setClave(e.target.value)} />
@@ -111,14 +111,14 @@ function PanelDocente() {
   return (
     <PantallaAcceso ancho="max-w-2xl">
       <h1 className="mb-6">Zona del docente</h1>
-      {aviso && <p role="status" className="panel border-navega-alga bg-navega-algaClaro font-bold mb-6">{aviso}</p>}
+      {aviso && <p role="status" className="rounded-2xl p-4 bg-navega-algaClaro text-navega-alga font-bold mb-5">{aviso}</p>}
 
-      <section className="panel mb-6">
+      <section className="rounded-2xl bg-white/70 p-4 mb-5">
         <h2 className="mb-4">Usuarios de este equipo ({usuarios.length})</h2>
         {usuarios.length === 0 && <p>Todavía nadie ha creado un usuario aquí.</p>}
         <ul className="space-y-3">
           {usuarios.map(({ usuario }) => (
-            <li key={usuario} className="rounded-lg border-2 border-border p-4">
+            <li key={usuario} className="rounded-2xl border-2 border-border bg-white p-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex-1 min-w-[12rem]">
                   <p className="font-bold text-[1.15rem]">{usuario}</p>
@@ -139,7 +139,7 @@ function PanelDocente() {
         </ul>
       </section>
 
-      <section className="panel mb-6">
+      <section className="rounded-2xl bg-white/70 p-4 mb-5">
         <h2 className="mb-2">Registro de uso</h2>
         <p className="mb-4">Muestra cuándo se usó la app, los juegos terminados y las insignias ganadas en este equipo. Se abre en Excel y no incluye claves.</p>
         <Button variant="outline" onClick={descargar}><Download aria-hidden="true" /> Descargar registro</Button>

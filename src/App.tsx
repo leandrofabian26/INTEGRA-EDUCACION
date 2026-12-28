@@ -10,12 +10,14 @@ import Ayuda from "./pages/Ayuda";
 import Docente from "./pages/Docente";
 import NotFound from "./pages/NotFound";
 import { aplicarEscalaGuardada } from "@/lib/fontSize";
+import Fondo from "@/components/Fondo";
 import RutaProtegida from "@/components/layout/RutaProtegida";
 
 aplicarEscalaGuardada();
 
 const App = () => (
   <BrowserRouter>
+    <Fondo />
     <Routes>
       <Route path="/" element={<Welcome />} />
       <Route path="/entrar" element={<Login />} />

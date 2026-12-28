@@ -11,6 +11,10 @@ Juegos de ciudadanía digital y autocuidado en línea para niños y niñas de gr
 
 50 cartas con 25 palabras repetidas (`src/content/palabrasCiberacoso.ts`). Cada pareja da 10 puntos, y 5 más si viene seguida de otra. La partida queda guardada para continuarla después. Las reglas están en `src/lib/memoria.ts`.
 
+## Diseño
+
+Para estudiantes de 11 a 13 años: colores intensos, una isla por sección, paneles de vidrio y movimiento. El fondo (`src/components/Fondo.tsx`) se detiene durante los juegos. Se respetan las opciones del equipo de reducir movimiento y transparencia. Los estilos están en `src/index.css` y las ilustraciones en `src/components/Dibujos.tsx`.
+
 ## Acceso
 
 - **Estudiante:** un usuario inventado (3 a 15 letras o números) y una clave de 4 números. No se pide nombre, correo ni edad. Tras 5 intentos fallidos hay que esperar 30 segundos.
