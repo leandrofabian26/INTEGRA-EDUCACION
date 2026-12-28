@@ -2,21 +2,18 @@ import { ReactNode } from "react";
 import Navegacion from "./Navegacion";
 import ControlLetra from "./ControlLetra";
 import EstadoConexion from "./EstadoConexion";
+import Marca from "@/components/Marca";
 import { useIsMobile } from "@/hooks/use-mobile";
 
-type Props = { children: ReactNode };
-
-export default function Layout({ children }: Props) {
+export default function Layout({ children }: { children: ReactNode }) {
   const esMovil = useIsMobile();
 
   return (
     <div className="flex min-h-screen">
       <Navegacion />
       <div className="flex-1 min-w-0">
-        <header className="flex flex-wrap items-center justify-between gap-3 px-5 md:px-10 py-3 border-b-2 border-border bg-card">
-          <span className="text-[1.05rem]">
-            {esMovil ? <strong>INTEGRA</strong> : "Docentes de Agua bonita, San José del Guaviare"}
-          </span>
+        <header className={`flex flex-wrap items-center gap-3 px-5 md:px-10 py-3 border-b-2 border-border bg-card ${esMovil ? "justify-between" : "justify-end"}`}>
+          {esMovil && <Marca />}
           <div className="flex flex-wrap items-center gap-4">
             <EstadoConexion />
             <ControlLetra />

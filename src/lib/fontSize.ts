@@ -2,9 +2,9 @@ import { useCallback, useEffect, useState } from "react";
 
 /*
   Escala de letra de toda la interfaz. Se guarda en el equipo (localStorage)
-  para que el docente la encuentre igual la próxima vez, sin conexión.
+  para que cada persona la encuentre igual la próxima vez, sin conexión.
 */
-const CLAVE = "integra:escala";
+const CLAVE = "navega-seguro:escala";
 export const ESCALAS = [1, 1.15, 1.3, 1.5] as const;
 
 function leer(): number {

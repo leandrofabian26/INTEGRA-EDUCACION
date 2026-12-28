@@ -18,18 +18,13 @@ export default {
         accent: { DEFAULT: "hsl(var(--accent))", foreground: "hsl(var(--accent-foreground))" },
         popover: { DEFAULT: "hsl(var(--popover))", foreground: "hsl(var(--popover-foreground))" },
         card: { DEFAULT: "hsl(var(--card))", foreground: "hsl(var(--card-foreground))" },
-        // Paleta INTEGRA (alto contraste, pensada para docentes de 55 a 65 años)
-        integra: {
-          papel: "#FFFDF7",
-          tinta: "#1A1A1A",
-          rio: "#1D4E89",
-          rioClaro: "#E4ECF6",
-          selva: "#2E6B3A",
-          selvaClaro: "#E3F0E5",
-          ambar: "#8A5200",
-          ambarClaro: "#FBEEDC",
-          arena: "#E6DFCE",
-          arenaClaro: "#F5F1E8",
+        // Paleta Navega Seguro (alto contraste)
+        navega: {
+          espuma: "#E9F5F9",
+          alga: "#1F6B45",
+          algaClaro: "#E0F2E8",
+          sol: "#8A4B00",
+          solClaro: "#FFF0D6",
         },
       },
       borderRadius: { lg: "var(--radius)", md: "calc(var(--radius) - 2px)", sm: "calc(var(--radius) - 4px)" },
