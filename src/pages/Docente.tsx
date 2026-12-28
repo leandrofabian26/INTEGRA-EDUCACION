@@ -83,7 +83,7 @@ function PanelDocente() {
     const filas = seguimiento.filter((f) => f.usuario === u);
     if (!filas.length) return ["Todavía no ha jugado."];
     return filas.map((s) => s.juego === "desconocidos"
-      ? `Desconocidos: ${s.puntos} puntos · ${s.superados} de ${nivelesRio.length} niveles del río · insignias: ${s.insignias.length} de ${insigniasRio.length}`
+      ? `Desconocidos: ${s.puntos} puntos · ${s.superados} de ${nivelesRio.length} niveles superados · insignias: ${s.insignias.length} de ${insigniasRio.length}`
       : `Ciberacoso: ${s.puntos} puntos · ${s.partida?.encontradas.length ?? 0} de ${palabrasCiberacoso.length} parejas en su juego actual · juegos terminados: ${s.completados} · insignias: ${s.insignias.length} de ${insignias.length}`);
   };
 

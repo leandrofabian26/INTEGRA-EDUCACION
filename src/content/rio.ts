@@ -1,5 +1,6 @@
 /*
-  Textos y dificultad del juego del río (Desconocidos en los videojuegos).
+  Textos y dificultad del juego de Desconocidos en los videojuegos: 3 niveles en
+  canoa por el río y 7 en bicicleta por las vías del Guaviare.
   Para cambiar un letrero, un consejo o el tiempo de un nivel, basta con editar este archivo.
   Los letreros de los árboles deben ser cortos: máximo 2 palabras largas o 18 letras.
 */
@@ -22,7 +23,7 @@ export const riesgos: Letrero[] = [
   { id: "chantaje", texto: "Chantaje", significado: "Amenaza con contar o publicar algo si no le haces caso. No cedas y pide ayuda enseguida." },
 ];
 
-/* Lo que traen los salvavidas: hay que recogerlos. */
+/* Las ayudas verdes: hay que recogerlas. */
 export const protecciones: Letrero[] = [
   { id: "bloquear", texto: "Bloquear", significado: "Esa cuenta ya no puede escribirte." },
   { id: "contar", texto: "Contarle a un adulto", significado: "Un adulto de confianza te escucha y te ayuda." },
@@ -31,25 +32,58 @@ export const protecciones: Letrero[] = [
   { id: "reportar", texto: "Reportar", significado: "Así el juego puede revisar esa cuenta." },
 ];
 
-export type NivelRio = {
-  nombre: string;
-  segundos: number;   // cuenta atrás hasta el puerto
-  velocidad: number;  // qué tan rápido baja el río
-  separacion: number; // segundos entre un árbol y el siguiente
-  dobles: number;     // de 0 a 1: cuántos árboles tapan dos de los tres caminos
-  nuevos: string[];   // riesgos que aparecen por primera vez
-  consejo: string;    // lo que se aprende al llegar al puerto
+/*
+  Un nivel es una fila de tramos:
+  - rio y bajada: la velocidad es automática y va de `velocidad` a `hasta`.
+  - subida: hay que pedalear. `velocidad` es solo el ritmo cómodo, para repartir los obstáculos.
+*/
+export type Tramo = {
+  tipo: "rio" | "bajada" | "subida";
+  metros: number;
+  velocidad: number;
+  hasta: number;
+  separacion: number; // segundos entre un obstáculo y el siguiente
+  dobles: number;     // de 0 a 1: cuántos obstáculos tapan dos de los tres caminos
 };
 
+export type NivelRio = {
+  nombre: string;
+  vehiculo: "canoa" | "bici";
+  segundos: number;   // cuenta atrás
+  pedalazo: number;   // cuánto empuja cada pedalazo: menos es una subida más dura
+  tramos: Tramo[];
+  nuevos: string[];   // riesgos que aparecen por primera vez
+  consejo: string;    // lo que se aprende al llegar a la meta
+};
+type Textos = Pick<NivelRio, "nombre" | "nuevos" | "consejo">;
+
+/* En el río la cuenta atrás es exacta: llega a cero justo en el puerto. */
+function canoa(textos: Textos, segundos: number, velocidad: number, hasta: number, separacion: number, dobles: number): NivelRio {
+  const metros = (segundos * (hasta - velocidad)) / Math.log(hasta / velocidad);
+  return { ...textos, vehiculo: "canoa", segundos, pedalazo: 0, tramos: [{ tipo: "rio", metros, velocidad, hasta, separacion, dobles }] };
+}
+
+/*
+  En bicicleta la cuenta atrás es un límite: hay que llegar antes de que se acabe.
+  `metros` alterna bajada y subida. `ritmo` es la velocidad que hay que sostener al subir.
+*/
+function bici(textos: Textos, metros: number[], velocidad: number, separacion: number, dobles: number, pedalazo: number, ritmo: number): NivelRio {
+  const tramos = metros.map((m, i): Tramo => (i % 2
+    ? { tipo: "subida", metros: m, velocidad: 8, hasta: 8, separacion: 2.7, dobles: dobles / 2 }
+    : { tipo: "bajada", metros: m, velocidad, hasta: velocidad * 1.15, separacion, dobles }));
+  const segundos = Math.ceil(tramos.reduce((s, t) => s + t.metros / (t.tipo === "subida" ? ritmo : t.velocidad), 2));
+  return { ...textos, vehiculo: "bici", segundos, pedalazo, tramos };
+}
+
 export const nivelesRio: NivelRio[] = [
-  { nombre: "Aguas tranquilas", segundos: 25, velocidad: 11, separacion: 2.7, dobles: 0, nuevos: ["ciberacoso", "grooming"], consejo: "En los juegos en línea puedes divertirte mucho. Habla solo del juego, nunca de tu vida privada." },
-  { nombre: "El avatar misterioso", segundos: 28, velocidad: 12, separacion: 2.5, dobles: 0.1, nuevos: ["perfil-falso"], consejo: "Alguien puede decir que tiene 12 años y ser un adulto. Un avatar no prueba quién es." },
-  { nombre: "Preguntas curiosas", segundos: 30, velocidad: 13, separacion: 2.35, dobles: 0.2, nuevos: ["pide-datos", "estas-solo"], consejo: "Tu casa, tu colegio y si estás solo no se cuentan. Puedes decir: «Solo hablo del juego»." },
-  { nombre: "Regalos en la orilla", segundos: 32, velocidad: 14, separacion: 2.2, dobles: 0.25, nuevos: ["regalos"], consejo: "Si un desconocido te regala monedas o skins, pregúntate qué va a pedir después." },
-  { nombre: "El desvío", segundos: 34, velocidad: 15, separacion: 2.05, dobles: 0.3, nuevos: ["otro-chat"], consejo: "Si te invita a otra aplicación, di que no. No tienes que dar explicaciones." },
-  { nombre: "La cueva del secreto", segundos: 36, velocidad: 16, separacion: 1.95, dobles: 0.35, nuevos: ["secreto"], consejo: "Si te piden guardar un secreto que te incomoda, cuéntalo. No es ser sapo: es cuidarte." },
-  { nombre: "Sin fotos", segundos: 38, velocidad: 17, separacion: 1.85, dobles: 0.4, nuevos: ["pide-fotos"], consejo: "Una foto enviada ya no se controla. Si te la piden, guarda la captura del chat, bloquea y cuéntalo." },
-  { nombre: "Rápidos tramposos", segundos: 40, velocidad: 18, separacion: 1.75, dobles: 0.45, nuevos: ["pide-clave", "enlace"], consejo: "Tus claves son solo tuyas. Si un enlace te da duda, no lo abras y pregunta a un adulto." },
-  { nombre: "Corriente fuerte", segundos: 42, velocidad: 19, separacion: 1.65, dobles: 0.5, nuevos: ["verse", "chantaje"], consejo: "Si alguien te amenaza, la culpa es de quien amenaza, nunca tuya. Pide ayuda ese mismo día." },
-  { nombre: "El gran río Guaviare", segundos: 45, velocidad: 20, separacion: 1.55, dobles: 0.55, nuevos: [], consejo: "Ya conoces las señales. Ahora también puedes ayudar a un amigo: escúchalo y acompáñalo a contarle a un adulto." },
+  canoa({ nombre: "Corriente viva", nuevos: ["ciberacoso", "grooming"], consejo: "En los juegos en línea puedes divertirte mucho. Habla solo del juego, nunca de tu vida privada." }, 28, 14, 18, 2.1, 0.15),
+  canoa({ nombre: "El avatar misterioso", nuevos: ["perfil-falso"], consejo: "Alguien puede decir que tiene 12 años y ser un adulto. Un avatar no prueba quién es." }, 32, 16, 21, 1.8, 0.3),
+  canoa({ nombre: "Los raudales", nuevos: ["pide-datos", "estas-solo"], consejo: "Tu casa, tu colegio y si estás solo no se cuentan. Puedes decir: «Solo hablo del juego»." }, 36, 18, 24, 1.55, 0.4),
+  bici({ nombre: "Primera bajada", nuevos: ["regalos"], consejo: "Si un desconocido te regala monedas o skins, pregúntate qué va a pedir después." }, [300, 90], 19, 1.7, 0.25, 2.1, 5.4),
+  bici({ nombre: "El desvío", nuevos: ["otro-chat"], consejo: "Si te invita a otra aplicación, di que no. No tienes que dar explicaciones." }, [340, 100], 20, 1.6, 0.3, 2.05, 5.6),
+  bici({ nombre: "La loma del secreto", nuevos: ["secreto"], consejo: "Si te piden guardar un secreto que te incomoda, cuéntalo. No es ser sapo: es cuidarte." }, [360, 120], 21, 1.5, 0.35, 2, 5.8),
+  bici({ nombre: "Sin fotos", nuevos: ["pide-fotos"], consejo: "Una foto enviada ya no se controla. Si te la piden, guarda la captura del chat, bloquea y cuéntalo." }, [250, 90, 220], 22, 1.45, 0.4, 1.95, 5.9),
+  bici({ nombre: "Curvas tramposas", nuevos: ["pide-clave", "enlace"], consejo: "Tus claves son solo tuyas. Si un enlace te da duda, no lo abras y pregunta a un adulto." }, [270, 100, 250], 23, 1.4, 0.45, 1.9, 6),
+  bici({ nombre: "Doble subida", nuevos: ["verse", "chantaje"], consejo: "Si alguien te amenaza, la culpa es de quien amenaza, nunca tuya. Pide ayuda ese mismo día." }, [240, 90, 230, 90], 24, 1.35, 0.5, 1.85, 6.1),
+  bici({ nombre: "Rumbo a La Lindosa", nuevos: [], consejo: "Ya conoces las señales. Ahora también puedes ayudar a un amigo: escúchalo y acompáñalo a contarle a un adulto." }, [300, 100, 280, 110], 26, 1.3, 0.55, 1.8, 6.2),
 ];

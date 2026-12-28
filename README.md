@@ -15,9 +15,12 @@ Hay 4 niveles, uno por tema. Cada uno tiene su página en `/temas/<id>`: explica
 
 30 cartas con 15 palabras repetidas (`src/content/palabrasCiberacoso.ts`). Cada pareja da 10 puntos, y 5 más si viene seguida de otra. El juego ocupa toda la pantalla (`LayoutJuego`) y las cartas van numeradas, con figuras inspiradas en el arte rupestre de La Lindosa (`src/components/Pictogramas.tsx`). La partida queda guardada para continuarla después. Las reglas están en `src/lib/memoria.ts`.
 
-## Juego del río: desconocidos en los videojuegos
+## La ruta de las alertas: desconocidos en los videojuegos
 
-Juego en 3D de 10 niveles (`/juegos/desconocidos`). Un niño rema por el río y esquiva árboles caídos que llevan escrito un riesgo. La cuenta atrás es lo que falta para llegar al puerto seguro. Hay 3 corazones por nivel y cada golpe quita medio; los salvavidas devuelven medio. Si se acaban, se repite solo ese nivel.
+Juego en 3D de 10 niveles (`/juegos/desconocidos`). Los obstáculos llevan escrito un riesgo y hay que esquivarlos. Hay 3 corazones por nivel y cada golpe quita medio; las ayudas verdes devuelven medio. Al perder se repite solo ese nivel.
+
+- **Niveles 1 a 3, en canoa:** el río va cada vez más rápido y la cuenta atrás es lo que falta para llegar al puerto.
+- **Niveles 4 a 10, en bicicleta:** en la bajada hay que esquivar y en la subida, pedalear con la barra espaciadora o el botón de la pantalla. Aquí la cuenta atrás es un límite: si se acaba antes de la meta, se pierde.
 
 - Textos, tiempos y dificultad: `src/content/rio.ts`.
 - Reglas: `src/lib/rio.ts`. Siempre queda un camino libre.

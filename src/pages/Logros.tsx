@@ -27,7 +27,7 @@ export default function Logros() {
         <p><span className="block font-titulo text-[2.2rem] text-primary leading-tight">{progreso.puntos + rio.puntos}</span> puntos en total</p>
         <p><span className="block font-titulo text-[2.2rem] text-primary leading-tight">{progreso.completados + rio.completados}</span> juegos terminados</p>
         {progreso.menosIntentos !== null && <p><span className="block font-titulo text-[2.2rem] text-primary leading-tight">{progreso.menosIntentos}</span> intentos en tu mejor juego de parejas</p>}
-        {rio.superados > 0 && <p><span className="block font-titulo text-[2.2rem] text-primary leading-tight">{rio.superados}</span> niveles del río superados</p>}
+        {rio.superados > 0 && <p><span className="block font-titulo text-[2.2rem] text-primary leading-tight">{rio.superados}</span> niveles superados en Desconocidos</p>}
       </section>
       <h2 className="mb-4 text-white">Insignias: {ganadas.length} de {todas.length}</h2>
       <ul className="grid gap-4 sm:grid-cols-2">

@@ -88,7 +88,7 @@ export const temas: Tema[] = [
         "Cuéntale a un adulto, aunque te haya pedido guardar el secreto.",
       ],
     },
-    comoSeJuega: "Rema por el río en 3D y esquiva los árboles caídos: cada uno trae escrito un riesgo. Son 10 niveles con cuenta atrás y tienes 3 corazones.",
+    comoSeJuega: "Rema por el río y después baja y sube en bicicleta por las vías del Guaviare. Esquiva los obstáculos: cada uno trae escrito un riesgo. Son 10 niveles con cuenta atrás y tienes 3 corazones.",
     juego: "/juegos/desconocidos",
   },
   {

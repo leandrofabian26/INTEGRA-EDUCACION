@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, ArrowRight, Check, Heart, LifeBuoy, Lock, Map, Pause, Play, RotateCcw, TriangleAlert } from "lucide-react";
+import { ArrowLeft, ArrowRight, Bike, Check, Flag, Heart, LifeBuoy, Lock, Map, Pause, Play, RotateCcw, Sailboat, TriangleAlert } from "lucide-react";
 import Confeti from "@/components/Confeti";
 import LayoutJuego from "@/components/layout/LayoutJuego";
 import { Button } from "@/components/ui/button";
 import { insigniasRio } from "@/content/insignias";
 import { nivelesRio } from "@/content/rio";
 import { crearEscenaRio, type EscenaRio, type Marcador } from "@/juego3d/escenaRio";
-import { proteccionPorId, riesgoPorId, terminarNivel, VIDA_MAXIMA, type ProgresoRio, type Resultado } from "@/lib/rio";
+import { metrosTotales, proteccionPorId, riesgoPorId, terminarNivel, VIDA_MAXIMA, type ProgresoRio, type Resultado } from "@/lib/rio";
 import { guardarProgreso, leerProgreso, registrarEvento } from "@/lib/almacen";
 import { useSesion } from "@/hooks/useSesion";
 
@@ -38,7 +38,25 @@ function Corazones({ vida }: { vida: number }) {
   );
 }
 
-/* Juego del río: 10 niveles en 3D. El niño rema y esquiva árboles que traen un riesgo escrito. */
+const COLOR_TRAMO = { rio: "#17a3b8", bajada: "#2f9447", subida: "#d9622f" };
+const enBlanco = (i: number): Marcador => ({ segundos: nivelesRio[i].segundos, vida: VIDA_MAXIMA, puntos: 0, avance: 0, terreno: nivelesRio[i].tramos[0].tipo, fuerza: 0 });
+
+/* Cuánto falta para la meta, con las bajadas en verde y las subidas en naranja. */
+function Recorrido({ nivel, avance }: { nivel: number; avance: number }) {
+  const { tramos, vehiculo } = nivelesRio[nivel];
+  const Icono = vehiculo === "bici" ? Bike : Sailboat;
+  return (
+    <div className="vidrio relative z-10 pointer-events-none max-w-2xl mx-auto mb-2 rounded-full pl-5 pr-3 py-2 flex items-center gap-4" role="img" aria-label={`Llevas ${avance} de 100 del recorrido`}>
+      <div className="relative flex-1 flex h-3 gap-0.5">
+        {tramos.map((t, i) => <span key={i} className="h-full first:rounded-l-full last:rounded-r-full" style={{ width: `${(t.metros / metrosTotales(nivel)) * 100}%`, background: COLOR_TRAMO[t.tipo] }} />)}
+        <span className="absolute top-1/2 grid place-items-center h-8 w-8 -ml-4 -mt-4 rounded-full bg-primary text-white" style={{ left: `${avance}%` }}><Icono className="h-5 w-5" /></span>
+      </div>
+      <Flag className="h-6 w-6 shrink-0 text-primary fill-current" />
+    </div>
+  );
+}
+
+/* Juego de Desconocidos: 10 niveles en 3D, en canoa y en bicicleta. Los obstáculos traen un riesgo escrito. */
 export default function JuegoRio() {
   const { usuario } = useSesion();
   const nombre = usuario?.usuario;
@@ -46,7 +64,7 @@ export default function JuegoRio() {
   const [fase, setFase] = useState<Fase>("mapa");
   const [nivel, setNivel] = useState(0);
   const [cuenta, setCuenta] = useState(3);
-  const [marcador, setMarcador] = useState<Marcador>({ segundos: 0, vida: VIDA_MAXIMA, puntos: 0 });
+  const [marcador, setMarcador] = useState<Marcador>(() => enBlanco(0));
   const [aviso, setAviso] = useState<Aviso | null>(null);
   const [resultado, setResultado] = useState<Resultado | null>(null);
   const [nuevas, setNuevas] = useState<string[]>([]);
@@ -91,7 +109,7 @@ export default function JuegoRio() {
         escena.current = crearEscenaRio(lienzo.current, {
           alCambiar: setMarcador,
           alGolpe: (id) => setAviso({ tipo: "riesgo", id, n: n++ }),
-          alSalvavidas: (id) => setAviso({ tipo: "proteccion", id, n: n++ }),
+          alAyuda: (id) => setAviso({ tipo: "proteccion", id, n: n++ }),
           alTerminar: (r) => alTerminar.current(r),
         });
       } catch {
@@ -130,6 +148,8 @@ export default function JuegoRio() {
     const tecla = (e: KeyboardEvent) => {
       const lado = ["ArrowLeft", "a", "A"].includes(e.key) ? -1 : ["ArrowRight", "d", "D"].includes(e.key) ? 1 : 0;
       if (lado) { e.preventDefault(); if (!e.repeat) escena.current?.girar(lado); }
+      // Dejar la barra hundida no sirve: cada pedalazo es un toque.
+      else if (e.code === "Space") { e.preventDefault(); if (!e.repeat) escena.current?.pedalear(); }
       else if (["Escape", "p", "P"].includes(e.key)) pausar();
     };
     const oculta = () => { if (document.hidden) pausar(); };
@@ -149,13 +169,17 @@ export default function JuegoRio() {
 
   const empezar = (i: number) => {
     setNivel(i); setCuenta(3); setAviso(null); setResultado(null); setNuevas([]);
-    setMarcador({ segundos: nivelesRio[i].segundos, vida: VIDA_MAXIMA, puntos: 0 });
+    setMarcador(enBlanco(i));
+    escena.current?.preparar(i);
+    (document.activeElement as HTMLElement | null)?.blur();
     setFase("cuenta");
   };
   const verMapa = () => { escena.current?.pasear(); setAviso(null); setFase("mapa"); };
 
   const datos = nivelesRio[nivel];
   const enRio = fase === "jugando" || fase === "cuenta" || fase === "pausa";
+  const enBici = datos.vehiculo === "bici";
+  const subiendo = fase === "jugando" && marcador.terreno === "subida";
   const letrero = aviso && (aviso.tipo === "riesgo" ? riesgoPorId : proteccionPorId)[aviso.id];
 
   const flecha = (lado: -1 | 1) => (
@@ -165,7 +189,7 @@ export default function JuegoRio() {
       // Responde al tocar, no al soltar. El clic solo cuenta si viene del teclado.
       onPointerDown={() => escena.current?.girar(lado)}
       onClick={(e) => { if (e.detail === 0) escena.current?.girar(lado); }}
-      className="vidrio pointer-events-auto grid place-items-center h-20 w-20 rounded-full text-primary touch-manipulation active:scale-90 transition-transform"
+      className={`vidrio pointer-events-auto grid place-items-center rounded-full text-primary touch-manipulation select-none active:scale-90 transition-transform ${enBici ? "h-16 w-16 sm:h-20 sm:w-20" : "h-20 w-20"}`}
     >
       {lado < 0 ? <ArrowLeft className="h-10 w-10" aria-hidden="true" /> : <ArrowRight className="h-10 w-10" aria-hidden="true" />}
     </button>
@@ -176,7 +200,7 @@ export default function JuegoRio() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
         <div className="text-white [text-shadow:0_1px_6px_rgb(20_10_80/0.85)]">
           {!enRio && <Link to="/temas/desconocidos" className="inline-flex items-center gap-1 text-white text-[0.95rem]"><ArrowLeft className="h-4 w-4" aria-hidden="true" /> Volver al tema</Link>}
-          <h1 className="text-[1.25rem] md:text-[1.6rem]">{enRio ? `Nivel ${nivel + 1} de ${TOTAL}: ${datos.nombre}` : "El río de las alertas"}</h1>
+          <h1 className="text-[1.25rem] md:text-[1.6rem]">{enRio ? `Nivel ${nivel + 1} de ${TOTAL}: ${datos.nombre}` : "La ruta de las alertas"}</h1>
         </div>
         {enRio && (
           <div className="flex items-center gap-2 shrink-0">
@@ -199,15 +223,16 @@ export default function JuegoRio() {
           <Link to="/temas/desconocidos" className="btn-secundario">Volver al tema</Link>
         </section>
       ) : fase === "mapa" ? (
-        <section className="panel entra max-w-3xl mx-auto mt-2">
-          <h2 className="mb-2 text-primary">Llega al puerto seguro</h2>
+        <section className="panel entra max-w-4xl mx-auto mt-2">
+          <h2 className="mb-2 text-primary">Llega a la zona segura</h2>
           <p className="max-w-none mb-3">
-            Rema por el río Guaviare antes de que el desconocido te alcance. Cada árbol caído trae escrito un <strong>riesgo de internet</strong>: gira hacia el otro lado para esquivarlo.
+            Rema por el río y después monta en bicicleta por las vías del Guaviare, sin que el desconocido te alcance. Cada obstáculo trae escrito un <strong>riesgo de internet</strong>: gira hacia el otro lado para esquivarlo.
           </p>
-          <ul className="grid gap-2 sm:grid-cols-3 mb-4 text-[0.98rem] leading-snug">
+          <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4 mb-4 text-[0.98rem] leading-snug">
             <li className="rounded-2xl bg-white/80 p-3 flex sm:flex-col gap-2"><span className="flex gap-1 shrink-0" aria-hidden="true"><kbd className="grid place-items-center h-8 w-8 rounded-lg bg-primary text-white"><ArrowLeft className="h-5 w-5" /></kbd><kbd className="grid place-items-center h-8 w-8 rounded-lg bg-primary text-white"><ArrowRight className="h-5 w-5" /></kbd></span>Gira con las flechas del teclado o con los botones.</li>
+            <li className="rounded-2xl bg-white/80 p-3 flex sm:flex-col gap-2"><Bike className="h-8 w-8 shrink-0 text-primary" aria-hidden="true" />En las subidas pedalea: toca muchas veces la barra espaciadora o el botón.</li>
             <li className="rounded-2xl bg-white/80 p-3 flex sm:flex-col gap-2"><Heart className="h-8 w-8 shrink-0 text-[#d6204f] fill-[#ff3f6c]" aria-hidden="true" />Tienes 3 corazones. Cada golpe te quita medio.</li>
-            <li className="rounded-2xl bg-white/80 p-3 flex sm:flex-col gap-2"><LifeBuoy className="h-8 w-8 shrink-0 text-navega-alga" aria-hidden="true" />Los salvavidas verdes te devuelven medio corazón.</li>
+            <li className="rounded-2xl bg-white/80 p-3 flex sm:flex-col gap-2"><LifeBuoy className="h-8 w-8 shrink-0 text-navega-alga" aria-hidden="true" />Las ayudas verdes te devuelven medio corazón.</li>
           </ul>
           <h3 className="mb-2">Elige un nivel</h3>
           <ol className="grid gap-2 grid-cols-2 sm:grid-cols-5">
@@ -220,13 +245,13 @@ export default function JuegoRio() {
                     type="button"
                     disabled={!abierto}
                     onClick={() => empezar(i)}
-                    aria-label={`Nivel ${i + 1}: ${n.nombre}, ${n.segundos} segundos${!abierto ? ". Cerrado: pasa el nivel anterior" : pasado ? ". Superado" : ""}`}
+                    aria-label={`Nivel ${i + 1}, en ${n.vehiculo === "bici" ? "bicicleta" : "canoa"}: ${n.nombre}, ${n.segundos} segundos${!abierto ? ". Cerrado: pasa el nivel anterior" : pasado ? ". Superado" : ""}`}
                     className={`w-full h-full min-h-[6.2rem] rounded-2xl p-2 flex flex-col items-center justify-center text-center text-white leading-tight transition-transform ${abierto ? "hover:scale-105" : ""}`}
                     style={{ background: !abierto ? "#5d6484" : pasado ? "linear-gradient(165deg, #1b8a5e, #0B5A43)" : "linear-gradient(165deg, #d8522a, #a3284f)" }}
                   >
                     <span className="flex items-center gap-1 font-titulo text-[1.5rem]">{i + 1}{!abierto ? <Lock className="h-5 w-5" aria-hidden="true" /> : pasado ? <Check className="h-6 w-6" aria-hidden="true" /> : <Play className="h-5 w-5 fill-current" aria-hidden="true" />}</span>
                     <span className="text-[0.9rem]">{n.nombre}</span>
-                    <span className="text-[0.85rem]">{n.segundos} s</span>
+                    <span className="flex items-center gap-1 text-[0.85rem]">{n.vehiculo === "bici" ? <Bike className="h-4 w-4" aria-hidden="true" /> : <Sailboat className="h-4 w-4" aria-hidden="true" />}{n.segundos} s</span>
                   </button>
                 </li>
               );
@@ -246,6 +271,7 @@ export default function JuegoRio() {
               if (Math.abs(d) > 30) escena.current?.girar(d < 0 ? -1 : 1);
             }}
           />
+          <Recorrido nivel={nivel} avance={marcador.avance} />
           <div role="status" className="relative z-10 pointer-events-none">
             {letrero && fase === "jugando" && (
               <p key={aviso.n} className="vidrio entra max-w-2xl mx-auto rounded-3xl px-4 py-2.5 flex items-center gap-3 leading-snug">
@@ -259,7 +285,7 @@ export default function JuegoRio() {
           {fase === "cuenta" && (
             <div className="relative z-10 mt-[12vh] text-center text-white [text-shadow:0_3px_16px_rgb(20_10_80/0.9)]" role="status">
               <p key={cuenta} className="late font-titulo text-[7rem] leading-none mx-auto">{cuenta}</p>
-              <p className="font-titulo text-[1.6rem] mx-auto">¡Prepara el remo!</p>
+              <p className="font-titulo text-[1.6rem] mx-auto">{enBici ? "¡Ponte el casco!" : "¡Prepara el remo!"}</p>
             </div>
           )}
           {fase === "pausa" && (
@@ -272,11 +298,30 @@ export default function JuegoRio() {
             </section>
           )}
           {fase === "jugando" && (
-            <div className="fixed inset-x-0 bottom-4 z-10 px-4 flex items-end justify-between pointer-events-none">
-              {flecha(-1)}
-              <button type="button" onClick={pausar} aria-label="Pausar" className="vidrio pointer-events-auto grid place-items-center h-12 w-12 rounded-full text-primary"><Pause className="h-6 w-6" aria-hidden="true" /></button>
-              {flecha(1)}
-            </div>
+            <>
+              {subiendo && (
+                <p className="fixed inset-x-0 bottom-32 sm:bottom-36 z-10 pointer-events-none text-center font-titulo text-[1.5rem] sm:text-[1.9rem] text-white max-w-none [text-shadow:0_2px_10px_rgb(20_10_80/0.95)]" role="status">
+                  {marcador.fuerza < 4 ? "¡Subida! ¡Pedalea más rápido!" : "¡Subida! ¡Sigue pedaleando!"}
+                </p>
+              )}
+              <div className="fixed inset-x-0 bottom-4 z-10 px-4 flex items-end justify-between pointer-events-none">
+                {enBici ? <div className="flex gap-2">{flecha(-1)}{flecha(1)}</div> : flecha(-1)}
+                <button type="button" onClick={pausar} aria-label="Pausar" className="vidrio pointer-events-auto grid place-items-center h-12 w-12 rounded-full text-primary"><Pause className="h-6 w-6" aria-hidden="true" /></button>
+                {enBici ? (
+                  <button
+                    type="button"
+                    aria-label="Pedalear"
+                    onPointerDown={() => escena.current?.pedalear()}
+                    onClick={(e) => { if (e.detail === 0) escena.current?.pedalear(); }}
+                    className={`pointer-events-auto relative overflow-hidden grid place-items-center h-24 w-24 sm:h-28 sm:w-28 rounded-full border-4 border-white text-white leading-none touch-manipulation select-none active:scale-90 transition-transform ${subiendo ? "bg-[#a3420f]" : "bg-[#5d6484]"}`}
+                  >
+                    {/* Se llena con la fuerza que lleva. */}
+                    <span className="absolute inset-x-0 bottom-0 bg-[#18875a]" style={{ height: `${marcador.fuerza * 10}%` }} aria-hidden="true" />
+                    <span className="relative flex flex-col items-center gap-1"><Bike className="h-9 w-9" aria-hidden="true" /><span className="text-[0.95rem] font-bold">{subiendo ? "¡Pedalea!" : "Pedalear"}</span></span>
+                  </button>
+                ) : flecha(1)}
+              </div>
+            </>
           )}
         </>
       ) : resultado && (
@@ -284,14 +329,14 @@ export default function JuegoRio() {
           {resultado.gano ? (
             <>
               <Confeti />
-              <h2 className="mb-1 text-[1.8rem] text-primary">{nivel === TOTAL - 1 ? "¡Cruzaste todo el río!" : "¡Llegaste al puerto seguro!"}</h2>
+              <h2 className="mb-1 text-[1.8rem] text-primary">{nivel === TOTAL - 1 ? "¡Completaste toda la ruta!" : enBici ? "¡Llegaste a la zona segura!" : "¡Llegaste al puerto seguro!"}</h2>
               <p className="mb-3">Hiciste {resultado.puntos} puntos y te quedaron {enCorazones(resultado.vida)}.</p>
               <div className="rounded-2xl bg-navega-algaClaro p-4 mb-3"><h3 className="text-navega-alga">Para tu vida en línea</h3><p>{datos.consejo}</p></div>
             </>
           ) : (
             <>
               <h2 className="mb-1 text-[1.8rem] text-[#a3123f]">¡Te ha alcanzado el acosador!</h2>
-              <p className="mb-3 max-w-none">Esta vez no pudiste bloquearlo, pero puedes volver a intentarlo. Si algo así te pasa de verdad, <strong>no es tu culpa</strong> y sí hay qué hacer:</p>
+              <p className="mb-3 max-w-none">{resultado.motivo === "tiempo" && "Se acabó el tiempo: en la subida, pedalea con toques más rápidos. "}Esta vez no pudiste bloquearlo, pero puedes volver a intentarlo. Si algo así te pasa de verdad, <strong>no es tu culpa</strong> y sí hay qué hacer:</p>
               <ol className="grid gap-2 sm:grid-cols-2 mb-3">
                 {["No le respondas más.", "Guarda capturas como prueba.", "Bloquéalo y repórtalo.", "Cuéntale a un adulto de confianza."].map((paso, i) => (
                   <li key={paso} className="rounded-2xl bg-white/80 p-2.5 flex items-center gap-3"><span className="grid place-items-center h-8 w-8 shrink-0 rounded-full bg-navega-alga text-white font-titulo">{i + 1}</span>{paso}</li>
