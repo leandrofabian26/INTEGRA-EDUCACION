@@ -106,10 +106,16 @@
 /* Durante un juego el fondo se detiene: menos distracción y menos trabajo para el equipo. */
 .fondo.quieto * { animation-play-state: paused; }
 
+/* ---------- menú escondido de los juegos ---------- */
+.cajon { transform: translateX(-105%); visibility: hidden; transition: transform 0.3s cubic-bezier(0.3, 1.2, 0.5, 1), visibility 0s 0.3s; }
+.cajon.abierto { transform: none; visibility: visible; transition: transform 0.3s cubic-bezier(0.3, 1.2, 0.5, 1); }
+
 /* ---------- cartas ---------- */
-/* En computador las 5 filas se acomodan al alto de la pantalla. */
-.alto-carta { height: 5.6rem; }
-@media (min-width: 1024px) { .alto-carta { height: clamp(4.8rem, calc((100vh - 17rem) / 5 - 0.7rem), 8rem); } }
+/* La mesa llena la pantalla: 5 × 6 en celular, 6 × 5 en tableta y 10 × 3 en computador. */
+.tablero { --columnas: 5; --filas: 6; --resto: 17rem; grid-template-columns: repeat(var(--columnas), minmax(0, 1fr)); }
+.alto-carta { height: clamp(5rem, calc((100vh - var(--resto)) / var(--filas) - 0.65rem), 15rem); }
+@media (min-width: 640px) { .tablero { --columnas: 6; --filas: 5; } }
+@media (min-width: 1024px) { .tablero { --columnas: 10; --filas: 3; --resto: 11rem; } }
 .carta { transition: transform 0.16s; }
 .carta:not(.abierta):hover { transform: translateY(-3px) rotate(-2deg); }
 .carta-tapada {

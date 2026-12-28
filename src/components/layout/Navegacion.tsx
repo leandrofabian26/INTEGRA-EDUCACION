@@ -12,7 +12,8 @@ const entradas = [
   { titulo: "Ayuda", ruta: "/ayuda", icono: HelpCircle },
 ];
 
-export default function Navegacion() {
+/* Con `cajon` va siempre en vertical, dentro del menú escondido de los juegos. */
+export default function Navegacion({ cajon = false }: { cajon?: boolean }) {
   const { pathname } = useLocation();
   const esMovil = useIsMobile();
   const navigate = useNavigate();
@@ -24,7 +25,7 @@ export default function Navegacion() {
     navigate("/");
   };
 
-  if (esMovil) {
+  if (esMovil && !cajon) {
     const base = "w-full flex flex-col items-center justify-center gap-0.5 min-h-[3.6rem] rounded-3xl px-1 no-underline text-[0.8rem] font-bold";
     return (
       <nav aria-label="Menú principal" className="vidrio fixed bottom-3 left-3 right-3 rounded-[1.75rem] p-1.5 z-40">
@@ -50,7 +51,7 @@ export default function Navegacion() {
   }
 
   return (
-    <nav aria-label="Menú principal" className="vidrio w-60 shrink-0 h-[calc(100vh-2rem)] sticky top-4 ml-4 my-4 rounded-[2rem] flex flex-col">
+    <nav aria-label="Menú principal" className={`vidrio rounded-[2rem] flex flex-col ${cajon ? "flex-1 min-h-0 overflow-y-auto" : "w-60 shrink-0 h-[calc(100vh-2rem)] sticky top-4 ml-4 my-4"}`}>
       <div className="px-4 pt-5 pb-2"><Marca /></div>
       <ul className="flex flex-col gap-1.5 p-3 flex-1">
         {entradas.map(({ titulo, ruta, icono: Icono }) => {

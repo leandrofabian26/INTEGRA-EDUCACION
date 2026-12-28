@@ -17,12 +17,12 @@ export default function EstadoConexion() {
   return (
     <span
       role="status"
-      className={`inline-flex items-center gap-2 vidrio rounded-full px-3 min-h-[2.5rem] text-[0.9rem] font-bold ${
+      className={`inline-flex items-center gap-2 vidrio rounded-full px-3 min-h-[2.5rem] whitespace-nowrap text-[0.9rem] font-bold ${
         enLinea ? "text-navega-alga" : "text-navega-sol"
       }`}
     >
       {enLinea ? <Wifi className="h-5 w-5" aria-hidden="true" /> : <WifiOff className="h-5 w-5" aria-hidden="true" />}
-      <span className={enLinea ? "sr-only md:not-sr-only" : ""}>{enLinea ? "Con internet" : "Sin internet"}</span>
+      <span className={enLinea ? "sr-only md:not-sr-only md:!whitespace-nowrap" : ""}>{enLinea ? "Con internet" : "Sin internet"}</span>
     </span>
   );
 }

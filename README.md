@@ -13,7 +13,7 @@ Hay 4 niveles, uno por tema. Cada uno tiene su página en `/temas/<id>`: explica
 
 ## Juego de parejas: ciberacoso
 
-30 cartas con 15 palabras repetidas (`src/content/palabrasCiberacoso.ts`). Cada pareja da 10 puntos, y 5 más si viene seguida de otra. La partida queda guardada para continuarla después. Las reglas están en `src/lib/memoria.ts`.
+30 cartas con 15 palabras repetidas (`src/content/palabrasCiberacoso.ts`). Cada pareja da 10 puntos, y 5 más si viene seguida de otra. El juego ocupa toda la pantalla (`LayoutJuego`) y las cartas van numeradas, con figuras inspiradas en el arte rupestre de La Lindosa (`src/components/Pictogramas.tsx`). La partida queda guardada para continuarla después. Las reglas están en `src/lib/memoria.ts`.
 
 ## Diseño
 
