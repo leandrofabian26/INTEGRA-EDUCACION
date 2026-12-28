@@ -351,6 +351,43 @@ export function crearDesconocido(enBici: boolean) {
   return bote;
 }
 
+/* Perro de caricatura que corre detrás de la bicicleta. */
+export function crearPerro() {
+  const grupo = new Group();
+  const pelo = mate("#d9913f"), claro = mate("#fbe3b8"), negro = mate("#2a1a14");
+  const cuerpo = new Group();
+  cuerpo.add(
+    pieza(new CapsuleGeometry(0.27, 0.6, 3, 8).rotateX(Math.PI / 2), pelo, 0, 0.68, 0.1),
+    pieza(new SphereGeometry(0.31, 10, 8), pelo, 0, 1.02, -0.5),
+    pieza(new BoxGeometry(0.26, 0.2, 0.32), claro, 0, 0.94, -0.82),
+    pieza(new SphereGeometry(0.07, 6, 5), negro, 0, 1.02, -0.99),
+    pieza(new TorusGeometry(0.24, 0.05, 5, 12).rotateX(Math.PI / 2.6), mate("#e8332e"), 0, 0.82, -0.36),
+  );
+  for (const lado of [-1, 1]) {
+    const oreja = pieza(new ConeGeometry(0.13, 0.34, 5), negro, lado * 0.2, 1.34, -0.46);
+    oreja.rotation.z = lado * -0.35;
+    cuerpo.add(oreja, pieza(new SphereGeometry(0.05, 6, 5), negro, lado * 0.13, 1.1, -0.77));
+  }
+  const cola = pieza(new ConeGeometry(0.09, 0.5, 5).translate(0, 0.25, 0), claro, 0, 0.8, 0.62);
+  cola.rotation.x = 0.7;
+  cuerpo.add(cola);
+  const pata = new CylinderGeometry(0.08, 0.07, 0.5, 5).translate(0, -0.25, 0);
+  const patas = [[-0.17, -0.25], [0.17, -0.25], [-0.17, 0.45], [0.17, 0.45]].map(([x, z]) => {
+    const p = pieza(pata, claro, x, 0.55, z);
+    grupo.add(p);
+    return p;
+  });
+  grupo.add(cuerpo);
+  return {
+    grupo,
+    correr: (t: number) => {
+      patas.forEach((p, i) => { p.rotation.x = Math.sin(t + (i < 2 ? 0 : 2.4) + (i % 2) * 0.5) * 0.9; });
+      cuerpo.position.y = Math.abs(Math.sin(t)) * 0.12;
+      cola.rotation.z = Math.sin(t * 1.7) * 0.6;
+    },
+  };
+}
+
 /* ---------- lo que aparece en el camino ---------- */
 const texturas = new Map<string, CanvasTexture>();
 
@@ -392,6 +429,29 @@ function texturaLetrero({ id, texto }: Letrero, bueno: boolean) {
   return t;
 }
 
+/* Espiral de agua oscura con espuma. */
+function texturaRemolino() {
+  const t = lienzo(256, 256, (l) => {
+    const g = l.createRadialGradient(128, 128, 6, 128, 128, 126);
+    g.addColorStop(0, "#04203f"); g.addColorStop(0.35, "#07507c"); g.addColorStop(0.9, "#1289a6"); g.addColorStop(1, "rgba(18,137,166,0)");
+    l.fillStyle = g;
+    l.fillRect(0, 0, 256, 256);
+    l.strokeStyle = "rgba(225,252,255,.9)";
+    l.lineCap = "round";
+    for (let brazo = 0; brazo < 3; brazo++) {
+      l.beginPath();
+      for (let i = 0; i <= 60; i++) {
+        const a = (brazo * Math.PI * 2) / 3 + i * 0.1, d = 12 + i * 1.75;
+        l.lineTo(128 + Math.cos(a) * d, 128 + Math.sin(a) * d);
+      }
+      l.lineWidth = 8;
+      l.stroke();
+    }
+  });
+  texturas.set("remolino", t);
+  return t;
+}
+
 const comunes = () => ({
   tronco: new CylinderGeometry(0.4, 0.55, 1, 8).rotateZ(Math.PI / 2),
   hojas: new IcosahedronGeometry(1, 0),
@@ -402,6 +462,10 @@ const comunes = () => ({
   roca: new IcosahedronGeometry(1, 0),
   escudo: new CylinderGeometry(0.85, 0.85, 0.16, 18).rotateX(Math.PI / 2),
   escudoCentro: new CylinderGeometry(0.55, 0.55, 0.2, 18).rotateX(Math.PI / 2),
+  piedra: new IcosahedronGeometry(1, 1).scale(1.3, 0.85, 1.1),
+  disco: new PlaneGeometry(4.4, 4.4).rotateX(-Math.PI / 2),
+  espuma: new TorusGeometry(1.95, 0.13, 5, 26).rotateX(Math.PI / 2),
+  aguaRemolino: new MeshLambertMaterial({ map: texturaRemolino(), transparent: true, depthWrite: false }),
   gris: mate("#8d93a3"), gris2: mate("#6f7588"), verde: mate("#18a06a"),
   corteza: mate("#8a5630"), hoja: mate("#3fae4f"), hoja2: mate("#7ccf4a"), naranja: mate("#ff6a2b"), blanco: mate("#ffffff"),
 });
@@ -465,6 +529,48 @@ export function crearObstaculo(datos: Letrero, caminos: number[], enVia: boolean
   const grupo = new Group();
   grupo.add(eje);
   return { grupo, eje, lado };
+}
+
+export function crearRemolino(datos: Letrero) {
+  c ??= comunes();
+  const grupo = new Group();
+  const aro = new Group();
+  aro.add(new Mesh(c.disco, c.aguaRemolino), new Mesh(c.espuma, c.blanco));
+  aro.position.y = 0.05;
+  const tabla = letrero(datos, false);
+  tabla.position.set(0, 0.25, -1.2);
+  grupo.add(aro, tabla);
+  return { grupo, aro };
+}
+
+/* Piedras pequeñas regadas en la bajada. */
+export function crearPiedritas() {
+  c ??= comunes();
+  const grupo = new Group();
+  ([[-0.75, 0.3, 0.3], [-0.2, -0.45, 0.38], [0.3, 0.35, 0.34], [0.8, -0.2, 0.29], [0.1, 0, 0.24]] as const).forEach(([x, z, s], i) => {
+    const roca = pieza(c!.roca, i % 2 ? c!.gris2 : c!.gris, x, s * 0.55, z);
+    roca.scale.setScalar(s);
+    roca.rotation.set(i, i * 2, 0);
+    grupo.add(roca);
+  });
+  return { grupo };
+}
+
+/* Piedra que flota: `eje` se balancea con el agua. */
+export function crearPiedra(datos: Letrero) {
+  c ??= comunes();
+  const grupo = new Group();
+  const eje = new Group();
+  const espuma = pieza(c.espuma, c.blanco, 0, 0.05, 0);
+  espuma.scale.set(0.72, 1, 0.62);
+  const chica = pieza(c.roca, c.gris2, 0.75, 0.15, 0.55);
+  chica.scale.setScalar(0.5);
+  const tabla = letrero(datos, false);
+  tabla.position.set(0, 0.75, 0.2);
+  tabla.scale.setScalar(0.85);
+  eje.add(pieza(c.piedra, c.gris, 0, 0.35, 0), chica, tabla);
+  grupo.add(eje, espuma);
+  return { grupo, eje, lado: 0 };
 }
 
 /* Salvavidas en el río y escudo en la vía. */

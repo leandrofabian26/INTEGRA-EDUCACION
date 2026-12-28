@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, ArrowRight, Bike, Check, Flag, Heart, LifeBuoy, Lock, Map, Pause, Play, RotateCcw, Sailboat, TriangleAlert } from "lucide-react";
+import { ArrowLeft, ArrowRight, Bike, Check, Dog, Flag, Heart, LifeBuoy, Lock, Map, Pause, Play, RotateCcw, Sailboat, TriangleAlert } from "lucide-react";
 import Confeti from "@/components/Confeti";
 import LayoutJuego from "@/components/layout/LayoutJuego";
 import { Button } from "@/components/ui/button";
@@ -15,7 +15,8 @@ const JUEGO = "desconocidos";
 const TOTAL = nivelesRio.length;
 const VER_AVISO_MS = 3200;
 type Fase = "mapa" | "cuenta" | "jugando" | "pausa" | "gano" | "perdio";
-type Aviso = { tipo: "riesgo" | "proteccion"; id: string; n: number };
+type Aviso = { tipo: "riesgo" | "proteccion" | "perro"; id: string; n: number };
+const MORDISCO = { id: "perro", texto: "¡Te mordió el perro!", significado: "Te frenó y te devolvió un poco. Pedalea rápido para dejarlo atrás." };
 
 /* Solo en desarrollo: con ?prueba en la dirección se abren los 10 niveles para revisarlos. */
 const todoAbierto = import.meta.env.DEV && new URLSearchParams(location.search).has("prueba");
@@ -24,8 +25,8 @@ const enCorazones = (vida: number) => (vida === 1 ? "medio corazón" : vida === 
 
 function Corazones({ vida }: { vida: number }) {
   return (
-    <span className="flex gap-0.5" role="img" aria-label={`Te quedan ${enCorazones(vida)}`}>
-      {[0, 1, 2].map((i) => {
+    <span className="flex gap-0.5" role="img" aria-label={`Te queda ${enCorazones(vida)}`}>
+      {Array.from({ length: VIDA_MAXIMA / 2 }, (_, i) => {
         const lleno = Math.max(0, Math.min(2, vida - i * 2)) * 50;
         return (
           <span key={`${i}-${lleno}`} className="late relative h-8 w-8" aria-hidden="true">
@@ -39,7 +40,7 @@ function Corazones({ vida }: { vida: number }) {
 }
 
 const COLOR_TRAMO = { rio: "#17a3b8", bajada: "#2f9447", subida: "#d9622f" };
-const enBlanco = (i: number): Marcador => ({ segundos: nivelesRio[i].segundos, vida: VIDA_MAXIMA, puntos: 0, avance: 0, terreno: nivelesRio[i].tramos[0].tipo, fuerza: 0 });
+const enBlanco = (i: number): Marcador => ({ segundos: nivelesRio[i].segundos, vida: VIDA_MAXIMA, puntos: 0, avance: 0, terreno: nivelesRio[i].tramos[0].tipo, fuerza: 0, perro: false });
 
 /* Cuánto falta para la meta, con las bajadas en verde y las subidas en naranja. */
 function Recorrido({ nivel, avance }: { nivel: number; avance: number }) {
@@ -110,6 +111,7 @@ export default function JuegoRio() {
           alCambiar: setMarcador,
           alGolpe: (id) => setAviso({ tipo: "riesgo", id, n: n++ }),
           alAyuda: (id) => setAviso({ tipo: "proteccion", id, n: n++ }),
+          alMordisco: () => setAviso({ tipo: "perro", id: "perro", n: n++ }),
           alTerminar: (r) => alTerminar.current(r),
         });
       } catch {
@@ -180,7 +182,7 @@ export default function JuegoRio() {
   const enRio = fase === "jugando" || fase === "cuenta" || fase === "pausa";
   const enBici = datos.vehiculo === "bici";
   const subiendo = fase === "jugando" && marcador.terreno === "subida";
-  const letrero = aviso && (aviso.tipo === "riesgo" ? riesgoPorId : proteccionPorId)[aviso.id];
+  const letrero = aviso && (aviso.tipo === "perro" ? MORDISCO : (aviso.tipo === "riesgo" ? riesgoPorId : proteccionPorId)[aviso.id]);
 
   const flecha = (lado: -1 | 1) => (
     <button
@@ -226,12 +228,12 @@ export default function JuegoRio() {
         <section className="panel entra max-w-4xl mx-auto mt-2">
           <h2 className="mb-2 text-primary">Llega a la zona segura</h2>
           <p className="max-w-none mb-3">
-            Rema por el río y después monta en bicicleta por las vías del Guaviare, sin que el desconocido te alcance. Cada obstáculo trae escrito un <strong>riesgo de internet</strong>: gira hacia el otro lado para esquivarlo.
+            Rema por el río entre remolinos y piedras, y después monta en bicicleta por las vías del Guaviare, sin que el desconocido te alcance. Cada obstáculo trae escrito un <strong>riesgo de internet</strong>: gira hacia el otro lado para esquivarlo.
           </p>
           <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4 mb-4 text-[0.98rem] leading-snug">
             <li className="rounded-2xl bg-white/80 p-3 flex sm:flex-col gap-2"><span className="flex gap-1 shrink-0" aria-hidden="true"><kbd className="grid place-items-center h-8 w-8 rounded-lg bg-primary text-white"><ArrowLeft className="h-5 w-5" /></kbd><kbd className="grid place-items-center h-8 w-8 rounded-lg bg-primary text-white"><ArrowRight className="h-5 w-5" /></kbd></span>Gira con las flechas del teclado o con los botones.</li>
-            <li className="rounded-2xl bg-white/80 p-3 flex sm:flex-col gap-2"><Bike className="h-8 w-8 shrink-0 text-primary" aria-hidden="true" />En las subidas pedalea: toca muchas veces la barra espaciadora o el botón.</li>
-            <li className="rounded-2xl bg-white/80 p-3 flex sm:flex-col gap-2"><Heart className="h-8 w-8 shrink-0 text-[#d6204f] fill-[#ff3f6c]" aria-hidden="true" />Tienes 3 corazones. Cada golpe te quita medio.</li>
+            <li className="rounded-2xl bg-white/80 p-3 flex sm:flex-col gap-2"><Bike className="h-8 w-8 shrink-0 text-primary" aria-hidden="true" />En las subidas pedalea: toca muchas veces la barra espaciadora o el botón, o te muerde el perro.</li>
+            <li className="rounded-2xl bg-white/80 p-3 flex sm:flex-col gap-2"><Heart className="h-8 w-8 shrink-0 text-[#d6204f] fill-[#ff3f6c]" aria-hidden="true" />Tienes un solo corazón. Con 2 golpes lo pierdes.</li>
             <li className="rounded-2xl bg-white/80 p-3 flex sm:flex-col gap-2"><LifeBuoy className="h-8 w-8 shrink-0 text-navega-alga" aria-hidden="true" />Las ayudas verdes te devuelven medio corazón.</li>
           </ul>
           <h3 className="mb-2">Elige un nivel</h3>
@@ -277,8 +279,9 @@ export default function JuegoRio() {
               <p key={aviso.n} className="vidrio entra max-w-2xl mx-auto rounded-3xl px-4 py-2.5 flex items-center gap-3 leading-snug">
                 {aviso.tipo === "riesgo"
                   ? <TriangleAlert className="h-9 w-9 shrink-0 text-[#B3400A]" aria-hidden="true" />
+                  : aviso.tipo === "perro" ? <Dog className="h-9 w-9 shrink-0 text-[#8a4a10]" aria-hidden="true" />
                   : <LifeBuoy className="h-9 w-9 shrink-0 text-navega-alga" aria-hidden="true" />}
-                <span><strong>{letrero.texto}:</strong> {letrero.significado}</span>
+                <span><strong>{letrero.texto}{aviso.tipo === "perro" ? "" : ":"}</strong> {letrero.significado}</span>
               </p>
             )}
           </div>
@@ -301,7 +304,7 @@ export default function JuegoRio() {
             <>
               {subiendo && (
                 <p className="fixed inset-x-0 bottom-32 sm:bottom-36 z-10 pointer-events-none text-center font-titulo text-[1.5rem] sm:text-[1.9rem] text-white max-w-none [text-shadow:0_2px_10px_rgb(20_10_80/0.95)]" role="status">
-                  {marcador.fuerza < 4 ? "¡Subida! ¡Pedalea más rápido!" : "¡Subida! ¡Sigue pedaleando!"}
+                  {marcador.perro ? "¡Viene el perro! ¡Pedalea!" : marcador.fuerza < 4 ? "¡Subida! ¡Pedalea más rápido!" : "¡Subida! ¡Sigue pedaleando!"}
                 </p>
               )}
               <div className="fixed inset-x-0 bottom-4 z-10 px-4 flex items-end justify-between pointer-events-none">
@@ -330,7 +333,7 @@ export default function JuegoRio() {
             <>
               <Confeti />
               <h2 className="mb-1 text-[1.8rem] text-primary">{nivel === TOTAL - 1 ? "¡Completaste toda la ruta!" : enBici ? "¡Llegaste a la zona segura!" : "¡Llegaste al puerto seguro!"}</h2>
-              <p className="mb-3">Hiciste {resultado.puntos} puntos y te quedaron {enCorazones(resultado.vida)}.</p>
+              <p className="mb-3">Hiciste {resultado.puntos} puntos y terminaste con {enCorazones(resultado.vida)}.</p>
               <div className="rounded-2xl bg-navega-algaClaro p-4 mb-3"><h3 className="text-navega-alga">Para tu vida en línea</h3><p>{datos.consejo}</p></div>
             </>
           ) : (

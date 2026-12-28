@@ -6,12 +6,12 @@
 import { DirectionalLight, Fog, Group, HemisphereLight, Material, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Scene, Texture, WebGLRenderer } from "three";
 import { nivelesRio, type Tramo } from "@/content/rio";
 import {
-  crearFilas, metrosTotales, nuevaVelocidad, pedalear, proteccionPorId, PUNTOS_AYUDA, PUNTOS_ESQUIVAR, PUNTOS_MEDIO_CORAZON, riesgoPorId, tramoEn,
+  crearFilas, DISTANCIA_PERRO, distanciaPerro, EMPUJON_MORDISCO, metrosTotales, nuevaVelocidad, pedalear, proteccionPorId, PUNTOS_AYUDA, PUNTOS_ESQUIVAR, PUNTOS_MEDIO_CORAZON, riesgoPorId, tramoEn,
   VELOCIDAD_MAXIMA_SUBIDA, VIDA_MAXIMA, type Fila, type Resultado,
 } from "@/lib/rio";
 import {
   ANCHO_CAMINO, bordes, crearAgua, crearAyuda, crearCerros, crearDesconocido, crearGuacamayas, crearMeta, crearNino, crearNinoEnBici, crearObstaculo,
-  crearOrillas, crearTramo, crearVia, LARGO_TRAMO, olvidarComunes, texturaCielo,
+  crearOrillas, crearPerro, crearPiedra, crearPiedritas, crearRemolino, crearTramo, crearVia, LARGO_TRAMO, olvidarComunes, texturaCielo,
 } from "./modelos";
 
 export type Marcador = {
@@ -19,11 +19,13 @@ export type Marcador = {
   avance: number;          // de 0 a 100, hasta la meta
   terreno: Tramo["tipo"];
   fuerza: number;          // de 0 a 10, solo en las subidas
+  perro: boolean;          // el perro está por alcanzarlo
 };
 export type Avisos = {
   alCambiar: (m: Marcador) => void;
   alGolpe: (riesgo: string) => void;
   alAyuda: (proteccion: string) => void;
+  alMordisco: () => void;
   alTerminar: (r: Resultado) => void;
 };
 
@@ -32,6 +34,7 @@ const MEDIO_NINO = 0.55;   // ancho para los choques, un poco menor que el dibuj
 const VELOCIDAD_LADO = ANCHO_CAMINO / 0.2;
 const VELOCIDAD_PASEO = 5;
 const TRAMOS = 3;
+const AVISO_PIEDRA = 0.95; // segundos antes de llegar en que la piedra deja de seguir al niño: el tiempo para esquivarla
 const INCLINACION = { rio: 0, bajada: -0.13, subida: 0.15 };
 
 type Cosa = { fila: Fila; grupo: Group; eje?: Group; lado?: number; aro?: Group; estado: "viene" | "chocada" | "pasada"; tiempo: number };
@@ -85,6 +88,10 @@ export function crearEscenaRio(lienzo: HTMLCanvasElement, avisos: Avisos) {
     mundo.add(a.grupo);
   }
 
+  const perro = crearPerro();
+  perro.grupo.visible = false;
+  ambientes.bici.grupo.add(perro.grupo);
+
   const camara = new PerspectiveCamera(55, 1, 0.5, 190);
   let lente = 55, extra = 0;
 
@@ -95,6 +102,8 @@ export function crearEscenaRio(lienzo: HTMLCanvasElement, avisos: Avisos) {
   let cosas: Cosa[] = [];
   let camino = 1, x = 0, golpe = 0, espera = 0;
   let distancia = 0, reloj = 0, pausa = false, ultimoAviso = "";
+  let cercaPerro = DISTANCIA_PERRO, xPerro = 0, descansoPerro = 0;
+  let rumbo = 0, vuelta = 0; // hacia dónde mira, y el giro que da al caer en un remolino
   let pedal = 0, pedalMeta = 0, inclinacion = 0;
 
   let ambiente = ambientes.canoa;
@@ -112,7 +121,8 @@ export function crearEscenaRio(lienzo: HTMLCanvasElement, avisos: Avisos) {
       segundos: Math.max(0, Math.ceil(nivelesRio[indice].segundos - transcurrido)), vida: Math.max(0, vida), puntos,
       avance: Math.min(100, Math.round((recorrido / metrosTotales(indice)) * 50) * 2),
       terreno: tramo.tipo,
-      fuerza: tramo.tipo === "subida" ? Math.min(10, Math.round((velocidad / VELOCIDAD_MAXIMA_SUBIDA) * 10)) : 0,
+      fuerza: tramo.tipo === "subida" ? Math.max(0, Math.min(10, Math.round((velocidad / VELOCIDAD_MAXIMA_SUBIDA) * 10))) : 0,
+      perro: tramo.tipo === "subida" && cercaPerro < 4,
     };
     const clave = Object.values(m).join();
     if (clave === ultimoAviso) return;
@@ -129,8 +139,12 @@ export function crearEscenaRio(lienzo: HTMLCanvasElement, avisos: Avisos) {
 
   const poner = (fila: Fila) => {
     const enVia = ambiente === ambientes.bici;
-    const nueva = fila.tipo === "riesgo" ? crearObstaculo(riesgoPorId[fila.id], fila.caminos, enVia) : crearAyuda(proteccionPorId[fila.id], enVia);
-    if (fila.tipo === "ayuda") nueva.grupo.position.x = (fila.caminos[0] - 1) * ANCHO_CAMINO;
+    const riesgo = riesgoPorId[fila.id];
+    const nueva = fila.tipo === "piedritas" ? crearPiedritas() : fila.tipo === "ayuda" ? crearAyuda(proteccionPorId[fila.id], enVia)
+      : fila.forma === "remolino" ? crearRemolino(riesgo)
+      : fila.forma === "piedra" ? crearPiedra(riesgo)
+      : crearObstaculo(riesgo, fila.caminos, enVia);
+    if (fila.tipo !== "riesgo" || fila.forma === "piedra") nueva.grupo.position.x = (fila.caminos[0] - 1) * ANCHO_CAMINO;
     mundo.add(nueva.grupo);
     cosas.push({ fila, ...nueva, estado: "viene", tiempo: 0 });
   };
@@ -159,8 +173,16 @@ export function crearEscenaRio(lienzo: HTMLCanvasElement, avisos: Avisos) {
       avisos.alAyuda(cosa.fila.id);
       return;
     }
-    const [x1, x2] = bordes(cosa.fila.caminos);
+    if (cosa.fila.tipo === "piedritas") {
+      if (Math.abs(x - cosa.grupo.position.x) > 1.35) return;
+      cosa.estado = "chocada";
+      velocidad *= 0.4;
+      golpe = 0.7;
+      return;
+    }
+    const [x1, x2] = cosa.fila.forma === "piedra" ? [cosa.grupo.position.x - 1.2, cosa.grupo.position.x + 1.2] : bordes(cosa.fila.caminos);
     if (x + MEDIO_NINO < x1 || x - MEDIO_NINO > x2) return;
+    if (cosa.fila.forma === "remolino" && !calma) vuelta = Math.PI * 2;
     cosa.estado = "chocada";
     vida -= 1;
     golpe = 1;
@@ -182,22 +204,46 @@ export function crearEscenaRio(lienzo: HTMLCanvasElement, avisos: Avisos) {
     else velocidad = Math.max(velocidad, 9); // cruza la meta con impulso
     distancia += velocidad * dt;
 
-    if (modo !== "paseo") recorrido += velocidad * dt;
+    // El perro sale en cada subida. Si alcanza la bicicleta la muerde: la frena y la devuelve un poco.
+    if (subiendo) {
+      descansoPerro = Math.max(0, descansoPerro - dt);
+      if (!descansoPerro) cercaPerro = distanciaPerro(cercaPerro, velocidad, indice, dt);
+      if (cercaPerro <= 0.9) {
+        velocidad = EMPUJON_MORDISCO;
+        golpe = 0.8;
+        cercaPerro = 1.6;
+        descansoPerro = 2.2;
+        avisos.alMordisco();
+      } else if (descansoPerro) cercaPerro = Math.min(DISTANCIA_PERRO, cercaPerro + 2.5 * dt);
+    } else cercaPerro = Math.min(DISTANCIA_PERRO + 5, cercaPerro + 9 * dt);
+
+    if (modo !== "paseo") recorrido = Math.max(0, recorrido + velocidad * dt);
     if (modo === "jugando") {
       transcurrido += dt;
       while (pendientes.length && pendientes[0].metros - recorrido < LEJOS) poner(pendientes.shift()!);
     }
 
     for (const cosa of cosas) {
-      const z = recorrido - cosa.fila.metros;
+      const piedra = cosa.fila.forma === "piedra";
+      // Las piedras bajan más rápido que el río, pero llegan en su metro como todo lo demás.
+      const falta = recorrido - cosa.fila.metros;
+      const z = falta * (piedra && falta < 0 ? 1.5 : 1);
+      if (piedra && modo === "jugando" && cosa.estado === "viene") {
+        const { position } = cosa.grupo;
+        // Busca al niño y, cuando ya está cerca, sigue derecho por el camino que escogió.
+        const sigue = -falta > velocidad * AVISO_PIEDRA;
+        const hacia = sigue ? (camino - 1) * ANCHO_CAMINO : Math.round(position.x / ANCHO_CAMINO) * ANCHO_CAMINO;
+        const paso = (sigue ? 3.4 : 9) * dt;
+        position.x += Math.max(-paso, Math.min(paso, hacia - position.x));
+      }
       cosa.grupo.position.z = z;
       if (cosa.eje) {
         // Los árboles caen desde la orilla mientras se acercan.
         const caida = Math.min(1, Math.max(0, (z + LEJOS) / 28));
         cosa.eje.rotation.z = cosa.lado ? -cosa.lado * (1 - caida * caida) * 1.25 : enBici ? 0 : Math.sin(reloj * 2 + cosa.fila.metros) * 0.04;
       }
-      if (cosa.aro) cosa.aro.rotation.y += dt * 1.5;
-      if (cosa.estado === "chocada") {
+      if (cosa.aro) cosa.aro.rotation.y += dt * (cosa.fila.forma === "remolino" ? 5 : 1.5);
+      if (cosa.estado === "chocada" && cosa.fila.forma !== "remolino") {
         cosa.tiempo += dt;
         // En el río el árbol se hunde; lo demás salta y desaparece.
         if (cosa.fila.tipo === "riesgo" && !enBici) cosa.grupo.position.y = -cosa.tiempo * 16;
@@ -235,7 +281,9 @@ export function crearEscenaRio(lienzo: HTMLCanvasElement, avisos: Avisos) {
     const ladeo = calma ? 0 : Math.sin(golpe * 22) * golpe * 0.28;
     const { jugador } = ambiente;
     jugador.position.x = x;
-    jugador.rotation.y += (-giro * 0.45 - jugador.rotation.y) * Math.min(1, dt * 14);
+    rumbo += (-giro * 0.45 - rumbo) * Math.min(1, dt * 14);
+    vuelta = Math.max(0, vuelta - dt * 9);
+    jugador.rotation.y = rumbo + vuelta;
     if (enBici) {
       jugador.rotation.z += (-giro * 0.32 + ladeo - jugador.rotation.z) * Math.min(1, dt * 16);
       bici.rodar(velocidad * dt);
@@ -256,9 +304,16 @@ export function crearEscenaRio(lienzo: HTMLCanvasElement, avisos: Avisos) {
       nino.cuerpo.rotation.z = Math.sin(ritmo) * 0.07;
     }
 
-    // El desconocido se acerca con cada golpe, o si la bicicleta se queda en la subida.
-    const quieto = subiendo && velocidad < 4;
-    const cerca = modo === "perdio" ? 3.6 : modo === "jugando" && (vida < VIDA_MAXIMA || quieto) ? 5 + vida * 0.75 - (quieto ? 1.8 : 0) : 13;
+    perro.grupo.visible = enBici && modo !== "paseo" && cercaPerro < DISTANCIA_PERRO + 3;
+    if (perro.grupo.visible) {
+      // Corre a un lado de la rueda, para que se vea venir.
+      xPerro += (x + (x > 1 ? -0.95 : 0.95) - xPerro) * Math.min(1, dt * 5);
+      perro.grupo.position.set(xPerro, 0, cercaPerro);
+      perro.correr(reloj * 15);
+    }
+
+    // El desconocido se acerca con cada golpe. En las subidas le deja el lugar al perro.
+    const cerca = modo === "perdio" ? 3.6 : modo === "jugando" && vida < VIDA_MAXIMA && !subiendo ? 5 + vida * 0.75 : 13;
     const ajuste = Math.min(1, dt * 2.2);
     const { rival } = ambiente;
     rival.position.z += (cerca - rival.position.z) * ajuste;
@@ -329,7 +384,7 @@ export function crearEscenaRio(lienzo: HTMLCanvasElement, avisos: Avisos) {
       limpiar();
       indice = nuevo;
       vestir(nivelesRio[nuevo].vehiculo);
-      transcurrido = 0; recorrido = 0; vida = VIDA_MAXIMA; puntos = 0; golpes = []; camino = 1; ultimoAviso = ""; pausa = false;
+      transcurrido = 0; recorrido = 0; vida = VIDA_MAXIMA; puntos = 0; golpes = []; camino = 1; vuelta = 0; cercaPerro = DISTANCIA_PERRO + 5; descansoPerro = 0; ultimoAviso = ""; pausa = false;
       pendientes = crearFilas(nuevo);
       ambiente.rival.position.z = 13;
       ambiente.meta.visible = true;

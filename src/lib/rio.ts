@@ -2,13 +2,19 @@
 import type { IdInsignia } from "@/content/insignias";
 import { nivelesRio, protecciones, riesgos, type Tramo } from "@/content/rio";
 
-export const VIDA_MAXIMA = 6; // medios corazones: 3 corazones, cada golpe quita uno
+export const VIDA_MAXIMA = 2; // medios corazones: un solo corazón, que aguanta 2 golpes
 export const PUNTOS_ESQUIVAR = 10;
 export const PUNTOS_AYUDA = 15;
 export const PUNTOS_MEDIO_CORAZON = 10; // por cada uno que quede al llegar a la meta
 
+/* Lo que aparece en el recorrido. Las piedritas de la bajada no traen palabra: frenan, pero no quitan vida. */
 /* Los tres caminos del recorrido: 0 izquierda, 1 centro, 2 derecha. */
-export type Fila = { metros: number; tipo: "riesgo" | "ayuda"; id: string; caminos: number[] };
+/*
+  En el río también hay remolinos, siempre en la mitad, y piedras que flotan hacia
+  el niño: `caminos` de una piedra es solo donde aparece, después lo busca.
+*/
+export type Forma = "arbol" | "remolino" | "piedra";
+export type Fila = { forma: Forma; metros: number; tipo: "riesgo" | "ayuda" | "piedritas"; id: string; caminos: number[] };
 
 export type ProgresoRio = {
   puntos: number;       // suma de todas las partidas
@@ -55,6 +61,12 @@ export function nuevaVelocidad(actual: number, tramo: Tramo, parte: number, dt: 
 }
 export const pedalear = (actual: number, indice: number) => Math.max(actual, Math.min(VELOCIDAD_MAXIMA_SUBIDA, actual + nivelesRio[indice].pedalazo));
 
+/* ---------- el perro de las subidas ---------- */
+export const DISTANCIA_PERRO = 5;       // metros detrás del niño, lo más lejos que se queda
+export const EMPUJON_MORDISCO = -5;     // al morder, la bicicleta rueda un poco hacia atrás
+/* Se acerca si el niño va más lento que él. */
+export const distanciaPerro = (actual: number, velocidad: number, indice: number, dt: number) => Math.min(DISTANCIA_PERRO, actual + (velocidad - nivelesRio[indice].perro) * dt);
+
 /*
   Decide qué aparece en el recorrido y en qué metro. Siempre queda al menos un
   camino libre, y casi siempre se tapa el camino donde conviene estar: así hay
@@ -71,12 +83,15 @@ export function crearFilas(indice: number): Fila[] {
     const fin = inicio + t.metros - t.velocidad;
     for (let metros = inicio + t.velocidad * 3; metros < fin; n++) {
       if (!bolsa.length) bolsa = barajar([...nuevos, ...conocidos]);
-      const tapar = Math.random() < 0.85 ? libre : alguno([0, 1, 2]);
-      const caminos = Math.random() < t.dobles ? (tapar === 0 || (tapar === 1 && Math.random() < 0.5) ? [0, 1] : [1, 2]) : [tapar];
-      filas.push({ metros, tipo: "riesgo", id: bolsa.shift()!, caminos });
+      const suerte = Math.random();
+      const forma: Forma = t.tipo !== "rio" ? "arbol" : suerte < 0.28 ? "piedra" : suerte < 0.55 ? "remolino" : "arbol";
+      const tapar = forma === "remolino" ? 1 : Math.random() < 0.85 ? libre : alguno([0, 1, 2]);
+      const caminos = forma === "arbol" && Math.random() < t.dobles ? (tapar === 0 || (tapar === 1 && Math.random() < 0.5) ? [0, 1] : [1, 2]) : [tapar];
+      filas.push({ forma, metros, tipo: "riesgo", id: bolsa.shift()!, caminos });
       libre = alguno([0, 1, 2].filter((c) => !caminos.includes(c)));
       const paso = t.separacion * ritmoEn(t, (metros - inicio) / t.metros);
-      if (n % 4 === 2 && metros + paso < fin) filas.push({ metros: metros + paso / 2, tipo: "ayuda", id: alguno(protecciones).id, caminos: [alguno([0, 1, 2])] });
+      if (n % 4 === 2 && metros + paso < fin) filas.push({ forma: "arbol", metros: metros + paso / 2, tipo: "ayuda", id: alguno(protecciones).id, caminos: [alguno([0, 1, 2])] });
+      else if (t.tipo === "bajada" && Math.random() < 0.6 && metros + paso < fin) filas.push({ forma: "arbol", metros: metros + paso / 2, tipo: "piedritas", id: "", caminos: [alguno([0, 1, 2])] });
       metros += paso;
     }
     inicio += t.metros;
