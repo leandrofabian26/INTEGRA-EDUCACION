@@ -4,8 +4,12 @@ Simulador de toma de decisiones sobre ciudadanía digital y autocuidado en líne
 
 ## Estado
 
-- **Listo:** identidad de la app, acceso de estudiantes, zona del docente, funcionamiento sin internet.
-- **Siguiente:** las historias para decidir de cada tema (`src/content/temas.ts`): ciberacoso, desconocidos en los videojuegos, datos personales y noticias falsas.
+- **Listo:** identidad de la app, acceso de estudiantes, zona del docente, funcionamiento sin internet, puntos, insignias y el juego de la primera sección (ciberacoso).
+- **Siguiente:** un juego para cada una de las otras secciones (`src/content/temas.ts`): desconocidos en los videojuegos, datos personales y noticias falsas.
+
+## Juego de parejas: ciberacoso
+
+50 cartas con 25 palabras repetidas (`src/content/palabrasCiberacoso.ts`). Cada pareja da 10 puntos, y 5 más si viene seguida de otra. La partida queda guardada para continuarla después. Las reglas están en `src/lib/memoria.ts`.
 
 ## Acceso
 
@@ -25,7 +29,8 @@ Todo queda en el navegador, en la base `navega-seguro` (IndexedDB). No hay servi
 | Almacén | Contenido |
 |---|---|
 | `usuarios` | usuario inventado, clave protegida (PBKDF2 con sal) y fecha de creación |
-| `eventos` | crear usuario, entrar, salir, cambio de clave por el docente y cambios de conexión |
+| `juegos` | partida en curso, puntos, juegos terminados e insignias |
+| `eventos` | crear usuario, entrar, salir, abrir y terminar juegos, insignias, cambio de clave por el docente y cambios de conexión |
 | `ajustes` | clave protegida del docente |
 
 ## Desarrollo

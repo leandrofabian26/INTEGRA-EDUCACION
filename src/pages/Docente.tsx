@@ -7,9 +7,12 @@ import { Button } from "@/components/ui/button";
 import CampoClave from "@/components/CampoClave";
 import MensajeError from "@/components/MensajeError";
 import PantallaAcceso from "@/components/layout/PantallaAcceso";
+import { insignias } from "@/content/insignias";
 import {
-  accesoDisponible, cambiarClave, crearDocente, eventosACSV, hayDocente, leerEventos, listarUsuarios, registrarEvento, validarDocente, type Usuario,
+  accesoDisponible, cambiarClave, crearDocente, eventosACSV, hayDocente, leerEventos, listarProgresos, listarUsuarios, registrarEvento, validarDocente, type Usuario,
 } from "@/lib/almacen";
+
+type Seguimiento = Awaited<ReturnType<typeof listarProgresos>>[number];
 
 /* Zona del docente. El permiso vive solo en esta pantalla: al salir o recargar se pide la clave otra vez. */
 export default function Docente() {
@@ -65,12 +68,22 @@ export default function Docente() {
 
 function PanelDocente() {
   const [usuarios, setUsuarios] = useState<Usuario[]>([]);
+  const [seguimiento, setSeguimiento] = useState<Record<string, Seguimiento>>({});
   const [elegido, setElegido] = useState<string | null>(null);
   const [clave, setClave] = useState("");
   const [error, setError] = useState("");
   const [aviso, setAviso] = useState("");
 
-  useEffect(() => { listarUsuarios().then(setUsuarios); }, []);
+  useEffect(() => {
+    listarUsuarios().then(setUsuarios);
+    listarProgresos().then((filas) => setSeguimiento(Object.fromEntries(filas.map((f) => [f.usuario, f]))));
+  }, []);
+
+  const resumen = (u: string) => {
+    const s = seguimiento[u];
+    if (!s) return "Todavía no ha jugado.";
+    return `Ciberacoso: ${s.puntos} puntos · ${s.partida?.encontradas.length ?? 0} de 25 parejas en su juego actual · juegos terminados: ${s.completados} · insignias: ${s.insignias.length} de ${insignias.length}`;
+  };
 
   const elegir = (u: string | null) => { setElegido(u); setClave(""); setError(""); setAviso(""); };
 
@@ -107,7 +120,10 @@ function PanelDocente() {
           {usuarios.map(({ usuario }) => (
             <li key={usuario} className="rounded-lg border-2 border-border p-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <span className="font-bold text-[1.15rem]">{usuario}</span>
+                <div className="flex-1 min-w-[12rem]">
+                  <p className="font-bold text-[1.15rem]">{usuario}</p>
+                  <p className="text-base">{resumen(usuario)}</p>
+                </div>
                 <Button variant="outline" onClick={() => elegir(elegido === usuario ? null : usuario)}>
                   <KeyRound aria-hidden="true" /> {elegido === usuario ? "Cancelar" : "Cambiar clave"}
                 </Button>
@@ -126,7 +142,7 @@ function PanelDocente() {
 
       <section className="panel mb-6">
         <h2 className="mb-2">Registro de uso</h2>
-        <p className="mb-4">Muestra cuándo se usó la app en este equipo. Se abre en Excel y no incluye claves.</p>
+        <p className="mb-4">Muestra cuándo se usó la app, los juegos terminados y las insignias ganadas en este equipo. Se abre en Excel y no incluye claves.</p>
         <Button variant="outline" onClick={descargar}><Download aria-hidden="true" /> Descargar registro</Button>
       </section>
       <Link to="/" className="btn-secundario">Salir</Link>

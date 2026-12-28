@@ -5,7 +5,7 @@ import EstadoConexion from "./EstadoConexion";
 import Marca from "@/components/Marca";
 import { useIsMobile } from "@/hooks/use-mobile";
 
-export default function Layout({ children }: { children: ReactNode }) {
+export default function Layout({ children, ancho = "max-w-[880px]" }: { children: ReactNode; ancho?: string }) {
   const esMovil = useIsMobile();
 
   return (
@@ -20,7 +20,7 @@ export default function Layout({ children }: { children: ReactNode }) {
           </div>
         </header>
         <main className={`px-5 md:px-10 py-6 ${esMovil ? "pb-28" : ""}`}>
-          <div className="max-w-[880px]">{children}</div>
+          <div className={ancho}>{children}</div>
         </main>
       </div>
     </div>

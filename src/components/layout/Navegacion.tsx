@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Home, HelpCircle, LogOut, User } from "lucide-react";
+import { Home, HelpCircle, LogOut, Medal, User } from "lucide-react";
 import Marca from "@/components/Marca";
 import { cerrarSesion, registrarEvento, sesionActual } from "@/lib/almacen";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -7,7 +7,8 @@ import { useIsMobile } from "@/hooks/use-mobile";
 /* Menú principal, siempre con icono y texto. En computador va a la izquierda; en celular, abajo. */
 const entradas = [
   { titulo: "Inicio", ruta: "/inicio", icono: Home },
-  { titulo: "Mi usuario", ruta: "/cuenta", icono: User },
+  { titulo: "Logros", ruta: "/logros", icono: Medal },
+  { titulo: "Usuario", ruta: "/cuenta", icono: User },
   { titulo: "Ayuda", ruta: "/ayuda", icono: HelpCircle },
 ];
 

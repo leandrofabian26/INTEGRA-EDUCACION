@@ -1,0 +1,30 @@
+/* Las 25 palabras del juego de parejas. Cada una sale en dos cartas: 50 en total. */
+export type Palabra = { id: string; texto: string; significado: string };
+
+export const palabrasCiberacoso: Palabra[] = [
+  { id: "ciberacoso", texto: "Ciberacoso", significado: "Molestar, humillar o amenazar a alguien una y otra vez por internet o por el celular." },
+  { id: "respeto", texto: "Respeto", significado: "Tratar a los demás en internet igual de bien que en persona." },
+  { id: "empatia", texto: "Empatía", significado: "Ponerte en el lugar de la otra persona e imaginar cómo se siente." },
+  { id: "bloquear", texto: "Bloquear", significado: "Impedir que una cuenta te siga escribiendo o viendo lo que publicas." },
+  { id: "reportar", texto: "Reportar", significado: "Avisarle a la aplicación que alguien está haciendo daño." },
+  { id: "testigo", texto: "Testigo", significado: "Quien ve el acoso. Puede ayudar si apoya a la persona y le cuenta a un adulto." },
+  { id: "apoyo", texto: "Apoyo", significado: "Acompañar a quien la está pasando mal. Un mensaje amable ya ayuda." },
+  { id: "burla", texto: "Burla", significado: "Reírse de alguien para hacerlo sentir mal. Si le duele, no es un chiste." },
+  { id: "insulto", texto: "Insulto", significado: "Palabra que se usa para herir. No hay que responder con otra." },
+  { id: "amenaza", texto: "Amenaza", significado: "Decirle a alguien que le harán daño. Cuéntaselo enseguida a un adulto." },
+  { id: "rumor", texto: "Rumor", significado: "Algo que se cuenta sin saber si es verdad. No lo reenvíes." },
+  { id: "excluir", texto: "Excluir", significado: "Dejar a alguien por fuera de un grupo a propósito para hacerlo sentir mal." },
+  { id: "anonimo", texto: "Anónimo", significado: "Quien esconde su nombre. Aunque se esconda, es responsable de lo que hace." },
+  { id: "captura", texto: "Captura", significado: "Foto de la pantalla. Guárdala como prueba antes de bloquear y muéstrala a un adulto." },
+  { id: "privacidad", texto: "Privacidad", significado: "Decidir qué cuentas de ti y quién puede verlo." },
+  { id: "confianza", texto: "Confianza", significado: "Lo que sientes con un adulto que te escucha y te ayuda sin juzgarte." },
+  { id: "amistad", texto: "Amistad", significado: "Una relación en la que se cuidan. Un amigo no te presiona ni te humilla." },
+  { id: "denunciar", texto: "Denunciar", significado: "Contar lo que pasó a quien puede actuar: el colegio, la familia o las autoridades." },
+  { id: "silencio", texto: "Silencio", significado: "Callar deja que el acoso siga. Hablar es el primer paso para pararlo." },
+  { id: "valentia", texto: "Valentía", significado: "Pedir ayuda aunque te dé miedo o pena." },
+  { id: "disculpa", texto: "Disculpa", significado: "Reconocer que hiciste daño, borrar lo que publicaste y no repetirlo." },
+  { id: "limites", texto: "Límites", significado: "Decir claramente «no» o «para» cuando algo te incomoda." },
+  { id: "cuidado", texto: "Cuidado", significado: "Pensar antes de publicar: ¿esto podría herir a alguien?" },
+  { id: "grupo", texto: "Grupo", significado: "Si en un chat se burlan de alguien, puedes no seguir la burla, salirte y avisar." },
+  { id: "ayuda", texto: "Ayuda", significado: "Nadie tiene que enfrentar el ciberacoso solo. Pedirla siempre está bien." },
+];
