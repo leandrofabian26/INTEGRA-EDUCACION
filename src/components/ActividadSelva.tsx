@@ -112,7 +112,7 @@ function Letras({ a, respondida, alResponder }: Parte<Extract<Actividad, { tipo:
   );
 }
 
-/* La pausa de cada minuto. Si se equivoca, ve la respuesta correcta y sigue: no pierde nada. */
+/* La pausa con una actividad. Si se equivoca, ve la respuesta correcta y sigue: no pierde nada. */
 export default function ActividadSelva({ actividad, final, alResponder, alSeguir }: { actividad: Actividad; final: boolean; alResponder: (bien: boolean) => void; alSeguir: () => void }) {
   const [bien, setBien] = useState<boolean | null>(null);
   const seccion = useRef<HTMLElement>(null);

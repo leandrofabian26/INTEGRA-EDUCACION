@@ -20,7 +20,7 @@ type Avisos = {
   alCambiar(m: MarcadorSelva): void;
   alAviso(tipo: "enemigo" | "golpe" | "poder", id: IdAmenaza | IdProteccion): void;
   alSubir(opciones: IdProteccion[]): void;
-  alPausa(minuto: number): void;
+  alPausa(numero: number): void;
   alTerminar(r: Omit<ResultadoSelva, "respondidas" | "acertadas">): void;
 };
 
@@ -151,7 +151,7 @@ export function crearEscenaSelva(lienzo: HTMLCanvasElement, avisos: Avisos): Esc
   function atender() {
     for (const e of m.eventos.splice(0)) {
       if (e.tipo === "subir") { andando = false; avisos.alSubir(e.opciones); }
-      else if (e.tipo === "pausa") { andando = false; avisos.alPausa(e.minuto); }
+      else if (e.tipo === "pausa") { andando = false; avisos.alPausa(e.numero); }
       else if (e.tipo === "fin") { andando = false; avisos.alTerminar({ gano: e.gano, segundos: Math.min(DURACION, Math.floor(m.t)), eliminados: m.eliminados, puntos: m.puntos, golpes: [...m.golpes] }); }
       else avisos.alAviso(e.tipo, e.id);
     }
@@ -187,7 +187,7 @@ export function crearEscenaSelva(lienzo: HTMLCanvasElement, avisos: Avisos): Esc
   ajustar();
 
   return {
-    iniciar(desde = 0) { m = crearMundo(tope); m.t = desde; m.minuto = Math.floor(desde / CADA_PAUSA); dx = dy = 0; ondaFuego = 0; ultimo = ""; ajustar(); avisarMarcador(); arrancar(); },
+    iniciar(desde = 0) { m = crearMundo(tope); m.t = desde; m.pausas = Math.floor(desde / CADA_PAUSA); dx = dy = 0; ondaFuego = 0; ultimo = ""; ajustar(); avisarMarcador(); arrancar(); },
     pausar(si) { if (si) { andando = false; cancelAnimationFrame(pedido); } else arrancar(); },
     mover(x, y) { dx = x; dy = y; },
     elegir(id) { darPoder(m, id); respiro(m); atender(); avisarMarcador(); arrancar(); },

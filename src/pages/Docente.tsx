@@ -10,7 +10,7 @@ import PantallaAcceso from "@/components/layout/PantallaAcceso";
 import { palabrasCiberacoso } from "@/content/palabrasCiberacoso";
 import { insignias, insigniasRio, insigniasSelva } from "@/content/insignias";
 import { nivelesRio } from "@/content/rio";
-import { enReloj } from "@/lib/selva";
+import { enReloj } from "@/lib/progresos";
 import {
   accesoDisponible, cambiarClave, crearDocente, eventosACSV, hayDocente, leerEventos, listarProgresos, listarUsuarios, registrarEvento, validarDocente, type FilaJuego, type Usuario,
 } from "@/lib/almacen";

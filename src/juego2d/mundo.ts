@@ -46,7 +46,7 @@ export type Evento =
   | { tipo: "enemigo" | "golpe"; id: IdAmenaza }
   | { tipo: "poder"; id: IdProteccion }
   | { tipo: "subir"; opciones: IdProteccion[] }
-  | { tipo: "pausa"; minuto: number }
+  | { tipo: "pausa"; numero: number }
   | { tipo: "fin"; gano: boolean };
 
 export type Mundo = {
@@ -59,7 +59,7 @@ export type Mundo = {
   disparo: number; fuego: number; giro: number;
   nivel: number; reunidas: number; faltan: number;
   eliminados: number; puntos: number;
-  aparecer: number; ficha: number; minuto: number; jefe: boolean; disparos: number;
+  aparecer: number; ficha: number; pausas: number; jefe: boolean; disparos: number;
   aparecidas: string[];
   golpes: string[];
   tope: number;          // máximo de enemigos a la vez
@@ -84,7 +84,7 @@ export function crearMundo(tope: number): Mundo {
     enemigos: [], balas: [], llaves: [], fichas: [], humos: [],
     disparo: 0.6, fuego: 2, giro: 0,
     nivel: 1, reunidas: 0, faltan: 8, eliminados: 0, puntos: 0,
-    aparecer: 0, ficha: 1.5, minuto: 0, jefe: false, disparos: 0,
+    aparecer: 0, ficha: 1.5, pausas: 0, jefe: false, disparos: 0,
     aparecidas: [], golpes: [], tope, radioVista: 700, terminado: false, eventos: [],
   };
 }
@@ -356,14 +356,14 @@ export function paso(m: Mundo, dt: number, dx: number, dy: number) {
   if (m.terminado) return;
   for (const h of m.humos) h.edad += dt;
   if (m.humos.length && m.humos[0].edad > 0.4) m.humos = m.humos.filter((h) => h.edad <= 0.4);
-  // La actividad del minuto va antes que subir de nivel, para no abrir dos cosas a la vez.
-  if (m.t >= (m.minuto + 1) * CADA_PAUSA) {
-    m.minuto++;
-    m.eventos.push({ tipo: "pausa", minuto: m.minuto });
-  } else recoger(m, dt);
+  // La actividad va antes que subir de nivel, para no abrir dos cosas a la vez.
+  if (m.t >= (m.pausas + 1) * CADA_PAUSA) {
+    m.pausas++;
+    m.eventos.push({ tipo: "pausa", numero: m.pausas });
+  } else if (!terminarSiAguanto(m)) recoger(m, dt);
 }
 
-/* La última actividad sale cuando el contador llega a cero; al responderla se gana. */
+/* Se gana cuando el contador llega a cero. Si ahí toca una actividad, primero se responde. */
 export function terminarSiAguanto(m: Mundo): boolean {
   if (m.t < DURACION || m.terminado) return false;
   m.terminado = true;

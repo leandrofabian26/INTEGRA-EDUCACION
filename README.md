@@ -29,7 +29,7 @@ Juego en 3D de 10 niveles (`/juegos/desconocidos`). Los obstáculos llevan escri
 
 ## La selva de los datos: mis datos personales
 
-Juego en 2D de un solo nivel (`/juegos/datos`): hay que aguantar 5 minutos mientras llegan cada vez más enemigos, y más fuertes. Se dispara solo; el estudiante se mueve con las flechas, con W A S D o con el dedo. Las palabras que protegen dan poderes. Cada minuto hay una pausa con una actividad al azar; si se equivoca ve la respuesta correcta y sigue, sin perder nada.
+Juego en 2D de un solo nivel (`/juegos/datos`): hay que aguantar 5 minutos mientras llegan cada vez más enemigos, y más fuertes. Se dispara solo; el estudiante se mueve con las flechas, con W A S D o con el dedo. Las palabras que protegen dan poderes. Cada 2 minutos hay una pausa (`CADA_PAUSA` en `src/lib/selva.ts`) con una actividad al azar; si se equivoca ve la respuesta correcta y sigue, sin perder nada.
 
 - Glosarios y las 50 actividades: `src/content/selva.ts`.
 - Reglas, puntos y escogencia de actividades: `src/lib/selva.ts`. No se repite una actividad hasta que hayan salido todas las de su clase.
@@ -83,5 +83,6 @@ Un tema puede llevar un cómic en lugar del video (`comic` en `src/content/temas
 - Todo lo nuevo se diseña para computadores de pocos recursos y unos 50 estudiantes a la vez.
 - El juego corre en cada equipo; el servidor solo entrega archivos. La primera visita descarga unos 200 KB (sin contar los videos de YouTube) y después casi todo sale de lo guardado en el equipo.
 - Cada página se carga aparte (`React.lazy` en `src/App.tsx`). Un juego nuevo debe entrar igual.
+- Lo que se guarda de cada juego se define en `src/lib/progresos.ts`, sin importar ahí sus palabras ni preguntas: ese archivo se descarga al abrir la app.
 - `src/lib/rendimiento.ts` activa la clase `ligero` si el equipo es muy sencillo o va a saltos: quita el desenfoque y detiene el fondo.
 - `public/.htaccess` se copia a `dist/` y prepara Apache o LiteSpeed: https, direcciones de la app, compresión y archivos guardados.

@@ -1,27 +1,9 @@
 /* Reglas del juego de parejas. Funciones puras: no guardan ni dibujan nada. */
-import { INTENTOS_GRAN_MEMORIA, type IdInsignia } from "@/content/insignias";
+import { INTENTOS_GRAN_MEMORIA } from "@/content/insignias";
+import type { Partida, ProgresoJuego } from "./progresos";
 
 export const PUNTOS_PAREJA = 10;
 export const PUNTOS_RACHA = 5; // extra por cada pareja seguida después de la primera
-
-export type Partida = {
-  cartas: string[];       // id de la palabra en cada posición
-  encontradas: string[];  // el bolsillo, en orden
-  intentos: number;
-  racha: number;
-  puntos: number;
-};
-
-/* Lo que se guarda por estudiante y juego. */
-export type ProgresoJuego = {
-  partida: Partida | null;
-  puntos: number;                 // suma de todas las partidas
-  completados: number;
-  menosIntentos: number | null;
-  insignias: IdInsignia[];
-};
-
-export const progresoVacio = (): ProgresoJuego => ({ partida: null, puntos: 0, completados: 0, menosIntentos: null, insignias: [] });
 
 export function nuevaPartida(ids: string[]): Partida {
   const cartas = [...ids, ...ids];

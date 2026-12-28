@@ -4,9 +4,7 @@ import Layout from "@/components/layout/Layout";
 import PageHeader from "@/components/layout/PageHeader";
 import { insignias, insigniasRio, insigniasSelva } from "@/content/insignias";
 import { leerProgreso } from "@/lib/almacen";
-import { progresoVacio } from "@/lib/memoria";
-import { progresoRioVacio } from "@/lib/rio";
-import { enReloj, progresoSelvaVacio } from "@/lib/selva";
+import { enReloj, progresoRioVacio, progresoSelvaVacio, progresoVacio } from "@/lib/progresos";
 import { useSesion } from "@/hooks/useSesion";
 
 export default function Logros() {

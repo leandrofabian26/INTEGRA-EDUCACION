@@ -1,25 +1,14 @@
 /* Reglas del juego de «Mis datos personales». Funciones puras: no guardan ni dibujan nada. */
-import type { IdInsignia } from "@/content/insignias";
 import { actividades, type Actividad, type Letras } from "@/content/selva";
+import type { ProgresoSelva } from "./progresos";
 
 export const DURACION = 300;     // segundos de una partida
-export const CADA_PAUSA = 60;    // cada cuánto se detiene el juego con una actividad
+export const CADA_PAUSA = 120;   // cada cuánto se detiene el juego con una actividad
 export const VIDA_MAXIMA = 6;    // medios corazones: 3 corazones, cada golpe quita medio
 export const PUNTOS_ACTIVIDAD = 50;
 export const PUNTOS_ENEMIGO = 1;
 export const PUNTOS_FINAL = 100;
 export const META_ENEMIGOS = 400;
-
-export type ProgresoSelva = {
-  puntos: number;
-  completados: number;   // veces que aguantó hasta el final
-  mejorTiempo: number;   // segundos
-  respondidas: number;
-  acertadas: number;
-  vistas: string[];      // actividades que ya salieron, para no repetirlas
-  insignias: IdInsignia[];
-};
-export const progresoSelvaVacio = (): ProgresoSelva => ({ puntos: 0, completados: 0, mejorTiempo: 0, respondidas: 0, acertadas: 0, vistas: [], insignias: [] });
 
 export function barajar<T>(lista: readonly T[]): T[] {
   const copia = [...lista];
@@ -40,8 +29,8 @@ const claseDe = (a: Actividad): Clase => (a.tipo === "opcion" || a.tipo === "com
   Escoge al azar una que no haya salido. Prefiere las que usan palabras que ya
   aparecieron en la partida. Cuando se acaban las de una clase, esas vuelven a empezar.
 */
-export function elegirActividad(minuto: number, vistas: string[], aparecidas: string[], enPartida: string[]): { actividad: Actividad; vistas: string[] } {
-  const clase = ORDEN[(minuto - 1) % ORDEN.length];
+export function elegirActividad(pausa: number, vistas: string[], aparecidas: string[], enPartida: string[]): { actividad: Actividad; vistas: string[] } {
+  const clase = ORDEN[(pausa - 1) % ORDEN.length];
   const deClase = actividades.filter((a) => claseDe(a) === clase);
   let quedan = deClase.filter((a) => !vistas.includes(a.id));
   let base = vistas;
@@ -87,5 +76,3 @@ export function terminarPartida(p: ProgresoSelva, r: ResultadoSelva): ProgresoSe
     insignias: [...logradas],
   };
 }
-
-export const enReloj = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;

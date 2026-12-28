@@ -6,9 +6,7 @@
   - ajustes: la clave del docente
 */
 import { openDB, type DBSchema, type IDBPDatabase } from "idb";
-import { progresoVacio, type ProgresoJuego } from "./memoria";
-import { progresoRioVacio, type ProgresoRio } from "./rio";
-import { progresoSelvaVacio, type ProgresoSelva } from "./selva";
+import { progresoRioVacio, progresoSelvaVacio, progresoVacio, type ProgresoJuego, type ProgresoRio, type ProgresoSelva } from "./progresos";
 import { errorDeClave, errorDeUsuario, normalizarUsuario } from "./acceso";
 
 type Secreto = { sal: string; claveHash: string; fallos: number; bloqueadoHasta: number };

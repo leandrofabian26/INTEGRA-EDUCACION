@@ -11,7 +11,8 @@ import { Button } from "@/components/ui/button";
 import { insigniasSelva } from "@/content/insignias";
 import { amenazas, protecciones, type Actividad, type IdProteccion } from "@/content/selva";
 import { crearEscenaSelva, type EscenaSelva, type MarcadorSelva } from "@/juego2d/escenaSelva";
-import { CADA_PAUSA, DURACION, elegirActividad, enReloj, PUNTOS_ACTIVIDAD, PUNTOS_FINAL, terminarPartida, VIDA_MAXIMA, type ProgresoSelva, type ResultadoSelva } from "@/lib/selva";
+import { CADA_PAUSA, DURACION, elegirActividad, PUNTOS_ACTIVIDAD, PUNTOS_FINAL, terminarPartida, VIDA_MAXIMA, type ResultadoSelva } from "@/lib/selva";
+import { enReloj, type ProgresoSelva } from "@/lib/progresos";
 import { guardarProgreso, leerProgreso, registrarEvento } from "@/lib/almacen";
 import { useSesion } from "@/hooks/useSesion";
 
@@ -63,14 +64,14 @@ export default function JuegoSelva() {
   const guardar = (p: ProgresoSelva) => { setProgreso(p); if (nombre) guardarProgreso(nombre, JUEGO, p); };
 
   // La escena se crea una sola vez; aquí siempre encuentra la versión actual de cada respuesta.
-  const alPausa = useRef<(minuto: number) => void>(() => {});
-  alPausa.current = (minuto) => {
+  const alPausa = useRef<(numero: number) => void>(() => {});
+  alPausa.current = (numero) => {
     if (!progreso) return;
-    const r = elegirActividad(minuto, progreso.vistas, escena.current?.aparecidas() ?? [], partida.current.salidas);
+    const r = elegirActividad(numero, progreso.vistas, escena.current?.aparecidas() ?? [], partida.current.salidas);
     partida.current.salidas.push(r.actividad.id);
     guardar({ ...progreso, vistas: r.vistas });
     setAviso(null);
-    setActividad({ a: r.actividad, final: minuto * CADA_PAUSA >= DURACION });
+    setActividad({ a: r.actividad, final: numero * CADA_PAUSA >= DURACION });
     setFase("actividad");
   };
   const alTerminar = useRef<(r: Omit<ResultadoSelva, "respondidas" | "acertadas">) => void>(() => {});
@@ -97,7 +98,7 @@ export default function JuegoSelva() {
         alCambiar: setMarcador,
         alAviso: (tipo, id) => setAviso({ tipo, id, n: numeroAviso.current++ }),
         alSubir: (o) => { setOpciones(o); setFase("subir"); },
-        alPausa: (minuto) => alPausa.current(minuto),
+        alPausa: (numero) => alPausa.current(numero),
         alTerminar: (r) => alTerminar.current(r),
       });
     });
@@ -196,7 +197,9 @@ export default function JuegoSelva() {
   };
 
   const enPartida = !["inicio", "gano", "perdio"].includes(fase);
-  const paraPausa = marcador.segundos % CADA_PAUSA || (marcador.segundos ? CADA_PAUSA : 0);
+  // Segundos hasta la próxima pregunta. En el último tramo ya no hay más.
+  const paraPausa = CADA_PAUSA - ((DURACION - marcador.segundos) % CADA_PAUSA);
+  const hayOtraPausa = paraPausa <= marcador.segundos;
   const letrero = aviso && palabra[aviso.id];
   const repaso = resultado ? [...new Set([...partida.current.falladas, ...resultado.golpes])].slice(0, 8) : [];
   const tenidos = protecciones.filter((p) => marcador.poderes[p.id] && !(p.id === "contrasena" && marcador.poderes["contrasena-segura"]));
@@ -222,7 +225,7 @@ export default function JuegoSelva() {
               })}
             </div>
             <p className="vidrio rounded-2xl px-3 py-1 leading-tight text-center"><span className="block text-[0.85rem]">Faltan</span><span className="font-titulo text-[1.35rem] text-primary tabular-nums">{enReloj(marcador.segundos)}</span></p>
-            <p className="vidrio rounded-2xl px-3 py-1 leading-tight text-center"><span className="block text-[0.85rem]">Pregunta en</span><span className={`font-titulo text-[1.35rem] tabular-nums ${paraPausa <= 5 ? "text-[#b3123f]" : "text-primary"}`}>{paraPausa} s</span></p>
+            {hayOtraPausa && <p className="vidrio rounded-2xl px-3 py-1 leading-tight text-center"><span className="block text-[0.85rem]">Pregunta en</span><span className={`font-titulo text-[1.35rem] tabular-nums ${paraPausa <= 5 ? "text-[#b3123f]" : "text-primary"}`}>{paraPausa} s</span></p>}
             <p className="vidrio rounded-2xl px-3 py-1 leading-tight text-center hidden sm:block"><span className="block text-[0.85rem]">Puntos</span><span className="font-titulo text-[1.35rem] text-primary tabular-nums">{marcador.puntos}</span></p>
           </div>
         )}
@@ -238,7 +241,7 @@ export default function JuegoSelva() {
             <li className="rounded-2xl bg-white/80 p-3"><strong>Muévete</strong> con las flechas o con las letras W, A, S y D. En tablet, apoya el dedo y arrástralo.</li>
             <li className="rounded-2xl bg-white/80 p-3"><strong>Disparas solo.</strong> Apunta siempre al enemigo más cercano.</li>
             <li className="rounded-2xl bg-white/80 p-3"><strong>Recoge las fichas verdes.</strong> La flecha amarilla te muestra dónde hay una. Con las llaves azules subes de nivel.</li>
-            <li className="rounded-2xl bg-white/80 p-3"><strong>Cada minuto hay una pausa</strong> con una pregunta. Si aciertas, ganas un corazón.</li>
+            <li className="rounded-2xl bg-white/80 p-3"><strong>Cada 2 minutos hay una pausa</strong> con una pregunta. Si aciertas, ganas un corazón.</li>
           </ul>
           <div className="flex flex-wrap items-center gap-4">
             <Button size="lg" onClick={empezar}><Play aria-hidden="true" /> Entrar a la selva</Button>

@@ -7,7 +7,8 @@ import { Button } from "@/components/ui/button";
 import { insigniasRio } from "@/content/insignias";
 import { nivelesRio } from "@/content/rio";
 import { crearEscenaRio, type EscenaRio, type Marcador } from "@/juego3d/escenaRio";
-import { metrosTotales, proteccionPorId, riesgoPorId, terminarNivel, VIDA_MAXIMA, type ProgresoRio, type Resultado } from "@/lib/rio";
+import { metrosTotales, proteccionPorId, riesgoPorId, terminarNivel, VIDA_MAXIMA, type Resultado } from "@/lib/rio";
+import type { ProgresoRio } from "@/lib/progresos";
 import { guardarProgreso, leerProgreso, registrarEvento } from "@/lib/almacen";
 import { useSesion } from "@/hooks/useSesion";
 

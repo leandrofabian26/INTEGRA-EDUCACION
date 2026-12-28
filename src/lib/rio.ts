@@ -1,6 +1,6 @@
 /* Reglas del juego de Desconocidos (canoa y bicicleta). Funciones puras: no guardan ni dibujan nada. */
-import type { IdInsignia } from "@/content/insignias";
 import { nivelesRio, protecciones, riesgos, type Tramo } from "@/content/rio";
+import type { ProgresoRio } from "./progresos";
 
 export const VIDA_MAXIMA = 2; // medios corazones: un solo corazón, que aguanta 2 golpes
 export const PUNTOS_ESQUIVAR = 10;
@@ -15,15 +15,6 @@ export const PUNTOS_MEDIO_CORAZON = 10; // por cada uno que quede al llegar a la
 */
 export type Forma = "arbol" | "remolino" | "piedra";
 export type Fila = { forma: Forma; metros: number; tipo: "riesgo" | "ayuda" | "piedritas"; id: string; caminos: number[] };
-
-export type ProgresoRio = {
-  puntos: number;       // suma de todas las partidas
-  completados: number;  // veces que llegó al final del nivel 10
-  superados: number;    // el nivel más alto que ha pasado, de 0 a 10
-  insignias: IdInsignia[];
-};
-
-export const progresoRioVacio = (): ProgresoRio => ({ puntos: 0, completados: 0, superados: 0, insignias: [] });
 
 function barajar<T>(lista: T[]): T[] {
   const copia = [...lista];
