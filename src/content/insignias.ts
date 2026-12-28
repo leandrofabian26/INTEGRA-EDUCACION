@@ -1,7 +1,8 @@
-import { Anchor, Brain, Flame, Shield, Sparkles, Trophy, Waves, Sailboat, type LucideIcon } from "lucide-react";
+import { Anchor, Brain, Compass, Flame, Lightbulb, Lock, Shield, Sparkles, Swords, Trophy, Waves, Sailboat, type LucideIcon } from "lucide-react";
 
 export type IdInsignia = "primera-pareja" | "racha-3" | "bolsillo-lleno" | "gran-memoria"
-  | "primer-puerto" | "remo-firme" | "mitad-del-rio" | "guardian-del-rio";
+  | "primer-puerto" | "remo-firme" | "mitad-del-rio" | "guardian-del-rio"
+  | "explorador-selva" | "caza-amenazas" | "mente-protegida" | "guardian-datos";
 export type Insignia = { id: IdInsignia; titulo: string; como: string; icono: LucideIcon; color: string };
 
 export const INTENTOS_GRAN_MEMORIA = 40;
@@ -13,10 +14,18 @@ export const insignias: Insignia[] = [
   { id: "gran-memoria", titulo: "Gran memoria", como: `Termina el juego en ${INTENTOS_GRAN_MEMORIA} intentos o menos.`, icono: Brain, color: "linear-gradient(160deg, #B06BFF, #5B3BE8)" },
 ];
 
-/* Las del juego del río (Desconocidos en los videojuegos). */
+/* Las del juego de Desconocidos en los videojuegos (canoa y bicicleta). */
 export const insigniasRio: Insignia[] = [
   { id: "primer-puerto", titulo: "Primer puerto", como: "Llega al puerto seguro por primera vez.", icono: Anchor, color: "linear-gradient(160deg, #35D6C6, #1A6FE0)" },
-  { id: "remo-firme", titulo: "Remo firme", como: "Termina un nivel con los 3 corazones llenos.", icono: Shield, color: "linear-gradient(160deg, #FF8A3D, #D9264A)" },
-  { id: "mitad-del-rio", titulo: "Mitad del río", como: "Supera el nivel 5 del río.", icono: Waves, color: "linear-gradient(160deg, #B06BFF, #5B3BE8)" },
-  { id: "guardian-del-rio", titulo: "Guardián del río", como: "Supera los 10 niveles del río.", icono: Sailboat, color: "linear-gradient(160deg, #57C05A, #0E6B4F)" },
+  { id: "remo-firme", titulo: "Remo firme", como: "Termina un nivel con el corazón lleno.", icono: Shield, color: "linear-gradient(160deg, #FF8A3D, #D9264A)" },
+  { id: "mitad-del-rio", titulo: "Mitad del camino", como: "Supera el nivel 5 de la ruta de las alertas.", icono: Waves, color: "linear-gradient(160deg, #B06BFF, #5B3BE8)" },
+  { id: "guardian-del-rio", titulo: "Guardián del Guaviare", como: "Supera los 10 niveles de la ruta de las alertas.", icono: Sailboat, color: "linear-gradient(160deg, #57C05A, #0E6B4F)" },
+];
+
+/* Las del juego de Mis datos personales (la selva de los datos). */
+export const insigniasSelva: Insignia[] = [
+  { id: "explorador-selva", titulo: "Explorador de la selva", como: "Aguanta 2 minutos en la selva de los datos.", icono: Compass, color: "linear-gradient(160deg, #57C05A, #0E6B4F)" },
+  { id: "caza-amenazas", titulo: "Cazador de amenazas", como: "Saca a 400 enemigos en una sola partida.", icono: Swords, color: "linear-gradient(160deg, #FF8A3D, #D9264A)" },
+  { id: "mente-protegida", titulo: "Mente protegida", como: "Llega al final y responde bien todas las pausas.", icono: Lightbulb, color: "linear-gradient(160deg, #FFB03A, #FF5C8A)" },
+  { id: "guardian-datos", titulo: "Guardián de los datos", como: "Aguanta los 5 minutos completos.", icono: Lock, color: "linear-gradient(160deg, #35D6C6, #1A6FE0)" },
 ];

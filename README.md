@@ -4,8 +4,8 @@ Juegos de ciudadanía digital y autocuidado en línea para niños y niñas de gr
 
 ## Estado
 
-- **Listo:** identidad de la app, acceso de estudiantes, zona del docente, funcionamiento sin internet, puntos, insignias y los juegos de las dos primeras secciones (ciberacoso y desconocidos en los videojuegos).
-- **Siguiente:** un juego para cada una de las otras secciones (`src/content/temas.ts`): datos personales y noticias falsas.
+- **Listo:** identidad de la app, acceso de estudiantes, zona del docente, funcionamiento sin internet, puntos, insignias y los juegos de las tres primeras secciones (ciberacoso, desconocidos en los videojuegos y datos personales).
+- **Siguiente:** el juego de la última sección (`src/content/temas.ts`): noticias falsas.
 
 ## Niveles
 
@@ -15,14 +15,27 @@ Hay 4 niveles, uno por tema. Cada uno tiene su página en `/temas/<id>`: explica
 
 30 cartas con 15 palabras repetidas (`src/content/palabrasCiberacoso.ts`). Cada pareja da 10 puntos, y 5 más si viene seguida de otra. El juego ocupa toda la pantalla (`LayoutJuego`) y las cartas van numeradas, con figuras inspiradas en el arte rupestre de La Lindosa (`src/components/Pictogramas.tsx`). La partida queda guardada para continuarla después. Las reglas están en `src/lib/memoria.ts`.
 
-## Juego del río: desconocidos en los videojuegos
+## La ruta de las alertas: desconocidos en los videojuegos
 
-Juego en 3D de 10 niveles (`/juegos/desconocidos`). Un niño rema por el río y esquiva árboles caídos que llevan escrito un riesgo. La cuenta atrás es lo que falta para llegar al puerto seguro. Hay 3 corazones por nivel y cada golpe quita medio; los salvavidas devuelven medio. Si se acaban, se repite solo ese nivel.
+Juego en 3D de 10 niveles (`/juegos/desconocidos`). Los obstáculos llevan escrito un riesgo y hay que esquivarlos. Hay un corazón por nivel y cada golpe quita medio (`VIDA_MAXIMA` en `src/lib/rio.ts`); las ayudas verdes devuelven medio. Al perder se repite solo ese nivel.
+
+- **Niveles 1 a 3, en canoa:** además de árboles hay remolinos en la mitad y piedras que flotan hacia el niño. El río va cada vez más rápido y la cuenta atrás es lo que falta para llegar al puerto.
+- **Niveles 4 a 10, en bicicleta:** en la bajada hay que esquivar, también piedras pequeñas que solo frenan. En la subida hay que pedalear con la barra espaciadora o el botón de la pantalla; si un perro alcanza la bicicleta, la frena y la devuelve un poco. Aquí la cuenta atrás es un límite: si se acaba antes de la meta, se pierde.
 
 - Textos, tiempos y dificultad: `src/content/rio.ts`.
 - Reglas: `src/lib/rio.ts`. Siempre queda un camino libre.
 - Dibujo en 3D (Three.js): `src/juego3d/`. Se carga solo al entrar al juego y baja la nitidez si el equipo va lento.
 - Para revisar todos los niveles sin pasarlos, en desarrollo: `/juegos/desconocidos?prueba`.
+
+## La selva de los datos: mis datos personales
+
+Juego en 2D de un solo nivel (`/juegos/datos`): hay que aguantar 5 minutos mientras llegan cada vez más enemigos, y más fuertes. Se dispara solo; el estudiante se mueve con las flechas, con W A S D o con el dedo. Las palabras que protegen dan poderes. Cada 2 minutos hay una pausa (`CADA_PAUSA` en `src/lib/selva.ts`) con una actividad al azar; si se equivoca ve la respuesta correcta y sigue, sin perder nada.
+
+- Glosarios y las 50 actividades: `src/content/selva.ts`.
+- Reglas, puntos y escogencia de actividades: `src/lib/selva.ts`. No se repite una actividad hasta que hayan salido todas las de su clase.
+- Enemigos, poderes y dificultad: `src/juego2d/mundo.ts`. No dibuja, así que se puede simular sin pantalla.
+- Dibujos y pantalla: `src/juego2d/dibujos.ts` y `escenaSelva.ts`. Hay un máximo de 130 enemigos (70 en modo ligero) y baja solo si el equipo va lento.
+- Para revisar una parte avanzada, en desarrollo: `/juegos/datos?prueba=200` empieza en el segundo 200.
 
 ## Diseño
 
@@ -70,5 +83,6 @@ Un tema puede llevar un cómic en lugar del video (`comic` en `src/content/temas
 - Todo lo nuevo se diseña para computadores de pocos recursos y unos 50 estudiantes a la vez.
 - El juego corre en cada equipo; el servidor solo entrega archivos. La primera visita descarga unos 200 KB (sin contar los videos de YouTube) y después casi todo sale de lo guardado en el equipo.
 - Cada página se carga aparte (`React.lazy` en `src/App.tsx`). Un juego nuevo debe entrar igual.
+- Lo que se guarda de cada juego se define en `src/lib/progresos.ts`, sin importar ahí sus palabras ni preguntas: ese archivo se descarga al abrir la app.
 - `src/lib/rendimiento.ts` activa la clase `ligero` si el equipo es muy sencillo o va a saltos: quita el desenfoque y detiene el fondo.
 - `public/.htaccess` se copia a `dist/` y prepara Apache o LiteSpeed: https, direcciones de la app, compresión y archivos guardados.

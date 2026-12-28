@@ -8,7 +8,8 @@ import LayoutJuego from "@/components/layout/LayoutJuego";
 import { Button } from "@/components/ui/button";
 import { palabrasCiberacoso } from "@/content/palabrasCiberacoso";
 import { insignias } from "@/content/insignias";
-import { jugar, nuevaPartida, terminada, type ProgresoJuego } from "@/lib/memoria";
+import { jugar, nuevaPartida, terminada } from "@/lib/memoria";
+import type { ProgresoJuego } from "@/lib/progresos";
 import { guardarProgreso, leerProgreso, registrarEvento } from "@/lib/almacen";
 import { useSesion } from "@/hooks/useSesion";
 

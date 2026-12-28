@@ -88,7 +88,7 @@ export const temas: Tema[] = [
         "Cuéntale a un adulto, aunque te haya pedido guardar el secreto.",
       ],
     },
-    comoSeJuega: "Rema por el río en 3D y esquiva los árboles caídos: cada uno trae escrito un riesgo. Son 10 niveles con cuenta atrás y tienes 3 corazones.",
+    comoSeJuega: "Rema por el río y después baja y sube en bicicleta por las vías del Guaviare. Esquiva los obstáculos: cada uno trae escrito un riesgo. Son 10 niveles con cuenta atrás y tienes un solo corazón.",
     juego: "/juegos/desconocidos",
   },
   {
@@ -120,7 +120,8 @@ export const temas: Tema[] = [
         "Pide permiso antes de publicar fotos de otros.",
       ],
     },
-    comoSeJuega: "Estamos preparando el juego de este nivel.",
+    comoSeJuega: "Aguanta 5 minutos en la selva mientras llegan virus, spyware y otros enemigos que quieren tus datos. Recoge palabras que protegen para tener más poder. Cada 2 minutos hay una pausa con una pregunta.",
+    juego: "/juegos/datos",
   },
   {
     id: "desinformacion",
