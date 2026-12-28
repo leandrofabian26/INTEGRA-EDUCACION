@@ -1,9 +1,12 @@
+import { comicDesconocidos, type PaginaComic } from "./comics";
+
 /*
   Los 4 niveles de Navega Seguro. Cada tema tiene su página (src/pages/Tema.tsx):
   primero explica, luego muestra el video y abajo lleva al juego.
   - `juego`: ruta del juego. Sin ella, el botón dice «Muy pronto».
   - `video`: código del video en YouTube (lo que va después de youtu.be/).
     Sin él, se muestra el lugar reservado.
+  - `comic`: páginas de un cómic (src/content/comics.ts). Ocupa el lugar del video.
 */
 export type Tema = {
   id: string;
@@ -12,6 +15,7 @@ export type Tema = {
   pilar: string; // pilar de ciudadanía digital al que pertenece
   pregunta: string;
   color: string;
+  comic?: PaginaComic[];
   queEs: string[];
   senales: { titulo: string; lista: string[] };
   queHacer: { titulo: string; lista: string[] };
@@ -61,6 +65,7 @@ export const temas: Tema[] = [
     pilar: "Pilar de Protección: Prevención del Grooming",
     pregunta: "¿Qué haces si un jugador que no conoces quiere saber de ti?",
     color: "linear-gradient(160deg, #B06BFF, #5B4BEF)",
+    comic: comicDesconocidos,
     queEs: [
       "En los juegos en línea puedes jugar con gente de todo el mundo. Muchas personas solo quieren divertirse, igual que tú.",
       "Pero detrás de un avatar puede haber cualquiera. Alguien puede decir que tiene 12 años y ser un adulto.",

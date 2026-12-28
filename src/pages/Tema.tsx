@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, Check, Clock, Play, TriangleAlert, Video as IconoVideo, type LucideIcon } from "lucide-react";
 import Layout from "@/components/layout/Layout";
+import Comic from "@/components/Comic";
 import Video from "@/components/Video";
 import { Isla } from "@/components/Dibujos";
 import { temas } from "@/content/temas";
@@ -24,7 +25,7 @@ function Lista({ titulo, lista, icono: Icono, color, n }: { titulo: string; list
   );
 }
 
-/* Página de un nivel: qué es, señales, qué hacer, video y, abajo, el juego. */
+/* Página de un nivel: qué es, señales, qué hacer, video o cómic y, abajo, el juego. */
 export default function PaginaTema() {
   const { id } = useParams();
   const tema = temas.find((t) => t.id === id);
@@ -57,8 +58,10 @@ export default function PaginaTema() {
       </div>
 
       <section className="panel mb-5">
-        <h2 className="mb-3">Mira el video</h2>
-        {tema.video
+        <h2 className="mb-3">{tema.comic ? "Lee el cómic" : "Mira el video"}</h2>
+        {tema.comic
+          ? <Comic titulo={`Cómic: ${tema.titulo}`} paginas={tema.comic} />
+          : tema.video
           ? <Video id={tema.video} titulo={tema.titulo} />
           : (
             <div className="rounded-2xl aspect-video max-h-64 w-full flex flex-col items-center justify-center gap-2 text-white" style={{ background: "linear-gradient(160deg, #4A22C4, #1450B8)" }}>

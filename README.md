@@ -52,6 +52,10 @@ npm run lint
 
 La app debe abrirse desde `https` o `localhost`; en otra dirección el navegador no permite proteger las claves ni trabajar sin internet.
 
+## Cómics
+
+Un tema puede llevar un cómic en lugar del video (`comic` en `src/content/temas.ts`). Las páginas son imágenes WebP de 1600 px en `src/assets/comics/<tema>/` y sus textos están en `src/content/comics.ts`. Para pasar un PDF a páginas: `pdftoppm -r 80 -png comic.pdf pagina` (deben quedar de 1600 px o más) y luego guardarlas como WebP. El lector (`src/components/Comic.tsx`) baja solo la página actual y la siguiente.
+
 ## Equipos sencillos y muchos usuarios a la vez
 
 - Todo lo nuevo se diseña para computadores de pocos recursos y unos 50 estudiantes a la vez.

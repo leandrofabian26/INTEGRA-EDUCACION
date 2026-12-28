@@ -29,6 +29,12 @@ export default defineConfig({
         // Todo lo que produce el build (HTML, JS, CSS, fuentes, iconos) queda guardado en el equipo.
         globPatterns: ["**/*.{js,css,html,woff2,png,ico}"],
         navigateFallback: "/index.html",
+        // Las páginas de los cómics se guardan a medida que se leen, no en la primera carga.
+        runtimeCaching: [{
+          urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.endsWith(".webp"),
+          handler: "CacheFirst",
+          options: { cacheName: "comics", expiration: { maxEntries: 60 } },
+        }],
       },
     }),
   ],
