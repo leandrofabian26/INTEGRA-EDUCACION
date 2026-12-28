@@ -2,8 +2,8 @@
   Los 4 niveles de Navega Seguro. Cada tema tiene su página (src/pages/Tema.tsx):
   primero explica, luego muestra el video y abajo lleva al juego.
   - `juego`: ruta del juego. Sin ella, el botón dice «Muy pronto».
-  - `video`: dirección para insertar el video (la de «Insertar» de YouTube o
-    la «/preview» de Google Drive). Sin ella, se muestra el lugar reservado.
+  - `video`: código del video en YouTube (lo que va después de youtu.be/).
+    Sin él, se muestra el lugar reservado.
 */
 export type Tema = {
   id: string;
@@ -52,6 +52,7 @@ export const temas: Tema[] = [
     },
     comoSeJuega: "Busca las 15 parejas de palabras escondidas en 30 cartas. Con cada pareja aprendes algo para frenar el ciberacoso.",
     juego: "/juegos/ciberacoso",
+    video: "aivNmojFKAA",
   },
   {
     id: "desconocidos",

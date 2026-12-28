@@ -1,7 +1,8 @@
 import { useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, Check, Clock, Play, TriangleAlert, Video, type LucideIcon } from "lucide-react";
+import { ArrowLeft, Check, Clock, Play, TriangleAlert, Video as IconoVideo, type LucideIcon } from "lucide-react";
 import Layout from "@/components/layout/Layout";
+import Video from "@/components/Video";
 import { Isla } from "@/components/Dibujos";
 import { temas } from "@/content/temas";
 import { registrarEvento, sesionActual } from "@/lib/almacen";
@@ -58,10 +59,10 @@ export default function PaginaTema() {
       <section className="panel mb-5">
         <h2 className="mb-3">Mira el video</h2>
         {tema.video
-          ? <iframe src={tema.video} title={`Video: ${tema.titulo}`} className="w-full aspect-video rounded-2xl" allow="fullscreen" allowFullScreen loading="lazy" />
+          ? <Video id={tema.video} titulo={tema.titulo} />
           : (
             <div className="rounded-2xl aspect-video max-h-64 w-full flex flex-col items-center justify-center gap-2 text-white" style={{ background: "linear-gradient(160deg, #4A22C4, #1450B8)" }}>
-              <Video className="h-14 w-14" aria-hidden="true" />
+              <IconoVideo className="h-14 w-14" aria-hidden="true" />
               <p className="font-bold">El video llega muy pronto</p>
             </div>
           )}
