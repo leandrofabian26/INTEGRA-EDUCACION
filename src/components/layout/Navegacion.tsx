@@ -30,7 +30,7 @@ export default function Navegacion() {
       <nav aria-label="Menú principal" className="vidrio fixed bottom-3 left-3 right-3 rounded-[1.75rem] p-1.5 z-40">
         <ul className="flex justify-around items-stretch">
           {entradas.map(({ titulo, ruta, icono: Icono }) => {
-            const activa = pathname === ruta;
+            const activa = pathname === ruta || (ruta === "/inicio" && /^\/(temas|juegos)\//.test(pathname));
             return (
               <li key={ruta} className="flex-1">
                 <Link to={ruta} aria-current={activa ? "page" : undefined} className={`${base} ${activa ? "text-white bg-primary" : "text-foreground"}`}>
@@ -54,7 +54,7 @@ export default function Navegacion() {
       <div className="px-4 pt-5 pb-2"><Marca /></div>
       <ul className="flex flex-col gap-1.5 p-3 flex-1">
         {entradas.map(({ titulo, ruta, icono: Icono }) => {
-          const activa = pathname === ruta;
+          const activa = pathname === ruta || (ruta === "/inicio" && /^\/(temas|juegos)\//.test(pathname));
           return (
             <li key={ruta}>
               <Link

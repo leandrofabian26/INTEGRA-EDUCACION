@@ -12,7 +12,7 @@ export default function Welcome() {
         </div>
         <div className="panel entra">
           <h1 className="text-[2.6rem] md:text-[3.1rem] text-primary mb-3">Navega Seguro</h1>
-          <p className="text-[1.15rem] mb-6">Juega, gana insignias y aprende a cuidarte en internet tomando tus propias decisiones.</p>
+          <p className="text-[1.15rem] mb-6">Un juego de 4 niveles para aprender a cuidarte en internet, respetar a los demás y ganar insignias.</p>
           <div className="flex flex-col gap-3">
             <Link to="/registro" className="btn-principal text-[1.2rem] min-h-[3.5rem]">Es mi primera vez</Link>
             <Link to="/entrar" className="btn-secundario text-[1.2rem] min-h-[3.5rem]">Ya tengo usuario</Link>

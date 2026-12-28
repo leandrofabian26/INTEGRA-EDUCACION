@@ -7,7 +7,7 @@ const preguntas = [
   { p: "¿Puedo entrar desde otro computador?", r: "Por ahora tu usuario solo funciona en el equipo donde lo creaste. Usa siempre el mismo." },
   { p: "¿Qué pasa si no hay internet?", r: "Si ya abriste la app antes en este equipo, puedes seguir usándola sin internet." },
   { p: "La letra se ve muy pequeña.", r: "Arriba están los botones A− y A+. Toca A+ hasta que leas bien." },
-  { p: "Algo que me pasó en internet me hizo sentir mal.", r: "No es tu culpa y no tienes que resolverlo solo. Habla con un adulto de confianza: alguien de tu familia, tu docente o la persona de orientación del colegio." },
+  { p: "Algo que me pasó en internet me hizo sentir mal.", r: "No es tu culpa y no tienes que resolverlo solo. Habla con un adulto de confianza: alguien de tu familia, tu docente o la persona de orientación del colegio. En Colombia también puedes llamar gratis, a cualquier hora, a la línea 141 del ICBF." },
 ];
 
 export default function Ayuda() {

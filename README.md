@@ -7,9 +7,13 @@ Juegos de ciudadanía digital y autocuidado en línea para niños y niñas de gr
 - **Listo:** identidad de la app, acceso de estudiantes, zona del docente, funcionamiento sin internet, puntos, insignias y el juego de la primera sección (ciberacoso).
 - **Siguiente:** un juego para cada una de las otras secciones (`src/content/temas.ts`): desconocidos en los videojuegos, datos personales y noticias falsas.
 
+## Niveles
+
+Hay 4 niveles, uno por tema. Cada uno tiene su página en `/temas/<id>`: explicación, video y, abajo, el juego. Los textos, el video y la ruta del juego están en `src/content/temas.ts`.
+
 ## Juego de parejas: ciberacoso
 
-50 cartas con 25 palabras repetidas (`src/content/palabrasCiberacoso.ts`). Cada pareja da 10 puntos, y 5 más si viene seguida de otra. La partida queda guardada para continuarla después. Las reglas están en `src/lib/memoria.ts`.
+30 cartas con 15 palabras repetidas (`src/content/palabrasCiberacoso.ts`). Cada pareja da 10 puntos, y 5 más si viene seguida de otra. La partida queda guardada para continuarla después. Las reglas están en `src/lib/memoria.ts`.
 
 ## Diseño
 
@@ -34,7 +38,7 @@ Todo queda en el navegador, en la base `navega-seguro` (IndexedDB). No hay servi
 |---|---|
 | `usuarios` | usuario inventado, clave protegida (PBKDF2 con sal) y fecha de creación |
 | `juegos` | partida en curso, puntos, juegos terminados e insignias |
-| `eventos` | crear usuario, entrar, salir, abrir y terminar juegos, insignias, cambio de clave por el docente y cambios de conexión |
+| `eventos` | crear usuario, entrar, salir, abrir temas, abrir y terminar juegos, insignias, cambio de clave por el docente y cambios de conexión |
 | `ajustes` | clave protegida del docente |
 
 ## Desarrollo

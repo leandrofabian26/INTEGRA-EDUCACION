@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import CampoClave from "@/components/CampoClave";
 import MensajeError from "@/components/MensajeError";
 import PantallaAcceso from "@/components/layout/PantallaAcceso";
+import { palabrasCiberacoso } from "@/content/palabrasCiberacoso";
 import { insignias } from "@/content/insignias";
 import {
   accesoDisponible, cambiarClave, crearDocente, eventosACSV, hayDocente, leerEventos, listarProgresos, listarUsuarios, registrarEvento, validarDocente, type Usuario,
@@ -82,7 +83,7 @@ function PanelDocente() {
   const resumen = (u: string) => {
     const s = seguimiento[u];
     if (!s) return "Todavía no ha jugado.";
-    return `Ciberacoso: ${s.puntos} puntos · ${s.partida?.encontradas.length ?? 0} de 25 parejas en su juego actual · juegos terminados: ${s.completados} · insignias: ${s.insignias.length} de ${insignias.length}`;
+    return `Ciberacoso: ${s.puntos} puntos · ${s.partida?.encontradas.length ?? 0} de ${palabrasCiberacoso.length} parejas en su juego actual · juegos terminados: ${s.completados} · insignias: ${s.insignias.length} de ${insignias.length}`;
   };
 
   const elegir = (u: string | null) => { setElegido(u); setClave(""); setError(""); setAviso(""); };
