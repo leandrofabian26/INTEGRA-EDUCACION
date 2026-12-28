@@ -8,12 +8,11 @@ import CampoClave from "@/components/CampoClave";
 import MensajeError from "@/components/MensajeError";
 import PantallaAcceso from "@/components/layout/PantallaAcceso";
 import { palabrasCiberacoso } from "@/content/palabrasCiberacoso";
-import { insignias } from "@/content/insignias";
+import { insignias, insigniasRio } from "@/content/insignias";
+import { nivelesRio } from "@/content/rio";
 import {
-  accesoDisponible, cambiarClave, crearDocente, eventosACSV, hayDocente, leerEventos, listarProgresos, listarUsuarios, registrarEvento, validarDocente, type Usuario,
+  accesoDisponible, cambiarClave, crearDocente, eventosACSV, hayDocente, leerEventos, listarProgresos, listarUsuarios, registrarEvento, validarDocente, type FilaJuego, type Usuario,
 } from "@/lib/almacen";
-
-type Seguimiento = Awaited<ReturnType<typeof listarProgresos>>[number];
 
 /* Zona del docente. El permiso vive solo en esta pantalla: al salir o recargar se pide la clave otra vez. */
 export default function Docente() {
@@ -69,7 +68,7 @@ export default function Docente() {
 
 function PanelDocente() {
   const [usuarios, setUsuarios] = useState<Usuario[]>([]);
-  const [seguimiento, setSeguimiento] = useState<Record<string, Seguimiento>>({});
+  const [seguimiento, setSeguimiento] = useState<FilaJuego[]>([]);
   const [elegido, setElegido] = useState<string | null>(null);
   const [clave, setClave] = useState("");
   const [error, setError] = useState("");
@@ -77,13 +76,15 @@ function PanelDocente() {
 
   useEffect(() => {
     listarUsuarios().then(setUsuarios);
-    listarProgresos().then((filas) => setSeguimiento(Object.fromEntries(filas.map((f) => [f.usuario, f]))));
+    listarProgresos().then(setSeguimiento);
   }, []);
 
   const resumen = (u: string) => {
-    const s = seguimiento[u];
-    if (!s) return "Todavía no ha jugado.";
-    return `Ciberacoso: ${s.puntos} puntos · ${s.partida?.encontradas.length ?? 0} de ${palabrasCiberacoso.length} parejas en su juego actual · juegos terminados: ${s.completados} · insignias: ${s.insignias.length} de ${insignias.length}`;
+    const filas = seguimiento.filter((f) => f.usuario === u);
+    if (!filas.length) return ["Todavía no ha jugado."];
+    return filas.map((s) => s.juego === "desconocidos"
+      ? `Desconocidos: ${s.puntos} puntos · ${s.superados} de ${nivelesRio.length} niveles del río · insignias: ${s.insignias.length} de ${insigniasRio.length}`
+      : `Ciberacoso: ${s.puntos} puntos · ${s.partida?.encontradas.length ?? 0} de ${palabrasCiberacoso.length} parejas en su juego actual · juegos terminados: ${s.completados} · insignias: ${s.insignias.length} de ${insignias.length}`);
   };
 
   const elegir = (u: string | null) => { setElegido(u); setClave(""); setError(""); setAviso(""); };
@@ -123,7 +124,7 @@ function PanelDocente() {
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex-1 min-w-[12rem]">
                   <p className="font-bold text-[1.15rem]">{usuario}</p>
-                  <p className="text-base">{resumen(usuario)}</p>
+                  {resumen(usuario).map((linea) => <p key={linea} className="text-base">{linea}</p>)}
                 </div>
                 <Button variant="outline" onClick={() => elegir(elegido === usuario ? null : usuario)}>
                   <KeyRound aria-hidden="true" /> {elegido === usuario ? "Cancelar" : "Cambiar clave"}

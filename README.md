@@ -4,8 +4,8 @@ Juegos de ciudadanía digital y autocuidado en línea para niños y niñas de gr
 
 ## Estado
 
-- **Listo:** identidad de la app, acceso de estudiantes, zona del docente, funcionamiento sin internet, puntos, insignias y el juego de la primera sección (ciberacoso).
-- **Siguiente:** un juego para cada una de las otras secciones (`src/content/temas.ts`): desconocidos en los videojuegos, datos personales y noticias falsas.
+- **Listo:** identidad de la app, acceso de estudiantes, zona del docente, funcionamiento sin internet, puntos, insignias y los juegos de las dos primeras secciones (ciberacoso y desconocidos en los videojuegos).
+- **Siguiente:** un juego para cada una de las otras secciones (`src/content/temas.ts`): datos personales y noticias falsas.
 
 ## Niveles
 
@@ -14,6 +14,15 @@ Hay 4 niveles, uno por tema. Cada uno tiene su página en `/temas/<id>`: explica
 ## Juego de parejas: ciberacoso
 
 30 cartas con 15 palabras repetidas (`src/content/palabrasCiberacoso.ts`). Cada pareja da 10 puntos, y 5 más si viene seguida de otra. El juego ocupa toda la pantalla (`LayoutJuego`) y las cartas van numeradas, con figuras inspiradas en el arte rupestre de La Lindosa (`src/components/Pictogramas.tsx`). La partida queda guardada para continuarla después. Las reglas están en `src/lib/memoria.ts`.
+
+## Juego del río: desconocidos en los videojuegos
+
+Juego en 3D de 10 niveles (`/juegos/desconocidos`). Un niño rema por el río y esquiva árboles caídos que llevan escrito un riesgo. La cuenta atrás es lo que falta para llegar al puerto seguro. Hay 3 corazones por nivel y cada golpe quita medio; los salvavidas devuelven medio. Si se acaban, se repite solo ese nivel.
+
+- Textos, tiempos y dificultad: `src/content/rio.ts`.
+- Reglas: `src/lib/rio.ts`. Siempre queda un camino libre.
+- Dibujo en 3D (Three.js): `src/juego3d/`. Se carga solo al entrar al juego y baja la nitidez si el equipo va lento.
+- Para revisar todos los niveles sin pasarlos, en desarrollo: `/juegos/desconocidos?prueba`.
 
 ## Diseño
 
@@ -37,7 +46,7 @@ Todo queda en el navegador, en la base `navega-seguro` (IndexedDB). No hay servi
 | Almacén | Contenido |
 |---|---|
 | `usuarios` | usuario inventado, clave protegida (PBKDF2 con sal) y fecha de creación |
-| `juegos` | partida en curso, puntos, juegos terminados e insignias |
+| `juegos` | partida en curso, puntos, niveles superados, juegos terminados e insignias |
 | `eventos` | crear usuario, entrar, salir, abrir temas, abrir y terminar juegos, insignias, cambio de clave por el docente y cambios de conexión |
 | `ajustes` | clave protegida del docente |
 

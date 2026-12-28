@@ -10,7 +10,7 @@ const boton = "vidrio grid place-items-center h-12 w-12 shrink-0 rounded-full te
   Marco de los juegos: usa toda la pantalla. El menú queda escondido a la
   izquierda y se abre con el botón de las tres rayas.
 */
-export default function LayoutJuego({ cabecera, children }: { cabecera: ReactNode; children: ReactNode }) {
+export default function LayoutJuego({ cabecera, children, alAbrirMenu, en3D }: { cabecera: ReactNode; children: ReactNode; alAbrirMenu?: () => void; en3D?: boolean }) {
   const [abierto, setAbierto] = useState(false);
   const [completa, setCompleta] = useState(Boolean(document.fullscreenElement));
   const cerrar = useRef<HTMLButtonElement>(null);
@@ -40,7 +40,7 @@ export default function LayoutJuego({ cabecera, children }: { cabecera: ReactNod
   };
 
   return (
-    <div className="min-h-screen">
+    <div className={`min-h-screen ${en3D ? "sin-desenfoque" : ""}`}>
       {abierto && <div className="fixed inset-0 z-40 bg-[#0a1050]/55" onClick={ocultar} aria-hidden="true" />}
       <div className={`cajon fixed inset-y-0 left-0 z-50 flex flex-col gap-3 p-3 w-[19rem] max-w-[88vw] ${abierto ? "abierto" : ""}`}>
         <div className="flex items-center justify-between gap-2">
@@ -51,8 +51,8 @@ export default function LayoutJuego({ cabecera, children }: { cabecera: ReactNod
       </div>
 
       <div className="px-3 md:px-6 py-3">
-        <header className="flex items-center gap-3 mb-3">
-          <button ref={abrir} type="button" className={boton} onClick={() => setAbierto(true)} aria-label="Mostrar el menú" aria-expanded={abierto}><Menu className="h-6 w-6" aria-hidden="true" /></button>
+        <header className="relative z-10 flex items-center gap-3 mb-3">
+          <button ref={abrir} type="button" className={boton} onClick={() => { alAbrirMenu?.(); setAbierto(true); }} aria-label="Mostrar el menú" aria-expanded={abierto}><Menu className="h-6 w-6" aria-hidden="true" /></button>
           <div className="flex-1 min-w-0">{cabecera}</div>
           {document.fullscreenEnabled && (
             <button type="button" className={boton} onClick={cambiarPantalla} aria-label={completa ? "Salir de pantalla completa" : "Ver en pantalla completa"}>

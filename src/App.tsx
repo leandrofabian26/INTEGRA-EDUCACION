@@ -12,6 +12,8 @@ import RutaProtegida from "@/components/layout/RutaProtegida";
 const Inicio = lazy(() => import("./pages/Inicio"));
 const PaginaTema = lazy(() => import("./pages/Tema"));
 const JuegoCiberacoso = lazy(() => import("./pages/JuegoCiberacoso"));
+// Trae el motor 3D, lo más pesado de la app: solo se descarga al entrar a este juego.
+const JuegoRio = lazy(() => import("./pages/JuegoRio"));
 const Logros = lazy(() => import("./pages/Logros"));
 const Cuenta = lazy(() => import("./pages/Cuenta"));
 const Ayuda = lazy(() => import("./pages/Ayuda"));
@@ -33,6 +35,7 @@ const App = () => (
         <Route path="/inicio" element={<RutaProtegida><Inicio /></RutaProtegida>} />
         <Route path="/temas/:id" element={<RutaProtegida><PaginaTema /></RutaProtegida>} />
         <Route path="/juegos/ciberacoso" element={<RutaProtegida><JuegoCiberacoso /></RutaProtegida>} />
+        <Route path="/juegos/desconocidos" element={<RutaProtegida><JuegoRio /></RutaProtegida>} />
         <Route path="/logros" element={<RutaProtegida><Logros /></RutaProtegida>} />
         <Route path="/cuenta" element={<RutaProtegida><Cuenta /></RutaProtegida>} />
         <Route path="/ayuda" element={<RutaProtegida><Ayuda /></RutaProtegida>} />
