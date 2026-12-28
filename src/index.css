@@ -73,6 +73,8 @@
       inset 0 -10px 24px -16px rgb(120 170 255 / 0.55),
       0 14px 34px -14px rgb(8 16 80 / 0.55);
   }
+  /* Sobre un juego en 3D el desenfoque se repite en cada cuadro y traba los equipos lentos. */
+  .sin-desenfoque .vidrio, .sin-desenfoque .panel { -webkit-backdrop-filter: none; backdrop-filter: none; background: linear-gradient(145deg, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.86)); }
   .panel { @apply vidrio rounded-3xl p-5 md:p-6 text-foreground; }
 
   .btn-principal, .btn-secundario {

@@ -7,6 +7,7 @@
 */
 import { openDB, type DBSchema, type IDBPDatabase } from "idb";
 import { progresoVacio, type ProgresoJuego } from "./memoria";
+import { progresoRioVacio, type ProgresoRio } from "./rio";
 import { errorDeClave, errorDeUsuario, normalizarUsuario } from "./acceso";
 
 type Secreto = { sal: string; claveHash: string; fallos: number; bloqueadoHasta: number };
@@ -14,7 +15,10 @@ export type Usuario = Secreto & { usuario: string; creadoEn: string };
 export type Evento = { id?: number; usuario: string; tipo: string; detalle: string; fecha: string; enLinea: boolean };
 export type Resultado = { ok: true } | { ok: false; error: string };
 
-type FilaJuego = ProgresoJuego & { clave: string; usuario: string; juego: string };
+/* Lo que guarda cada juego. */
+type Progresos = { ciberacoso: ProgresoJuego; desconocidos: ProgresoRio };
+export type FilaJuego = { [J in keyof Progresos]: Progresos[J] & { clave: string; usuario: string; juego: J } }[keyof Progresos];
+const vacios: { [J in keyof Progresos]: () => Progresos[J] } = { ciberacoso: progresoVacio, desconocidos: progresoRioVacio };
 
 interface Esquema extends DBSchema {
   usuarios: { key: string; value: Usuario };
@@ -155,12 +159,12 @@ export async function validarDocente(clave: string): Promise<Resultado> {
 }
 
 /* ---------- juegos ---------- */
-export async function leerProgreso(usuario: string, juego: string): Promise<ProgresoJuego> {
-  return (await (await abrir()).get("juegos", `${usuario}|${juego}`)) ?? progresoVacio();
+export async function leerProgreso<J extends keyof Progresos>(usuario: string, juego: J): Promise<Progresos[J]> {
+  return ((await (await abrir()).get("juegos", `${usuario}|${juego}`)) as unknown as Progresos[J] | undefined) ?? vacios[juego]();
 }
 
-export async function guardarProgreso(usuario: string, juego: string, progreso: ProgresoJuego) {
-  await (await abrir()).put("juegos", { ...progreso, clave: `${usuario}|${juego}`, usuario, juego });
+export async function guardarProgreso<J extends keyof Progresos>(usuario: string, juego: J, progreso: Progresos[J]) {
+  await (await abrir()).put("juegos", { ...progreso, clave: `${usuario}|${juego}`, usuario, juego } as FilaJuego);
 }
 
 export async function listarProgresos(): Promise<FilaJuego[]> {
