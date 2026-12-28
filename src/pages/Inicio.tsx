@@ -36,14 +36,15 @@ export default function Inicio() {
 
       <h2 className="mb-3 text-white text-[1.7rem]">Los 4 niveles</h2>
       <ul className="grid gap-5 sm:grid-cols-2">
-        {temas.map(({ id, nivel, titulo, pregunta, color, juego }, n) => (
+        {temas.map(({ id, nivel, titulo, pilar, pregunta, color, juego }, n) => (
           <li key={id} className="panel entra p-3 md:p-3 flex flex-col" style={{ "--n": n } as React.CSSProperties}>
             <div className="rounded-2xl flex justify-center pt-3" style={{ background: color }}>
               <Isla tema={id} className="flota h-40" />
             </div>
             <div className="p-3 flex flex-col flex-1">
               <p className="font-bold text-primary">Nivel {nivel}{juego ? "" : " · juego muy pronto"}</p>
-              <h3 className="mb-1 text-[1.4rem]">{titulo}</h3>
+              <h3 className="text-[1.4rem]">{titulo}</h3>
+              <p className="mb-2 text-[0.9rem] leading-snug text-muted-foreground">{pilar}</p>
               <p className="flex-1 mb-4">{pregunta}</p>
               <Link to={`/temas/${id}`} className={juego ? "btn-principal" : "btn-secundario"} aria-label={`Entrar al nivel ${nivel}: ${titulo}`}>
                 Entrar <ArrowRight className="h-5 w-5" aria-hidden="true" />
