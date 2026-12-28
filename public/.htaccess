@@ -1,0 +1,27 @@
+# Para hostings con Apache o LiteSpeed (por ejemplo Hostinger).
+
+# Las direcciones de la app (/inicio, /juegos/…) las atiende index.html.
+# Un archivo que ya no existe debe dar error 404, no la página.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_URI} !^/(assets|iconos)/
+  RewriteRule ^ /index.html [L]
+</IfModule>
+
+# Textos comprimidos: pesan cerca de la tercera parte.
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript application/manifest+json
+</IfModule>
+
+# Los archivos de assets cambian de nombre en cada versión: se guardan un año.
+# Todo lo demás se consulta siempre, para que las mejoras lleguen enseguida.
+<IfModule mod_headers.c>
+  Header set Cache-Control "no-cache"
+  <FilesMatch "-[A-Za-z0-9_-]{8}\.(js|css|woff2?)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+</IfModule>

@@ -137,6 +137,12 @@
 @keyframes falla { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
 @keyframes confeti { to { transform: translate(var(--x), 460px) rotate(620deg); opacity: 0; } }
 
+/* Modo ligero (src/lib/rendimiento.ts): mismos colores, sin desenfoque ni fondo en movimiento. */
+.ligero .vidrio, .ligero .panel { background: rgb(255 255 255 / 0.94); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.ligero .fondo *, .ligero .flota { animation: none; }
+.ligero .fondo .burbuja { display: none; }
+.ligero .confeti:nth-child(n + 17) { display: none; }
+
 @media (prefers-reduced-transparency: reduce) {
   .vidrio, .panel { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
 }

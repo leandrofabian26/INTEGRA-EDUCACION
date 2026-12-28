@@ -27,7 +27,7 @@ export default defineConfig({
       },
       workbox: {
         // Todo lo que produce el build (HTML, JS, CSS, fuentes, iconos) queda guardado en el equipo.
-        globPatterns: ["**/*.{js,css,html,woff,woff2,png,svg,ico}"],
+        globPatterns: ["**/*.{js,css,html,woff2,png,ico}"],
         navigateFallback: "/index.html",
       },
     }),
