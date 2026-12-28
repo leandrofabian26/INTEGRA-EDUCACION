@@ -130,8 +130,7 @@ function PanelDocente() {
               </div>
               {elegido === usuario && (
                 <form onSubmit={guardar} className="mt-4 space-y-4" noValidate>
-                  <CampoClave etiqueta={`Clave nueva para ${usuario} (4 números)`} valor={clave} alCambiar={setClave} nueva />
-                  <MensajeError texto={error} />
+                  <CampoClave etiqueta={`Clave nueva para ${usuario} (4 números)`} valor={clave} alCambiar={setClave} nueva error={error} />
                   <Button type="submit">Guardar clave</Button>
                 </form>
               )}

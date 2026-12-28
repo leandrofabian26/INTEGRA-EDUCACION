@@ -21,6 +21,7 @@ export function sugerirUsuario(): string {
 
 export function errorDeUsuario(texto: string): string | null {
   const u = normalizarUsuario(texto);
+  if (!u) return "Falta tu usuario. Escribe uno o toca «Dame una idea».";
   if (u.length < 3) return "Tu usuario debe tener al menos 3 letras o números.";
   if (u.length > 15) return "Tu usuario es muy largo. Usa máximo 15 letras o números.";
   if (!/^[a-z0-9]+$/.test(u)) return "Usa solo letras y números, sin espacios. Por ejemplo: jaguar27";
@@ -29,6 +30,7 @@ export function errorDeUsuario(texto: string): string | null {
 }
 
 export function errorDeClave(clave: string): string | null {
+  if (!clave) return "Falta tu clave. Inventa 4 números.";
   if (!/^\d{4}$/.test(clave)) return "Tu clave debe tener 4 números.";
   const muyFacil = /^(\d)\1{3}$/.test(clave) || "0123456789".includes(clave) || "9876543210".includes(clave);
   if (muyFacil) return "Esa clave es muy fácil de adivinar. Prueba con otros 4 números.";
