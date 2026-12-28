@@ -1,24 +1,55 @@
-import { Clock } from "lucide-react";
+import { Link } from "react-router-dom";
+import { ArrowRight } from "lucide-react";
 import Layout from "@/components/layout/Layout";
+import PageHeader from "@/components/layout/PageHeader";
+import { Isla } from "@/components/Dibujos";
 import { temas } from "@/content/temas";
 import { useSesion } from "@/hooks/useSesion";
+
+const pasos = [
+  { titulo: "Aprende", texto: "Lee de qué trata el nivel y mira el video.", color: "#C2185B" },
+  { titulo: "Juega", texto: "Pon a prueba lo que aprendiste.", color: "#6A35E8" },
+  { titulo: "Gana", texto: "Suma puntos y colecciona insignias.", color: "#0B6E8F" },
+];
 
 export default function Inicio() {
   const { usuario } = useSesion();
 
   return (
     <Layout>
-      <h1 className="mb-2 break-words">¡Hola, {usuario?.usuario}!</h1>
-      <p className="text-[1.1rem] mb-8">Pronto vas a vivir historias y decidir qué hacer en cada una. Estos son los temas que vienen:</p>
-      <ul className="grid gap-4 sm:grid-cols-2">
-        {temas.map(({ id, titulo, pregunta, icono: Icono }) => (
-          <li key={id} className="panel flex flex-col gap-3">
-            <Icono className="h-10 w-10 text-primary" aria-hidden="true" />
-            <h2>{titulo}</h2>
-            <p className="flex-1">{pregunta}</p>
-            <span className="self-start inline-flex items-center gap-2 rounded-md border-2 border-navega-sol bg-navega-solClaro text-navega-sol font-bold text-base px-3 py-1">
-              <Clock className="h-5 w-5" aria-hidden="true" /> Muy pronto
-            </span>
+      <PageHeader title={`¡Hola, ${usuario?.usuario}!`} />
+
+      <section className="panel entra mb-7">
+        <h2 className="mb-2 text-primary">¿Qué es Navega Seguro?</h2>
+        <p className="mb-5 max-w-none">
+          Es un juego de 4 niveles para aprender ciudadanía digital: cuidarte, respetar a los demás y tomar buenas decisiones cuando usas internet.
+        </p>
+        <ol className="grid gap-3 sm:grid-cols-3">
+          {pasos.map(({ titulo, texto, color }, i) => (
+            <li key={titulo} className="rounded-2xl bg-white/80 p-3 flex sm:flex-col items-center sm:text-center gap-3 sm:gap-1">
+              <span className="grid place-items-center h-11 w-11 shrink-0 rounded-full text-white font-titulo text-[1.4rem]" style={{ background: color }}>{i + 1}</span>
+              <span><strong className="block text-[1.1rem]">{titulo}</strong>{texto}</span>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <h2 className="mb-3 text-white text-[1.7rem]">Los 4 niveles</h2>
+      <ul className="grid gap-5 sm:grid-cols-2">
+        {temas.map(({ id, nivel, titulo, pilar, pregunta, color, juego }, n) => (
+          <li key={id} className="panel entra p-3 md:p-3 flex flex-col" style={{ "--n": n } as React.CSSProperties}>
+            <div className="rounded-2xl flex justify-center pt-3" style={{ background: color }}>
+              <Isla tema={id} className="flota h-40" />
+            </div>
+            <div className="p-3 flex flex-col flex-1">
+              <p className="font-bold text-primary">Nivel {nivel}{juego ? "" : " · juego muy pronto"}</p>
+              <h3 className="text-[1.4rem]">{titulo}</h3>
+              <p className="mb-2 text-[0.9rem] leading-snug text-muted-foreground">{pilar}</p>
+              <p className="flex-1 mb-4">{pregunta}</p>
+              <Link to={`/temas/${id}`} className={juego ? "btn-principal" : "btn-secundario"} aria-label={`Entrar al nivel ${nivel}: ${titulo}`}>
+                Entrar <ArrowRight className="h-5 w-5" aria-hidden="true" />
+              </Link>
+            </div>
           </li>
         ))}
       </ul>

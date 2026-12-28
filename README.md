@@ -1,11 +1,32 @@
 # Navega Seguro
 
-Simulador de toma de decisiones sobre ciudadanía digital y autocuidado en línea, para estudiantes de grado 6 de San José del Guaviare. Hace parte de un proyecto de investigación acción de la Maestría en Educación, Corporación Universitaria Iberoamericana.
+Juegos de ciudadanía digital y autocuidado en línea para niños y niñas de grado sexto, de 11 a 13 años aproximadamente, de una institución educativa de San José del Guaviare. Hace parte de un proyecto de investigación acción de la Maestría en Educación, Corporación Universitaria Iberoamericana.
 
 ## Estado
 
-- **Listo:** identidad de la app, acceso de estudiantes, zona del docente, funcionamiento sin internet.
-- **Siguiente:** las historias para decidir de cada tema (`src/content/temas.ts`): ciberacoso, desconocidos en los videojuegos, datos personales y noticias falsas.
+- **Listo:** identidad de la app, acceso de estudiantes, zona del docente, funcionamiento sin internet, puntos, insignias y los juegos de las dos primeras secciones (ciberacoso y desconocidos en los videojuegos).
+- **Siguiente:** un juego para cada una de las otras secciones (`src/content/temas.ts`): datos personales y noticias falsas.
+
+## Niveles
+
+Hay 4 niveles, uno por tema. Cada uno tiene su página en `/temas/<id>`: explicación, video y, abajo, el juego. Los textos, el video y la ruta del juego están en `src/content/temas.ts`.
+
+## Juego de parejas: ciberacoso
+
+30 cartas con 15 palabras repetidas (`src/content/palabrasCiberacoso.ts`). Cada pareja da 10 puntos, y 5 más si viene seguida de otra. El juego ocupa toda la pantalla (`LayoutJuego`) y las cartas van numeradas, con figuras inspiradas en el arte rupestre de La Lindosa (`src/components/Pictogramas.tsx`). La partida queda guardada para continuarla después. Las reglas están en `src/lib/memoria.ts`.
+
+## Juego del río: desconocidos en los videojuegos
+
+Juego en 3D de 10 niveles (`/juegos/desconocidos`). Un niño rema por el río y esquiva árboles caídos que llevan escrito un riesgo. La cuenta atrás es lo que falta para llegar al puerto seguro. Hay 3 corazones por nivel y cada golpe quita medio; los salvavidas devuelven medio. Si se acaban, se repite solo ese nivel.
+
+- Textos, tiempos y dificultad: `src/content/rio.ts`.
+- Reglas: `src/lib/rio.ts`. Siempre queda un camino libre.
+- Dibujo en 3D (Three.js): `src/juego3d/`. Se carga solo al entrar al juego y baja la nitidez si el equipo va lento.
+- Para revisar todos los niveles sin pasarlos, en desarrollo: `/juegos/desconocidos?prueba`.
+
+## Diseño
+
+Para estudiantes de 11 a 13 años: colores intensos, una isla por sección, paneles de vidrio y movimiento. El fondo (`src/components/Fondo.tsx`) se detiene durante los juegos. Se respetan las opciones del equipo de reducir movimiento y transparencia. Los estilos están en `src/index.css` y las ilustraciones en `src/components/Dibujos.tsx`.
 
 ## Acceso
 
@@ -25,7 +46,8 @@ Todo queda en el navegador, en la base `navega-seguro` (IndexedDB). No hay servi
 | Almacén | Contenido |
 |---|---|
 | `usuarios` | usuario inventado, clave protegida (PBKDF2 con sal) y fecha de creación |
-| `eventos` | crear usuario, entrar, salir, cambio de clave por el docente y cambios de conexión |
+| `juegos` | partida en curso, puntos, niveles superados, juegos terminados e insignias |
+| `eventos` | crear usuario, entrar, salir, abrir temas, abrir y terminar juegos, insignias, cambio de clave por el docente y cambios de conexión |
 | `ajustes` | clave protegida del docente |
 
 ## Desarrollo
@@ -38,3 +60,15 @@ npm run lint
 ```
 
 La app debe abrirse desde `https` o `localhost`; en otra dirección el navegador no permite proteger las claves ni trabajar sin internet.
+
+## Cómics
+
+Un tema puede llevar un cómic en lugar del video (`comic` en `src/content/temas.ts`). Las páginas son imágenes WebP de 1600 px en `src/assets/comics/<tema>/` y sus textos están en `src/content/comics.ts`. Para pasar un PDF a páginas: `pdftoppm -r 80 -png comic.pdf pagina` (deben quedar de 1600 px o más) y luego guardarlas como WebP. El lector (`src/components/Comic.tsx`) baja solo la página actual y la siguiente.
+
+## Equipos sencillos y muchos usuarios a la vez
+
+- Todo lo nuevo se diseña para computadores de pocos recursos y unos 50 estudiantes a la vez.
+- El juego corre en cada equipo; el servidor solo entrega archivos. La primera visita descarga unos 200 KB (sin contar los videos de YouTube) y después casi todo sale de lo guardado en el equipo.
+- Cada página se carga aparte (`React.lazy` en `src/App.tsx`). Un juego nuevo debe entrar igual.
+- `src/lib/rendimiento.ts` activa la clase `ligero` si el equipo es muy sencillo o va a saltos: quita el desenfoque y detiene el fondo.
+- `public/.htaccess` se copia a `dist/` y prepara Apache o LiteSpeed: https, direcciones de la app, compresión y archivos guardados.

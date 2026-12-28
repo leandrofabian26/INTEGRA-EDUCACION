@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Home, HelpCircle, LogOut, User } from "lucide-react";
+import { Home, HelpCircle, LogOut, Medal, User } from "lucide-react";
 import Marca from "@/components/Marca";
 import { cerrarSesion, registrarEvento, sesionActual } from "@/lib/almacen";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -7,11 +7,13 @@ import { useIsMobile } from "@/hooks/use-mobile";
 /* Menú principal, siempre con icono y texto. En computador va a la izquierda; en celular, abajo. */
 const entradas = [
   { titulo: "Inicio", ruta: "/inicio", icono: Home },
-  { titulo: "Mi usuario", ruta: "/cuenta", icono: User },
+  { titulo: "Logros", ruta: "/logros", icono: Medal },
+  { titulo: "Usuario", ruta: "/cuenta", icono: User },
   { titulo: "Ayuda", ruta: "/ayuda", icono: HelpCircle },
 ];
 
-export default function Navegacion() {
+/* Con `cajon` va siempre en vertical, dentro del menú escondido de los juegos. */
+export default function Navegacion({ cajon = false }: { cajon?: boolean }) {
   const { pathname } = useLocation();
   const esMovil = useIsMobile();
   const navigate = useNavigate();
@@ -23,24 +25,24 @@ export default function Navegacion() {
     navigate("/");
   };
 
-  if (esMovil) {
-    const base = "w-full flex flex-col items-center justify-center gap-1 min-h-[4.25rem] px-1 no-underline text-[0.85rem] font-bold border-t-4";
+  if (esMovil && !cajon) {
+    const base = "w-full flex flex-col items-center justify-center gap-0.5 min-h-[3.6rem] rounded-3xl px-1 no-underline text-[0.8rem] font-bold";
     return (
-      <nav aria-label="Menú principal" className="fixed bottom-0 left-0 right-0 bg-card border-t-2 border-border z-40">
+      <nav aria-label="Menú principal" className="vidrio fixed bottom-3 left-3 right-3 rounded-[1.75rem] p-1.5 z-40">
         <ul className="flex justify-around items-stretch">
           {entradas.map(({ titulo, ruta, icono: Icono }) => {
-            const activa = pathname === ruta;
+            const activa = pathname === ruta || (ruta === "/inicio" && /^\/(temas|juegos)\//.test(pathname));
             return (
               <li key={ruta} className="flex-1">
-                <Link to={ruta} aria-current={activa ? "page" : undefined} className={`${base} ${activa ? "border-primary text-primary bg-secondary" : "border-transparent text-foreground"}`}>
-                  <Icono className="h-7 w-7" aria-hidden="true" /> {titulo}
+                <Link to={ruta} aria-current={activa ? "page" : undefined} className={`${base} ${activa ? "text-white bg-primary" : "text-foreground"}`}>
+                  <Icono className="h-6 w-6" aria-hidden="true" /> {titulo}
                 </Link>
               </li>
             );
           })}
           <li className="flex-1">
-            <button type="button" onClick={salir} className={`${base} border-transparent text-foreground`}>
-              <LogOut className="h-7 w-7" aria-hidden="true" /> Salir
+            <button type="button" onClick={salir} className={`${base} text-foreground`}>
+              <LogOut className="h-6 w-6" aria-hidden="true" /> Salir
             </button>
           </li>
         </ul>
@@ -49,18 +51,18 @@ export default function Navegacion() {
   }
 
   return (
-    <nav aria-label="Menú principal" className="w-72 shrink-0 h-screen sticky top-0 flex flex-col bg-card border-r-2 border-border">
-      <div className="px-5 py-6 border-b-2 border-border"><Marca /></div>
-      <ul className="flex flex-col gap-1 p-4 flex-1">
+    <nav aria-label="Menú principal" className={`vidrio rounded-[2rem] flex flex-col ${cajon ? "flex-1 min-h-0 overflow-y-auto" : "w-60 shrink-0 h-[calc(100vh-2rem)] sticky top-4 ml-4 my-4"}`}>
+      <div className="px-4 pt-5 pb-2"><Marca /></div>
+      <ul className="flex flex-col gap-1.5 p-3 flex-1">
         {entradas.map(({ titulo, ruta, icono: Icono }) => {
-          const activa = pathname === ruta;
+          const activa = pathname === ruta || (ruta === "/inicio" && /^\/(temas|juegos)\//.test(pathname));
           return (
             <li key={ruta}>
               <Link
                 to={ruta}
                 aria-current={activa ? "page" : undefined}
-                className={`flex items-center gap-4 rounded-lg px-4 min-h-[3.5rem] no-underline text-[1.1rem] font-bold border-2 ${
-                  activa ? "bg-primary text-primary-foreground border-primary" : "border-transparent text-foreground hover:bg-secondary"
+                className={`flex items-center gap-3 rounded-full px-4 min-h-[3.1rem] no-underline text-[1.05rem] font-bold transition-colors ${
+                  activa ? "bg-primary text-white shadow-lg" : "text-foreground hover:bg-white"
                 }`}
               >
                 <Icono className="h-7 w-7 shrink-0" aria-hidden="true" /> {titulo}
@@ -69,8 +71,8 @@ export default function Navegacion() {
           );
         })}
       </ul>
-      <div className="p-4 border-t-2 border-border">
-        <button type="button" onClick={salir} className="w-full flex items-center gap-3 rounded-lg px-4 min-h-[3.25rem] text-foreground font-bold border-2 border-border hover:bg-secondary text-left">
+      <div className="p-3">
+        <button type="button" onClick={salir} className="w-full flex items-center gap-3 rounded-full px-4 min-h-[3.1rem] text-foreground font-bold hover:bg-white text-left">
           <LogOut className="h-6 w-6" aria-hidden="true" /> Salir
         </button>
       </div>

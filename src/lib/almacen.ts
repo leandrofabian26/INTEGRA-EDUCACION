@@ -2,9 +2,12 @@
   Almacén local de Navega Seguro (IndexedDB). Nada sale de este equipo.
   - usuarios: usuario inventado y clave protegida. Sin nombre, correo ni edad.
   - eventos: registro de uso para la investigación (exportable a CSV)
+  - juegos: partida en curso, puntos e insignias por estudiante
   - ajustes: la clave del docente
 */
 import { openDB, type DBSchema, type IDBPDatabase } from "idb";
+import { progresoVacio, type ProgresoJuego } from "./memoria";
+import { progresoRioVacio, type ProgresoRio } from "./rio";
 import { errorDeClave, errorDeUsuario, normalizarUsuario } from "./acceso";
 
 type Secreto = { sal: string; claveHash: string; fallos: number; bloqueadoHasta: number };
@@ -12,9 +15,15 @@ export type Usuario = Secreto & { usuario: string; creadoEn: string };
 export type Evento = { id?: number; usuario: string; tipo: string; detalle: string; fecha: string; enLinea: boolean };
 export type Resultado = { ok: true } | { ok: false; error: string };
 
+/* Lo que guarda cada juego. */
+type Progresos = { ciberacoso: ProgresoJuego; desconocidos: ProgresoRio };
+export type FilaJuego = { [J in keyof Progresos]: Progresos[J] & { clave: string; usuario: string; juego: J } }[keyof Progresos];
+const vacios: { [J in keyof Progresos]: () => Progresos[J] } = { ciberacoso: progresoVacio, desconocidos: progresoRioVacio };
+
 interface Esquema extends DBSchema {
   usuarios: { key: string; value: Usuario };
   eventos: { key: number; value: Evento };
+  juegos: { key: string; value: FilaJuego };
   ajustes: { key: string; value: Secreto & { id: string } };
 }
 
@@ -22,11 +31,14 @@ let bd: Promise<IDBPDatabase<Esquema>> | null = null;
 
 function abrir() {
   if (!bd) {
-    bd = openDB<Esquema>("navega-seguro", 1, {
-      upgrade(db) {
-        db.createObjectStore("usuarios", { keyPath: "usuario" });
-        db.createObjectStore("eventos", { keyPath: "id", autoIncrement: true });
-        db.createObjectStore("ajustes", { keyPath: "id" });
+    bd = openDB<Esquema>("navega-seguro", 2, {
+      upgrade(db, versionAnterior) {
+        if (versionAnterior < 1) {
+          db.createObjectStore("usuarios", { keyPath: "usuario" });
+          db.createObjectStore("eventos", { keyPath: "id", autoIncrement: true });
+          db.createObjectStore("ajustes", { keyPath: "id" });
+        }
+        if (versionAnterior < 2) db.createObjectStore("juegos", { keyPath: "clave" });
       },
     });
   }
@@ -144,6 +156,19 @@ export async function validarDocente(clave: string): Promise<Resultado> {
   const { resultado, cambios } = await revisarSecreto(d, clave);
   await db.put("ajustes", { ...d, ...cambios });
   return resultado;
+}
+
+/* ---------- juegos ---------- */
+export async function leerProgreso<J extends keyof Progresos>(usuario: string, juego: J): Promise<Progresos[J]> {
+  return ((await (await abrir()).get("juegos", `${usuario}|${juego}`)) as unknown as Progresos[J] | undefined) ?? vacios[juego]();
+}
+
+export async function guardarProgreso<J extends keyof Progresos>(usuario: string, juego: J, progreso: Progresos[J]) {
+  await (await abrir()).put("juegos", { ...progreso, clave: `${usuario}|${juego}`, usuario, juego } as FilaJuego);
+}
+
+export async function listarProgresos(): Promise<FilaJuego[]> {
+  return (await abrir()).getAll("juegos");
 }
 
 /* ---------- eventos (registro de uso) ---------- */

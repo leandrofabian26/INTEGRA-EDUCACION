@@ -1,29 +1,47 @@
+import { lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Welcome from "./pages/Welcome";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
-import Inicio from "./pages/Inicio";
-import Cuenta from "./pages/Cuenta";
-import Ayuda from "./pages/Ayuda";
-import Docente from "./pages/Docente";
-import NotFound from "./pages/NotFound";
 import { aplicarEscalaGuardada } from "@/lib/fontSize";
+import { cuidarRendimiento } from "@/lib/rendimiento";
+import Fondo from "@/components/Fondo";
 import RutaProtegida from "@/components/layout/RutaProtegida";
 
+/* Cada página se descarga aparte: la primera carga solo trae la bienvenida y la entrada. */
+const Inicio = lazy(() => import("./pages/Inicio"));
+const PaginaTema = lazy(() => import("./pages/Tema"));
+const JuegoCiberacoso = lazy(() => import("./pages/JuegoCiberacoso"));
+// Trae el motor 3D, lo más pesado de la app: solo se descarga al entrar a este juego.
+const JuegoRio = lazy(() => import("./pages/JuegoRio"));
+const Logros = lazy(() => import("./pages/Logros"));
+const Cuenta = lazy(() => import("./pages/Cuenta"));
+const Ayuda = lazy(() => import("./pages/Ayuda"));
+const Docente = lazy(() => import("./pages/Docente"));
+const NotFound = lazy(() => import("./pages/NotFound"));
+
 aplicarEscalaGuardada();
+cuidarRendimiento();
 
 const App = () => (
   <BrowserRouter>
-    <Routes>
-      <Route path="/" element={<Welcome />} />
-      <Route path="/entrar" element={<Login />} />
-      <Route path="/registro" element={<Register />} />
-      <Route path="/docente" element={<Docente />} />
-      <Route path="/inicio" element={<RutaProtegida><Inicio /></RutaProtegida>} />
-      <Route path="/cuenta" element={<RutaProtegida><Cuenta /></RutaProtegida>} />
-      <Route path="/ayuda" element={<RutaProtegida><Ayuda /></RutaProtegida>} />
-      <Route path="*" element={<NotFound />} />
-    </Routes>
+    <Fondo />
+    <Suspense fallback={<p role="status" className="p-8 text-center text-white">Cargando…</p>}>
+      <Routes>
+        <Route path="/" element={<Welcome />} />
+        <Route path="/entrar" element={<Login />} />
+        <Route path="/registro" element={<Register />} />
+        <Route path="/docente" element={<Docente />} />
+        <Route path="/inicio" element={<RutaProtegida><Inicio /></RutaProtegida>} />
+        <Route path="/temas/:id" element={<RutaProtegida><PaginaTema /></RutaProtegida>} />
+        <Route path="/juegos/ciberacoso" element={<RutaProtegida><JuegoCiberacoso /></RutaProtegida>} />
+        <Route path="/juegos/desconocidos" element={<RutaProtegida><JuegoRio /></RutaProtegida>} />
+        <Route path="/logros" element={<RutaProtegida><Logros /></RutaProtegida>} />
+        <Route path="/cuenta" element={<RutaProtegida><Cuenta /></RutaProtegida>} />
+        <Route path="/ayuda" element={<RutaProtegida><Ayuda /></RutaProtegida>} />
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </Suspense>
   </BrowserRouter>
 );
 

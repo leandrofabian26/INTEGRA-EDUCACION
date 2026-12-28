@@ -20,15 +20,15 @@ export default {
         card: { DEFAULT: "hsl(var(--card))", foreground: "hsl(var(--card-foreground))" },
         // Paleta Navega Seguro (alto contraste)
         navega: {
-          espuma: "#E9F5F9",
-          alga: "#1F6B45",
-          algaClaro: "#E0F2E8",
-          sol: "#8A4B00",
-          solClaro: "#FFF0D6",
+          espuma: "#EAF0FF",
+          alga: "#0B6B4F",
+          algaClaro: "#D5F8E9",
+          sol: "#8A4300",
+          solClaro: "#FFEFC2",
         },
       },
       borderRadius: { lg: "var(--radius)", md: "calc(var(--radius) - 2px)", sm: "calc(var(--radius) - 4px)" },
-      fontFamily: { sans: ["Atkinson Hyperlegible", "Arial", "sans-serif"] },
+      fontFamily: { sans: ["Nunito", "Arial", "sans-serif"], titulo: ["Fredoka", "Nunito", "sans-serif"] },
       keyframes: {
         "accordion-down": { from: { height: "0" }, to: { height: "var(--radix-accordion-content-height)" } },
         "accordion-up": { from: { height: "var(--radix-accordion-content-height)" }, to: { height: "0" } },

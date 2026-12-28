@@ -18,8 +18,8 @@ export default defineConfig({
         lang: "es",
         start_url: "/",
         display: "standalone",
-        background_color: "#F3FAFC",
-        theme_color: "#075A7E",
+        background_color: "#2F3FDB",
+        theme_color: "#4A22C4",
         icons: [
           { src: "iconos/icono-192.png", sizes: "192x192", type: "image/png" },
           { src: "iconos/icono-512.png", sizes: "512x512", type: "image/png", purpose: "any maskable" },
@@ -27,8 +27,14 @@ export default defineConfig({
       },
       workbox: {
         // Todo lo que produce el build (HTML, JS, CSS, fuentes, iconos) queda guardado en el equipo.
-        globPatterns: ["**/*.{js,css,html,woff,woff2,png,svg,ico}"],
+        globPatterns: ["**/*.{js,css,html,woff2,png,ico}"],
         navigateFallback: "/index.html",
+        // Las páginas de los cómics se guardan a medida que se leen, no en la primera carga.
+        runtimeCaching: [{
+          urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.endsWith(".webp"),
+          handler: "CacheFirst",
+          options: { cacheName: "comics", expiration: { maxEntries: 60 } },
+        }],
       },
     }),
   ],

@@ -7,8 +7,11 @@ import { Button } from "@/components/ui/button";
 import CampoClave from "@/components/CampoClave";
 import MensajeError from "@/components/MensajeError";
 import PantallaAcceso from "@/components/layout/PantallaAcceso";
+import { palabrasCiberacoso } from "@/content/palabrasCiberacoso";
+import { insignias, insigniasRio } from "@/content/insignias";
+import { nivelesRio } from "@/content/rio";
 import {
-  accesoDisponible, cambiarClave, crearDocente, eventosACSV, hayDocente, leerEventos, listarUsuarios, registrarEvento, validarDocente, type Usuario,
+  accesoDisponible, cambiarClave, crearDocente, eventosACSV, hayDocente, leerEventos, listarProgresos, listarUsuarios, registrarEvento, validarDocente, type FilaJuego, type Usuario,
 } from "@/lib/almacen";
 
 /* Zona del docente. El permiso vive solo en esta pantalla: al salir o recargar se pide la clave otra vez. */
@@ -33,7 +36,7 @@ export default function Docente() {
     setDentro(true);
   };
 
-  if (accesoDisponible() && existe === null) return <p className="p-8">Cargando…</p>;
+  if (accesoDisponible() && existe === null) return <p className="p-8 text-white">Cargando…</p>;
   if (dentro) return <PanelDocente />;
 
   return (
@@ -44,7 +47,7 @@ export default function Docente() {
           ? "Escriba su clave para ver los usuarios de este equipo."
           : "Es la primera vez en este equipo. Cree una clave antes de entregarlo a los estudiantes y guárdela bien: no se puede recuperar."}
       </p>
-      <form onSubmit={entrar} className="panel space-y-6" noValidate>
+      <form onSubmit={entrar} className="space-y-5" noValidate>
         <div className="space-y-2">
           <Label htmlFor="clave-docente">{existe ? "Clave del docente" : "Clave nueva (mínimo 8 caracteres)"}</Label>
           <Input id="clave-docente" type="password" autoComplete="off" value={clave} onChange={(e) => setClave(e.target.value)} />
@@ -65,12 +68,24 @@ export default function Docente() {
 
 function PanelDocente() {
   const [usuarios, setUsuarios] = useState<Usuario[]>([]);
+  const [seguimiento, setSeguimiento] = useState<FilaJuego[]>([]);
   const [elegido, setElegido] = useState<string | null>(null);
   const [clave, setClave] = useState("");
   const [error, setError] = useState("");
   const [aviso, setAviso] = useState("");
 
-  useEffect(() => { listarUsuarios().then(setUsuarios); }, []);
+  useEffect(() => {
+    listarUsuarios().then(setUsuarios);
+    listarProgresos().then(setSeguimiento);
+  }, []);
+
+  const resumen = (u: string) => {
+    const filas = seguimiento.filter((f) => f.usuario === u);
+    if (!filas.length) return ["Todavía no ha jugado."];
+    return filas.map((s) => s.juego === "desconocidos"
+      ? `Desconocidos: ${s.puntos} puntos · ${s.superados} de ${nivelesRio.length} niveles del río · insignias: ${s.insignias.length} de ${insigniasRio.length}`
+      : `Ciberacoso: ${s.puntos} puntos · ${s.partida?.encontradas.length ?? 0} de ${palabrasCiberacoso.length} parejas en su juego actual · juegos terminados: ${s.completados} · insignias: ${s.insignias.length} de ${insignias.length}`);
+  };
 
   const elegir = (u: string | null) => { setElegido(u); setClave(""); setError(""); setAviso(""); };
 
@@ -98,24 +113,26 @@ function PanelDocente() {
   return (
     <PantallaAcceso ancho="max-w-2xl">
       <h1 className="mb-6">Zona del docente</h1>
-      {aviso && <p role="status" className="panel border-navega-alga bg-navega-algaClaro font-bold mb-6">{aviso}</p>}
+      {aviso && <p role="status" className="rounded-2xl p-4 bg-navega-algaClaro text-navega-alga font-bold mb-5">{aviso}</p>}
 
-      <section className="panel mb-6">
+      <section className="rounded-2xl bg-white/70 p-4 mb-5">
         <h2 className="mb-4">Usuarios de este equipo ({usuarios.length})</h2>
         {usuarios.length === 0 && <p>Todavía nadie ha creado un usuario aquí.</p>}
         <ul className="space-y-3">
           {usuarios.map(({ usuario }) => (
-            <li key={usuario} className="rounded-lg border-2 border-border p-4">
+            <li key={usuario} className="rounded-2xl border-2 border-border bg-white p-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <span className="font-bold text-[1.15rem]">{usuario}</span>
+                <div className="flex-1 min-w-[12rem]">
+                  <p className="font-bold text-[1.15rem]">{usuario}</p>
+                  {resumen(usuario).map((linea) => <p key={linea} className="text-base">{linea}</p>)}
+                </div>
                 <Button variant="outline" onClick={() => elegir(elegido === usuario ? null : usuario)}>
                   <KeyRound aria-hidden="true" /> {elegido === usuario ? "Cancelar" : "Cambiar clave"}
                 </Button>
               </div>
               {elegido === usuario && (
                 <form onSubmit={guardar} className="mt-4 space-y-4" noValidate>
-                  <CampoClave etiqueta={`Clave nueva para ${usuario} (4 números)`} valor={clave} alCambiar={setClave} nueva />
-                  <MensajeError texto={error} />
+                  <CampoClave etiqueta={`Clave nueva para ${usuario} (4 números)`} valor={clave} alCambiar={setClave} nueva error={error} />
                   <Button type="submit">Guardar clave</Button>
                 </form>
               )}
@@ -124,9 +141,9 @@ function PanelDocente() {
         </ul>
       </section>
 
-      <section className="panel mb-6">
+      <section className="rounded-2xl bg-white/70 p-4 mb-5">
         <h2 className="mb-2">Registro de uso</h2>
-        <p className="mb-4">Muestra cuándo se usó la app en este equipo. Se abre en Excel y no incluye claves.</p>
+        <p className="mb-4">Muestra cuándo se usó la app, los juegos terminados y las insignias ganadas en este equipo. Se abre en Excel y no incluye claves.</p>
         <Button variant="outline" onClick={descargar}><Download aria-hidden="true" /> Descargar registro</Button>
       </section>
       <Link to="/" className="btn-secundario">Salir</Link>

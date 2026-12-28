@@ -7,8 +7,8 @@ import { accesoDisponible } from "@/lib/almacen";
 export default function PantallaAcceso({ children, ancho = "max-w-md" }: { children: ReactNode; ancho?: string }) {
   return (
     <main className="min-h-screen flex flex-col items-center justify-center p-6">
-      <div className={`w-full ${ancho}`}>
-        <div className="mb-8"><Marca /></div>
+      <div className={`panel entra w-full ${ancho}`}>
+        <div className="mb-5"><Marca /></div>
         {accesoDisponible() ? children : (
           <MensajeError texto="Desde esta dirección no se pueden proteger las claves. Pide al docente que abra la app desde una dirección que empiece por https o desde localhost." />
         )}
