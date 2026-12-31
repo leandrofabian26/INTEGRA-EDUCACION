@@ -51,7 +51,7 @@ export type Evento =
 
 export type Mundo = {
   t: number;
-  x: number; y: number; izquierda: boolean; andando: boolean;
+  x: number; y: number; andando: boolean;
   vida: number; intocable: number; protegido: number; perdidos: number; escudo: number;
   poderes: Partial<Record<IdProteccion, number>>;
   copiaUsada: boolean;
@@ -78,7 +78,7 @@ const alguno = <T,>(l: readonly T[]) => l[Math.floor(Math.random() * l.length)];
 
 export function crearMundo(tope: number): Mundo {
   return {
-    t: 0, x: 0, y: 0, izquierda: false, andando: false,
+    t: 0, x: 0, y: 0, andando: false,
     vida: VIDA_MAXIMA, intocable: 0, protegido: 0, perdidos: 0, escudo: 0,
     poderes: {}, copiaUsada: false,
     enemigos: [], balas: [], llaves: [], fichas: [], humos: [],
@@ -344,7 +344,6 @@ export function paso(m: Mundo, dt: number, dx: number, dy: number) {
   if (m.andando) {
     const v = 148 * (1 + nivelDe(m, "cerrar-sesion") * 0.12) / Math.max(1, largo);
     m.x += dx * v * dt; m.y += dy * v * dt;
-    if (Math.abs(dx) > 0.05) m.izquierda = dx < 0;
   }
   aparecer(m, dt);
   moverEnemigos(m, dt);

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowLeft, BrickWall, EyeOff, Globe, Heart, HeartHandshake, KeyRound, KeySquare, ListChecks, Lock, LogOut, MapPinOff, Pause, Play, RefreshCw, RotateCcw, Save, Shield,
-  ShieldCheck, Smartphone, TriangleAlert, UserX, type LucideIcon,
+  ShieldCheck, Smartphone, UserX, type LucideIcon,
 } from "lucide-react";
 import Confeti from "@/components/Confeti";
 import ActividadSelva from "@/components/ActividadSelva";
@@ -10,6 +10,7 @@ import LayoutJuego from "@/components/layout/LayoutJuego";
 import { Button } from "@/components/ui/button";
 import { insigniasSelva } from "@/content/insignias";
 import { amenazas, protecciones, type Actividad, type IdProteccion } from "@/content/selva";
+import { cargarImagenes, retrato, type IdFigura } from "@/juego2d/dibujos";
 import { crearEscenaSelva, type EscenaSelva, type MarcadorSelva } from "@/juego2d/escenaSelva";
 import { CADA_PAUSA, DURACION, elegirActividad, PUNTOS_ACTIVIDAD, PUNTOS_FINAL, terminarPartida, VIDA_MAXIMA, type ResultadoSelva } from "@/lib/selva";
 import { enReloj, type ProgresoSelva } from "@/lib/progresos";
@@ -35,12 +36,18 @@ const desdePrueba = import.meta.env.DEV ? Number(new URLSearchParams(location.se
 const TECLAS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], a: [-1, 0], ArrowRight: [1, 0], d: [1, 0], ArrowUp: [0, -1], w: [0, -1], ArrowDown: [0, 1], s: [0, 1] };
 const nombreTecla = (k: string) => (k.length === 1 ? k.toLowerCase() : k);
 
+/* Un personaje del juego, de adorno. */
+const Retrato = ({ id, lado, className = "" }: { id: IdFigura; lado: number; className?: string }) => (
+  <span className={`grid place-items-center shrink-0 ${className}`} style={{ width: lado, height: lado }} aria-hidden="true"><span className="block" style={retrato(id, lado)} /></span>
+);
+
 /* Juego de Mis datos personales: aguantar 5 minutos en la selva mientras llegan las amenazas. */
 export default function JuegoSelva() {
   const { usuario } = useSesion();
   const nombre = usuario?.usuario;
   const [progreso, setProgreso] = useState<ProgresoSelva | null>(null);
   const [fase, setFase] = useState<Fase>("inicio");
+  const [carga, setCarga] = useState<"cargando" | "lista" | "fallo">("cargando");
   const [marcador, setMarcador] = useState<MarcadorSelva>(enBlanco);
   const [aviso, setAviso] = useState<Aviso | null>(null);
   const [opciones, setOpciones] = useState<IdProteccion[]>([]);
@@ -89,10 +96,10 @@ export default function JuegoSelva() {
 
   const listo = Boolean(nombre && progreso);
   useEffect(() => {
-    if (!listo) return;
+    if (!listo || carga !== "cargando") return;
     let activa = true;
     // Primero la letra: los letreros se dibujan una sola vez.
-    document.fonts.load("800 17px Nunito").catch(() => {}).then(() => {
+    Promise.all([cargarImagenes(), document.fonts.load("800 17px Nunito").catch(() => {})]).then(([imagenes]) => {
       if (!activa || !lienzo.current) return;
       escena.current = crearEscenaSelva(lienzo.current, {
         alCambiar: setMarcador,
@@ -100,10 +107,12 @@ export default function JuegoSelva() {
         alSubir: (o) => { setOpciones(o); setFase("subir"); },
         alPausa: (numero) => alPausa.current(numero),
         alTerminar: (r) => alTerminar.current(r),
-      });
-    });
-    return () => { activa = false; escena.current?.destruir(); escena.current = null; };
-  }, [listo]);
+      }, imagenes);
+      setCarga("lista");
+    }).catch(() => { if (activa) setCarga("fallo"); });
+    return () => { activa = false; };
+  }, [listo, carga]);
+  useEffect(() => () => { escena.current?.destruir(); escena.current = null; }, []);
 
   useEffect(() => {
     if (!aviso) return;
@@ -235,7 +244,10 @@ export default function JuegoSelva() {
 
       {fase === "inicio" && (
         <section className="panel entra max-w-3xl mx-auto mt-2">
-          <h2 className="mb-2 text-primary">Aguanta 5 minutos en la selva</h2>
+          <div className="flex items-end justify-between gap-3 mb-2">
+            <h2 className="text-primary">Aguanta 5 minutos en la selva</h2>
+            <div className="hidden sm:flex items-end gap-1"><Retrato id="jugador" lado={84} /><Retrato id="virus" lado={72} /><Retrato id="spyware" lado={72} /><Retrato id="spam" lado={62} /></div>
+          </div>
           <p className="max-w-none mb-3">Los enemigos quieren robar tus datos y cada vez llegan más, y más fuertes. Muévete, esquívalos y recoge <strong>palabras que protegen</strong>: cada una te da un poder.</p>
           <ul className="grid gap-2 sm:grid-cols-2 mb-4 text-[0.98rem] leading-snug">
             <li className="rounded-2xl bg-white/80 p-3"><strong>Muévete</strong> con las flechas o con las letras W, A, S y D. En tablet, apoya el dedo y arrástralo.</li>
@@ -244,14 +256,16 @@ export default function JuegoSelva() {
             <li className="rounded-2xl bg-white/80 p-3"><strong>Cada 2 minutos hay una pausa</strong> con una pregunta. Si aciertas, ganas un corazón.</li>
           </ul>
           <div className="flex flex-wrap items-center gap-4">
-            <Button size="lg" onClick={empezar}><Play aria-hidden="true" /> Entrar a la selva</Button>
+            {carga === "fallo"
+              ? <><p className="font-bold text-[#8f1034]">No se pudieron traer los dibujos. Revisa el internet.</p><Button size="lg" onClick={() => setCarga("cargando")}><RotateCcw aria-hidden="true" /> Intentar otra vez</Button></>
+              : <Button size="lg" onClick={empezar} disabled={carga === "cargando"}><Play aria-hidden="true" /> {carga === "cargando" ? "Preparando la selva…" : "Entrar a la selva"}</Button>}
             {progreso.mejorTiempo > 0 && <p>Tu mejor tiempo: <strong>{enReloj(progreso.mejorTiempo)}</strong></p>}
           </div>
           <details className="mt-4 rounded-2xl bg-white/80 p-3">
             <summary className="cursor-pointer font-bold">Mira las palabras antes de jugar</summary>
             <div className="mt-3 grid gap-4 md:grid-cols-2">
               <div><h3 className="mb-2 text-navega-alga">Te protegen</h3><ul className="space-y-1.5">{protecciones.map((p) => <li key={p.id}><strong>{p.texto}:</strong> {p.significado}</li>)}</ul></div>
-              <div><h3 className="mb-2 text-[#8f1034]">Te atacan</h3><ul className="space-y-1.5">{amenazas.map((p) => <li key={p.id}><strong>{p.texto}:</strong> {p.significado}</li>)}</ul></div>
+              <div><h3 className="mb-2 text-[#8f1034]">Te atacan</h3><ul className="space-y-1.5">{amenazas.map((p) => <li key={p.id} className="flex items-center gap-2"><Retrato id={p.id} lado={52} /><span><strong>{p.texto}:</strong> {p.significado}</span></li>)}</ul></div>
             </div>
           </details>
         </section>
@@ -270,10 +284,10 @@ export default function JuegoSelva() {
           <div className="flex-1 min-w-0">
             <ul className="flex flex-wrap gap-1.5 mb-1.5" aria-label="Tus poderes">
               {tenidos.map(({ id, texto }) => { const Icono = iconos[id]; const n = marcador.poderes[id] ?? 1; return (
-                <li key={`${id}-${n}`} className="late flex items-center gap-1 rounded-full bg-[#0b6b4f] text-white text-[0.85rem] font-bold px-2.5 py-1"><Icono className="h-4 w-4" aria-hidden="true" /><span className="sr-only md:not-sr-only">{texto}</span>{n > 1 && <span>×{n}</span>}</li>
+                <li key={`${id}-${n}`} className="late flex items-center gap-1 rounded-full border-2 border-[#ffd35a] bg-gradient-to-b from-[#12805e] to-[#07503d] text-white text-[0.85rem] font-bold px-2.5 py-0.5"><Icono className="h-4 w-4" aria-hidden="true" /><span className="sr-only md:not-sr-only">{texto}</span>{n > 1 && <span>×{n}</span>}</li>
               ); })}
             </ul>
-            <div className="h-4 rounded-full bg-[#1c1b3a]/70 border-2 border-white overflow-hidden" role="img" aria-label={`Nivel ${marcador.nivel}, ${marcador.avance} de 100`}><div className="h-full bg-[#5fd9ff]" style={{ width: `${marcador.avance}%` }} /></div>
+            <div className="h-4 rounded-full bg-[#0c1230]/75 border-2 border-white overflow-hidden" role="img" aria-label={`Nivel ${marcador.nivel}, ${marcador.avance} de 100`}><div className="h-full rounded-full bg-gradient-to-b from-[#a5efff] to-[#1fa6f0]" style={{ width: `${marcador.avance}%` }} /></div>
           </div>
           <p className="vidrio rounded-full px-3 py-1 font-titulo text-primary">Nivel {marcador.nivel}</p>
         </div>
@@ -282,7 +296,7 @@ export default function JuegoSelva() {
       <div role="status" className="relative z-10 pointer-events-none">
         {letrero && fase === "jugando" && (
           <p key={aviso.n} className={`entra max-w-xl mx-auto rounded-3xl px-4 py-2 flex items-center gap-3 leading-snug bg-white/95 border-[3px] ${aviso.tipo === "poder" ? "border-[#0b6b4f]" : "border-[#b3123f]"}`}>
-            {aviso.tipo === "poder" ? <ShieldCheck className="h-8 w-8 shrink-0 text-navega-alga" aria-hidden="true" /> : <TriangleAlert className="h-8 w-8 shrink-0 text-[#b3123f]" aria-hidden="true" />}
+            {aviso.tipo === "poder" ? <ShieldCheck className="h-8 w-8 shrink-0 text-navega-alga" aria-hidden="true" /> : <Retrato id={aviso.id as IdFigura} lado={52} />}
             <span><strong>{letrero.texto}:</strong> {letrero.significado}{aviso.tipo === "poder" && <span className="block text-navega-alga font-bold">{aviso.id === "copia" && !marcador.poderes.copia ? "¡Tu copia te salvó!" : proteccion[aviso.id].poder}</span>}</span>
           </p>
         )}
@@ -305,7 +319,7 @@ export default function JuegoSelva() {
           <div className="grid gap-3 md:grid-cols-3">
             {opciones.map((id, i) => { const p = proteccion[id]; const Icono = iconos[id]; return (
               <button key={id} type="button" onClick={() => elegir(id)} className="rounded-3xl border-4 border-[#0b6b4f] bg-white p-3 text-left leading-snug hover:scale-[1.03] active:scale-95 transition-transform">
-                <span className="flex items-center gap-2 mb-1 font-titulo text-[1.15rem] text-navega-alga"><span className="grid place-items-center h-10 w-10 shrink-0 rounded-full bg-[#0b6b4f] text-white"><Icono className="h-6 w-6" aria-hidden="true" /></span>{i + 1}. {p.texto}</span>
+                <span className="flex items-center gap-2 mb-1 font-titulo text-[1.15rem] text-navega-alga"><span className="grid place-items-center h-10 w-10 shrink-0 rounded-full border-2 border-[#ffd35a] bg-gradient-to-b from-[#17a076] to-[#07503d] text-white"><Icono className="h-6 w-6" aria-hidden="true" /></span>{i + 1}. {p.texto}</span>
                 <span className="block mb-1.5">{p.significado}</span>
                 <span className="block font-bold text-primary">{p.poder}</span>
               </button>
