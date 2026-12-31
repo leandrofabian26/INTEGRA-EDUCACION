@@ -29,7 +29,7 @@ export const temas: Tema[] = [
     id: "ciberacoso",
     nivel: 1,
     titulo: "Ciberacoso",
-    pilar: "Pilar de Respeto: Netiqueta y Convivencia",
+    pilar: "Pilar Respeto: “Trato bien a los demás”",
     pregunta: "¿Qué haces si se burlan de alguien en un grupo?",
     color: "linear-gradient(160deg, #FFB03A, #FF5C8A)",
     queEs: [
@@ -62,7 +62,7 @@ export const temas: Tema[] = [
     id: "desconocidos",
     nivel: 2,
     titulo: "Desconocidos en los videojuegos",
-    pilar: "Pilar de Protección: Prevención del Grooming",
+    pilar: "Pilar Participación: “No me quedo callado”",
     pregunta: "¿Qué haces si un jugador que no conoces quiere saber de ti?",
     color: "linear-gradient(160deg, #B06BFF, #5B4BEF)",
     comic: comicDesconocidos,
@@ -95,7 +95,7 @@ export const temas: Tema[] = [
     id: "datos",
     nivel: 3,
     titulo: "Mis datos personales",
-    pilar: "Pilar de Protección: Seguridad Digital y Autoprotección",
+    pilar: "Pilar Autocuidado: “Me cuido y pido ayuda”",
     pregunta: "¿Qué puedes contar en internet y qué es mejor guardar?",
     color: "linear-gradient(160deg, #35D6C6, #1A8FE0)",
     queEs: [
@@ -127,7 +127,7 @@ export const temas: Tema[] = [
     id: "desinformacion",
     nivel: 4,
     titulo: "Noticias falsas",
-    pilar: "Pilar de Educación: Alfabetización y Pensamiento Crítico",
+    pilar: "Pilar Sentido crítico: “Pienso antes de creer y compartir”",
     pregunta: "¿Cómo sabes si algo que te llegó es verdad?",
     color: "linear-gradient(160deg, #FFD23F, #FF8A3D)",
     queEs: [
