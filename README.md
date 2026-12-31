@@ -34,7 +34,8 @@ Juego en 2D de un solo nivel (`/juegos/datos`): hay que aguantar 5 minutos mient
 - Glosarios y las 50 actividades: `src/content/selva.ts`.
 - Reglas, puntos y escogencia de actividades: `src/lib/selva.ts`. No se repite una actividad hasta que hayan salido todas las de su clase.
 - Enemigos, poderes y dificultad: `src/juego2d/mundo.ts`. No dibuja, así que se puede simular sin pantalla.
-- Dibujos y pantalla: `src/juego2d/dibujos.ts` y `escenaSelva.ts`. Hay un máximo de 130 enemigos (70 en modo ligero) y baja solo si el equipo va lento.
+- Dibujos y pantalla: `src/juego2d/dibujos.ts` y `escenaSelva.ts`. Hay un máximo de 130 enemigos (70 en modo ligero), y si el equipo va lento se quitan primero los adornos y después baja la nitidez.
+- Imágenes: `src/assets/selva` (unos 750 KB, se descargan una vez y quedan guardadas). No se editan a mano: los personajes y las plantas son figuras con volumen escritas en `arte/selva`. Para cambiarlas, corre `node arte/selva/hornear.mjs`, abre http://localhost:8093 en un navegador con tarjeta gráfica y escribe `hornear()` en la consola. El juego nunca carga esa carpeta.
 - Para revisar una parte avanzada, en desarrollo: `/juegos/datos?prueba=200` empieza en el segundo 200.
 
 ## Diseño
