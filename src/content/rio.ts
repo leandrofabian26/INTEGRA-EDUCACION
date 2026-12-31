@@ -93,7 +93,8 @@ function canoa(textos: Textos, segundos: number, velocidad: number, hasta: numbe
 
 /*
   En bicicleta la cuenta atrás es un límite: hay que llegar antes de que se acabe.
-  `metros` alterna bajada y subida. `ritmo` es la velocidad que hay que sostener al subir.
+  `metros` alterna bajada y subida. `ritmo` es la velocidad que hay que sostener al subir:
+  con 2 toques por segundo se llega; con uno y medio, el perro alcanza al niño.
 */
 function bici(textos: Textos, metros: number[], velocidad: number, separacion: number, dobles: number, pedalazo: number, ritmo: number): NivelRio {
   const tramos = metros.map((m, i): Tramo => (i % 2
@@ -107,11 +108,11 @@ export const nivelesRio: NivelRio[] = [
   canoa({ nombre: "Corriente viva", nuevos: ["ciberacoso", "grooming", "burla", "insultos", "excluir"], consejo: "En los juegos en línea puedes divertirte mucho. Habla solo del juego, nunca de tu vida privada." }, 28, 14, 18, 2.1, 0.15),
   canoa({ nombre: "El avatar misterioso", nuevos: ["perfil-falso", "miente-edad", "suplantacion", "rumor"], consejo: "Alguien puede decir que tiene 12 años y ser un adulto. Un avatar no prueba quién es." }, 32, 16, 21, 1.8, 0.3),
   canoa({ nombre: "Los raudales", nuevos: ["pide-datos", "estas-solo", "ubicacion", "halagos"], consejo: "Tu casa, tu colegio y si estás solo no se cuentan. Puedes decir: «Solo hablo del juego»." }, 36, 18, 24, 1.55, 0.4),
-  bici({ nombre: "Primera bajada", nuevos: ["regalos", "dinero", "afan"], consejo: "Si un desconocido te regala monedas o skins, pregúntate qué va a pedir después." }, [300, 90], 19, 1.7, 0.25, 2.1, 5.4),
-  bici({ nombre: "El desvío", nuevos: ["otro-chat", "aislar"], consejo: "Si te invita a otra aplicación, di que no. No tienes que dar explicaciones." }, [340, 100], 20, 1.6, 0.3, 2.05, 5.6),
-  bici({ nombre: "La loma del secreto", nuevos: ["secreto", "reto"], consejo: "Si te piden guardar un secreto que te incomoda, cuéntalo. No es ser sapo: es cuidarte." }, [360, 120], 21, 1.5, 0.35, 2, 5.8),
-  bici({ nombre: "Sin fotos", nuevos: ["pide-fotos", "camara", "difundir"], consejo: "Una foto enviada ya no se controla. Si te la piden, guarda la captura del chat, bloquea y cuéntalo." }, [250, 90, 220], 22, 1.45, 0.4, 1.95, 5.9),
-  bici({ nombre: "Curvas tramposas", nuevos: ["pide-clave", "enlace", "phishing", "hackeo"], consejo: "Tus claves son solo tuyas. Si un enlace te da duda, no lo abras y pregunta a un adulto." }, [270, 100, 250], 23, 1.4, 0.45, 1.95, 6),
-  bici({ nombre: "Doble subida", nuevos: ["verse", "chantaje", "amenaza"], consejo: "Si alguien te amenaza, la culpa es de quien amenaza, nunca tuya. Pide ayuda ese mismo día." }, [240, 90, 230, 90], 24, 1.35, 0.5, 1.95, 6),
-  bici({ nombre: "Rumbo a La Lindosa", nuevos: [], consejo: "Ya conoces las señales. Ahora también puedes ayudar a un amigo: escúchalo y acompáñalo a contarle a un adulto." }, [300, 100, 280, 110], 26, 1.3, 0.55, 1.95, 6),
+  bici({ nombre: "Primera bajada", nuevos: ["regalos", "dinero", "afan"], consejo: "Si un desconocido te regala monedas o skins, pregúntate qué va a pedir después." }, [300, 90], 19, 1.7, 0.25, 2.85, 5.4),
+  bici({ nombre: "El desvío", nuevos: ["otro-chat", "aislar"], consejo: "Si te invita a otra aplicación, di que no. No tienes que dar explicaciones." }, [340, 100], 20, 1.6, 0.3, 2.85, 5.6),
+  bici({ nombre: "La loma del secreto", nuevos: ["secreto", "reto"], consejo: "Si te piden guardar un secreto que te incomoda, cuéntalo. No es ser sapo: es cuidarte." }, [360, 120], 21, 1.5, 0.35, 2.85, 5.8),
+  bici({ nombre: "Sin fotos", nuevos: ["pide-fotos", "camara", "difundir"], consejo: "Una foto enviada ya no se controla. Si te la piden, guarda la captura del chat, bloquea y cuéntalo." }, [250, 90, 220], 22, 1.45, 0.4, 2.85, 5.9),
+  bici({ nombre: "Curvas tramposas", nuevos: ["pide-clave", "enlace", "phishing", "hackeo"], consejo: "Tus claves son solo tuyas. Si un enlace te da duda, no lo abras y pregunta a un adulto." }, [270, 100, 250], 23, 1.4, 0.45, 2.85, 6),
+  bici({ nombre: "Doble subida", nuevos: ["verse", "chantaje", "amenaza"], consejo: "Si alguien te amenaza, la culpa es de quien amenaza, nunca tuya. Pide ayuda ese mismo día." }, [240, 90, 230, 90], 24, 1.35, 0.5, 2.85, 6),
+  bici({ nombre: "Rumbo a La Lindosa", nuevos: [], consejo: "Ya conoces las señales. Ahora también puedes ayudar a un amigo: escúchalo y acompáñalo a contarle a un adulto." }, [300, 100, 280, 110], 26, 1.3, 0.55, 2.85, 6),
 ];

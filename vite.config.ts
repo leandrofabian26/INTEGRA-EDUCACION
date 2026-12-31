@@ -38,5 +38,7 @@ export default defineConfig({
       },
     }),
   ],
+  // Navegadores de equipos viejos: Vite 7 sube este mínimo si no se fija aquí.
+  build: { target: ["es2020", "chrome87", "edge88", "firefox78", "safari14"] },
   resolve: { alias: { "@": path.resolve(__dirname, "./src") } },
 });
