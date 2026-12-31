@@ -8,7 +8,9 @@ const PARTE_NECESARIA = 0.9; // cuánto hay que ver para que cuente
 type Reproductor = { getCurrentTime?: () => number; getDuration?: () => number; getPlayerState?: () => number; destroy: () => void };
 type ApiYouTube = { Player: new (iframe: HTMLIFrameElement, opciones: { events: { onReady: () => void } }) => Reproductor };
 type VentanaYT = Window & { YT?: ApiYouTube; onYouTubeIframeAPIReady?: () => void };
+const TERMINADO = 0;
 const REPRODUCIENDO = 1;
+const VELOCIDAD_MAXIMA = 2; // la más rápida que ofrece YouTube
 
 let api: Promise<ApiYouTube> | null = null;
 function cargarApi() {
@@ -42,7 +44,8 @@ export default function Video({ id, titulo, visto = false, alTerminar }: { id: s
     let vivo = true;
     let reloj = 0;
     const segundos = new Set<number>();
-    let anterior = -1;
+    let anterior = -1; // segundo del video en la última revisión
+    let revisado = 0;  // a qué hora fue
     setFalla(false);
     const espera = window.setTimeout(() => { if (vivo) setFalla(true); }, 20_000);
 
@@ -50,14 +53,19 @@ export default function Video({ id, titulo, visto = false, alTerminar }: { id: s
       if (!vivo || !marco.current) return;
       const r = new YT.Player(marco.current, { events: { onReady: () => { clearTimeout(espera); if (vivo) setFalla(false); } } });
       reloj = window.setInterval(() => {
-        if (r.getPlayerState?.() !== REPRODUCIENDO) { anterior = -1; return; }
+        const estado = r.getPlayerState?.();
+        if (estado !== REPRODUCIENDO && !(estado === TERMINADO && anterior >= 0)) { anterior = -1; return; }
         const t = r.getCurrentTime?.() ?? 0;
         const total = r.getDuration?.() ?? 0;
         if (!total) return;
-        // Un salto grande es que adelantó: solo cuenta el segundo al que llegó.
-        const desde = anterior >= 0 && t >= anterior && t - anterior < 3 ? Math.floor(anterior) : Math.floor(t);
+        // Si avanzó más de lo que pudo sonar en este rato, es que adelantó: solo cuenta el segundo al
+        // que llegó. Se compara con el reloj porque el navegador revisa menos si la pestaña está oculta.
+        const ahora = performance.now();
+        const posible = ((ahora - revisado) / 1000) * VELOCIDAD_MAXIMA + 1;
+        const desde = anterior >= 0 && t >= anterior && t - anterior <= posible ? Math.floor(anterior) : Math.floor(t);
         for (let s = desde; s <= t; s++) segundos.add(s);
-        anterior = t;
+        anterior = estado === TERMINADO ? -1 : t;
+        revisado = ahora;
         const lleva = Math.min(1, segundos.size / total / PARTE_NECESARIA);
         setParte(lleva);
         if (lleva >= 1) { clearInterval(reloj); terminar.current?.(); }
