@@ -127,7 +127,7 @@ export const temas: Tema[] = [
         "Pide permiso antes de publicar fotos de otros.",
       ],
     },
-    comoSeJuega: "Aguanta 5 minutos en la selva mientras llegan virus, spyware y otros enemigos que quieren tus datos. Recoge palabras que protegen para tener más poder. Cada 2 minutos hay una pausa con una pregunta.",
+    comoSeJuega: "Aguanta 5 minutos en la selva mientras llegan virus, spyware y otros enemigos que quieren tus datos. Dispara con la barra espaciadora o con el botón rojo. Recoge palabras que protegen para tener más poder. Cada 2 minutos hay una pausa con una pregunta.",
     paraPasar: "Aguanta los 5 minutos en la selva",
     juego: "/juegos/datos",
   },

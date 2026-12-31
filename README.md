@@ -43,7 +43,7 @@ Juego en 3D de 10 niveles (`/juegos/desconocidos`). Los obstáculos llevan escri
 
 ## La selva de los datos: mis datos personales
 
-Juego en 2D de un solo nivel (`/juegos/datos`): hay que aguantar 5 minutos mientras llegan cada vez más enemigos, y más fuertes. Se dispara solo; el estudiante se mueve con las flechas, con W A S D o con el dedo. Las palabras que protegen dan poderes. Cada 2 minutos hay una pausa (`CADA_PAUSA` en `src/lib/selva.ts`) con una actividad al azar; si se equivoca ve la respuesta correcta y sigue, sin perder nada.
+Juego en 2D de un solo nivel (`/juegos/datos`): hay que aguantar 5 minutos mientras llegan cada vez más enemigos, y más fuertes. El estudiante se mueve con las flechas, con W A S D o con el dedo, y dispara con la barra espaciadora o con el botón rojo. La bala sale hacia donde mira el explorador, con una pequeña ayuda para apuntar (`blanco` en `mundo.ts`); los demás poderes actúan solos. Las palabras que protegen dan poderes. Cada 2 minutos hay una pausa (`CADA_PAUSA` en `src/lib/selva.ts`) con una actividad al azar; si se equivoca ve la respuesta correcta y sigue, sin perder nada.
 
 - Glosarios y las 50 actividades: `src/content/selva.ts`.
 - Reglas, puntos y escogencia de actividades: `src/lib/selva.ts`. No se repite una actividad hasta que hayan salido todas las de su clase.

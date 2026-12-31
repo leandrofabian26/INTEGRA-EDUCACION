@@ -52,11 +52,12 @@ export type Evento =
 export type Mundo = {
   t: number;
   x: number; y: number; andando: boolean;
+  rumbo: number;         // hacia dónde mira: 0 es la derecha y sigue en el sentido del reloj, hasta 7
   vida: number; intocable: number; protegido: number; perdidos: number; escudo: number;
   poderes: Partial<Record<IdProteccion, number>>;
   copiaUsada: boolean;
   enemigos: Enemigo[]; balas: Bala[]; llaves: Llave[]; fichas: Ficha[]; humos: Humo[];
-  disparo: number; fuego: number; giro: number;
+  disparo: number; apretado: boolean; pendiente: boolean; fuego: number; giro: number;
   nivel: number; reunidas: number; faltan: number;
   eliminados: number; puntos: number;
   aparecer: number; ficha: number; pausas: number; jefe: boolean; disparos: number;
@@ -70,6 +71,9 @@ export type Mundo = {
 
 export const RADIO_FUEGO = [0, 120, 150, 185];
 export const DURA_FUEGO = 0.5;
+/* Segundos entre un disparo y el siguiente. */
+const ENTRE_DISPAROS = 0.42;
+export const OCTAVO = Math.PI / 4;
 export const RADIO_ORBITA = 78;
 export const balasAntivirus = (n: number) => (n ? n + 1 : 0);
 export const RADIO_PRIVACIDAD = 165;
@@ -78,11 +82,11 @@ const alguno = <T,>(l: readonly T[]) => l[Math.floor(Math.random() * l.length)];
 
 export function crearMundo(tope: number): Mundo {
   return {
-    t: 0, x: 0, y: 0, andando: false,
+    t: 0, x: 0, y: 0, andando: false, rumbo: 1,
     vida: VIDA_MAXIMA, intocable: 0, protegido: 0, perdidos: 0, escudo: 0,
     poderes: {}, copiaUsada: false,
     enemigos: [], balas: [], llaves: [], fichas: [], humos: [],
-    disparo: 0.6, fuego: 2, giro: 0,
+    disparo: 0, apretado: false, pendiente: false, fuego: 2, giro: 0,
     nivel: 1, reunidas: 0, faltan: 8, eliminados: 0, puntos: 0,
     aparecer: 0, ficha: 1.5, pausas: 0, jefe: false, disparos: 0,
     aparecidas: [], golpes: [], tope, radioVista: 700, terminado: false, eventos: [],
@@ -223,20 +227,43 @@ function moverEnemigos(m: Mundo, dt: number) {
 }
 
 /* ---------- ataques del jugador ---------- */
+const alcance = (m: Mundo) => 440 + nivelDe(m, "vpn") * 90;
+/* Diferencia entre dos ángulos, de -PI a PI. */
+const entre = (a: number, b: number) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
+
+/* Mira hacia donde camina. Solo gira si el cambio es claro, para que no tiemble al jugar con el dedo. */
+function girar(m: Mundo, dx: number, dy: number) {
+  const a = Math.atan2(dy, dx);
+  if (Math.abs(entre(a, m.rumbo * OCTAVO)) > 0.49) m.rumbo = (Math.round(a / OCTAVO) + 8) % 8;
+}
+
+/* El enemigo más cercano de los que están al frente. Con ocho direcciones no se puede apuntar fino, así que el juego ayuda un poco. */
+export function blanco(m: Mundo): Enemigo | undefined {
+  const frente = m.rumbo * OCTAVO;
+  let mejor: Enemigo | undefined, menor = alcance(m);
+  for (const e of m.enemigos) {
+    const dx = e.x - m.x, dy = e.y - m.y, d = Math.hypot(dx, dy) - e.radio;
+    if (d < menor && Math.abs(entre(Math.atan2(dy, dx), frente)) < (d < 70 ? 0.9 : 0.42)) { menor = d; mejor = e; }
+  }
+  return mejor;
+}
+
+/* Al apretar sale una bala. Si se deja apretado, siguen saliendo. */
+export function apretar(m: Mundo, si: boolean) {
+  if (si && !m.apretado) m.pendiente = true;
+  m.apretado = si;
+}
 function disparar(m: Mundo, dt: number) {
-  m.disparo -= dt;
-  if (m.disparo > 0) return;
-  const segura = nivelDe(m, "contrasena-segura") > 0;
-  const cuantas = segura ? 3 : nivelDe(m, "contrasena") ? 2 : 1;
-  const alcance = 400 + nivelDe(m, "vpn") * 90;
-  const cerca = m.enemigos.map((e) => ({ e, d: Math.hypot(e.x - m.x, e.y - m.y) })).filter((c) => c.d < alcance).sort((a, b) => a.d - b.d).slice(0, cuantas);
-  if (!cerca.length) return;
-  m.disparo = segura ? 1 : 1.15;
-  const v = 430 * (1 + nivelDe(m, "vpn") * 0.25);
+  m.disparo = Math.max(0, m.disparo - dt);
+  if (m.disparo > 0 || !(m.apretado || m.pendiente)) return;
+  m.pendiente = false;
+  m.disparo = ENTRE_DISPAROS;
+  const cuantas = nivelDe(m, "contrasena-segura") ? 3 : nivelDe(m, "contrasena") ? 2 : 1, abre = cuantas === 3 ? 0.14 : 0.1;
+  const e = blanco(m), v = 430 * (1 + nivelDe(m, "vpn") * 0.25);
+  const hacia = e ? Math.atan2(e.y - m.y + 8, e.x - m.x) : m.rumbo * OCTAVO;
   for (let i = 0; i < cuantas; i++) {
-    const { e } = cerca[i % cerca.length];
-    const a = Math.atan2(e.y - m.y, e.x - m.x) + Math.floor(i / cerca.length) * 0.16 * (i % 2 ? 1 : -1);
-    m.balas.push({ n: m.disparos++, x: m.x, y: m.y - 8, vx: Math.cos(a) * v, vy: Math.sin(a) * v, queda: alcance / v + 0.2, atraviesa: nivelDe(m, "dos-pasos") });
+    const a = hacia + (i - (cuantas - 1) / 2) * abre;
+    m.balas.push({ n: m.disparos++, x: m.x, y: m.y - 8, vx: Math.cos(a) * v, vy: Math.sin(a) * v, queda: alcance(m) / v + 0.2, atraviesa: nivelDe(m, "dos-pasos") });
   }
 }
 
@@ -342,6 +369,7 @@ export function paso(m: Mundo, dt: number, dx: number, dy: number) {
   const largo = Math.hypot(dx, dy);
   m.andando = largo > 0.12;
   if (m.andando) {
+    girar(m, dx, dy);
     const v = 148 * (1 + nivelDe(m, "cerrar-sesion") * 0.12) / Math.max(1, largo);
     m.x += dx * v * dt; m.y += dy * v * dt;
   }
