@@ -66,6 +66,7 @@ export const esModulo = (id?: string): id is IdModulo => (ORDEN_MODULOS as reado
 export type ProgresoModulo = {
   material: boolean;     // ya vio el video o leyó el cómic
   aprobado: boolean;     // tiene la insignia del nivel
+  fecha?: string;        // cuándo aprobó por primera vez
   intentos: number;      // exámenes empezados
   vistas: string[];      // preguntas que ya salieron, en orden
 };

@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
-import { ArrowRight, Lock } from "lucide-react";
+import { ArrowRight, Award, Lock } from "lucide-react";
 import Layout from "@/components/layout/Layout";
 import PageHeader from "@/components/layout/PageHeader";
 import { Isla } from "@/components/Dibujos";
@@ -34,6 +34,14 @@ export default function Inicio() {
       )}
 
       {esDocente() && <PanelRevision />}
+
+      {camino && Object.values(camino).every((p) => p.aprobado) && !esDocente() && (
+        <section className="panel entra mb-7 flex flex-wrap items-center gap-4">
+          <Award className="h-14 w-14 shrink-0 text-navega-sol" aria-hidden="true" />
+          <div className="flex-1 min-w-[12rem]"><h2 className="text-primary">¡Ganaste tu diploma!</h2><p>Tienes las 4 insignias de Navega Seguro.</p></div>
+          <Link to="/certificacion" className="btn-principal">Ver mi diploma</Link>
+        </section>
+      )}
 
       <section className="panel entra mb-7">
         <h2 className="mb-2 text-primary">¿Qué es Navega Seguro?</h2>

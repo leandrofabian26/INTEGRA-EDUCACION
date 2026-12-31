@@ -107,7 +107,7 @@ export default function PaginaTema() {
             <insignia.icono className="h-12 w-12" aria-hidden="true" />
           </span>
           <h2 className="text-[1.7rem] text-primary">{paso.aprobado ? `¡Tienes la insignia «${insignia.titulo}»!` : `Gana la insignia «${insignia.titulo}»`}</h2>
-          <p className="mb-4">{siguiente ? (paso.aprobado ? `El nivel ${siguiente.nivel} ya está abierto.` : `Con ella se abre el nivel ${siguiente.nivel}.`) : "Es la última insignia de Navega Seguro."}</p>
+          <p className="mb-4">{siguiente ? (paso.aprobado ? `El nivel ${siguiente.nivel} ya está abierto.` : `Con ella se abre el nivel ${siguiente.nivel}.`) : (paso.aprobado ? "Tu diploma ya está listo." : "Con ella ganas tu diploma.")}</p>
           <ul className="mb-5 space-y-2 text-left">
             {pasos.map(({ hecho, texto }) => (
               <li key={texto} className={`flex items-center gap-3 ${hecho ? "font-bold text-navega-alga" : ""}`}>
@@ -121,6 +121,7 @@ export default function PaginaTema() {
               ? <Link to={`/examen/${id}`} className={paso.aprobado ? "btn-secundario" : "btn-principal text-[1.2rem] px-8"}><ClipboardCheck className="h-6 w-6" aria-hidden="true" /> {paso.aprobado ? "Repetir el examen" : "Presentar el examen"}</Link>
               : !paso.aprobado && <span className="inline-flex items-center gap-2 rounded-full bg-navega-solClaro text-navega-sol font-bold px-6 min-h-[3rem]"><Lock className="h-5 w-5" aria-hidden="true" /> Completa los pasos para abrir el examen</span>}
             {paso.aprobado && siguiente && <Link to={`/temas/${siguiente.id}`} className="btn-principal">Ir al nivel {siguiente.nivel}</Link>}
+            {paso.aprobado && !siguiente && <Link to="/certificacion" className="btn-principal">Ver mi diploma</Link>}
           </div>
         </section>
       )}

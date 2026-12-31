@@ -66,6 +66,10 @@ Concurso de preguntas (`/juegos/desinformacion`) basado en los programas de tele
 
 `src/lib/sonidos.ts` fabrica los sonidos en el navegador: no hay archivos de audio que descargar. En un juego se usa `sonar("acierto")` para un sonido corto y `ambiente("rio")` para el fondo. El botón para silenciar está en `LayoutJuego`, así que sale en todos los juegos, y el equipo recuerda si quedó en silencio.
 
+## Certificación
+
+`/certificacion` muestra el diploma (`src/components/Diploma.tsx`) con el nombre del usuario, sus 4 insignias y la fecha del último examen aprobado. Se abre al ganar las 4 insignias de nivel; antes dice cuántas faltan. El docente lo ve siempre. Es un SVG, así que no descarga imágenes, y se imprime o se guarda como PDF en una hoja horizontal (reglas de impresión al final de `src/index.css`).
+
 ## Diseño
 
 Para estudiantes de 11 a 13 años: colores intensos, una isla por sección, paneles de vidrio y movimiento. El fondo (`src/components/Fondo.tsx`) se detiene durante los juegos. Se respetan las opciones del equipo de reducir movimiento y transparencia. Los estilos están en `src/index.css` y las ilustraciones en `src/components/Dibujos.tsx`.

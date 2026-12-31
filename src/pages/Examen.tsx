@@ -43,7 +43,7 @@ function Examen({ id }: { id: IdModulo }) {
     if (!usuario) return;
     const segundos = Math.min(TIEMPO_EXAMEN, Math.round(TIEMPO_EXAMEN - (limite - Date.now()) / 1000));
     const detalle = turno.map((e, i) => `${e.pregunta.id} ${acierta(e, dadas[i]) ? "bien" : dadas[i] ? "mal" : "sin responder"}`).join(", ");
-    if (r.aprobado) await guardarModulo(usuario, id, { aprobado: true });
+    if (r.aprobado) await guardarModulo(usuario, id, nueva ? { aprobado: true, fecha: new Date().toISOString() } : { aprobado: true });
     await registrarEvento(usuario, r.aprobado ? "examen_aprobado" : "examen_por_repetir", `${id}: ${r.buenas} de ${PREGUNTAS}, ${segundos} segundos, ${detalle}`);
     if (nueva) await registrarEvento(usuario, "insignia", insignia.id);
     recargar();
@@ -125,12 +125,12 @@ function Examen({ id }: { id: IdModulo }) {
           </h1>
           <p className="mb-5">
             Respondiste bien <strong>{resultado.buenas} de {PREGUNTAS}</strong>.{" "}
-            {resultado.nueva ? (siguiente ? `Se abrió el nivel ${siguiente.nivel}: ${siguiente.titulo}.` : "Completaste los 4 niveles de Navega Seguro.")
+            {resultado.nueva ? (siguiente ? `Se abrió el nivel ${siguiente.nivel}: ${siguiente.titulo}.` : "Completaste los 4 niveles y ganaste tu diploma.")
               : !resultado.aprobado && `Necesitas ${PARA_APROBAR}. Puedes repetirlo las veces que quieras y las preguntas serán otras.`}
           </p>
           <div className="flex flex-wrap justify-center gap-3">
             {resultado.aprobado
-              ? siguiente ? <Link to={`/temas/${siguiente.id}`} className="btn-principal">Ir al nivel {siguiente.nivel} <ArrowRight className="h-5 w-5" aria-hidden="true" /></Link> : <Link to="/logros" className="btn-principal">Ver mis logros</Link>
+              ? siguiente ? <Link to={`/temas/${siguiente.id}`} className="btn-principal">Ir al nivel {siguiente.nivel} <ArrowRight className="h-5 w-5" aria-hidden="true" /></Link> : <Link to="/certificacion" className="btn-principal">Ver mi diploma <ArrowRight className="h-5 w-5" aria-hidden="true" /></Link>
               : <Button size="lg" onClick={empezar}><RotateCcw aria-hidden="true" /> Intentar otra vez</Button>}
             <Link to={`/temas/${id}`} className="btn-secundario">Repasar el nivel {tema.nivel}</Link>
           </div>

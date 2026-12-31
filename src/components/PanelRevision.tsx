@@ -16,6 +16,10 @@ export default function PanelRevision() {
             <Link to={`/examen/${t.id}`} className="btn-secundario px-4">Examen</Link>
           </li>
         ))}
+        <li className="rounded-2xl bg-white p-3 flex flex-wrap items-center gap-2">
+          <span className="flex-1 min-w-[13rem] font-bold">Certificación</span>
+          <Link to="/certificacion" className="btn-secundario px-4">Diploma</Link>
+        </li>
       </ul>
     </section>
   );

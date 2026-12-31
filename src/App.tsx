@@ -18,6 +18,7 @@ const JuegoRio = lazy(() => import("./pages/JuegoRio"));
 const JuegoSelva = lazy(() => import("./pages/JuegoSelva"));
 const JuegoConcurso = lazy(() => import("./pages/JuegoConcurso"));
 const Examen = lazy(() => import("./pages/Examen"));
+const Certificacion = lazy(() => import("./pages/Certificacion"));
 const Logros = lazy(() => import("./pages/Logros"));
 const Cuenta = lazy(() => import("./pages/Cuenta"));
 const Ayuda = lazy(() => import("./pages/Ayuda"));
@@ -43,6 +44,7 @@ const App = () => (
         <Route path="/juegos/desconocidos" element={<RutaModulo modulo="desconocidos"><JuegoRio /></RutaModulo>} />
         <Route path="/juegos/datos" element={<RutaModulo modulo="datos"><JuegoSelva /></RutaModulo>} />
         <Route path="/juegos/desinformacion" element={<RutaModulo modulo="desinformacion"><JuegoConcurso /></RutaModulo>} />
+        <Route path="/certificacion" element={<RutaProtegida><Certificacion /></RutaProtegida>} />
         <Route path="/logros" element={<RutaProtegida><Logros /></RutaProtegida>} />
         <Route path="/cuenta" element={<RutaProtegida><Cuenta /></RutaProtegida>} />
         <Route path="/ayuda" element={<RutaProtegida><Ayuda /></RutaProtegida>} />
