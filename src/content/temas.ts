@@ -12,7 +12,8 @@ export type Tema = {
   id: string;
   nivel: number;
   titulo: string;
-  pilar: string; // pilar de ciudadanía digital al que pertenece
+  frase: string; // el pilar dicho para un niño de sexto: es el título grande
+  pilar: string; // nombre del pilar: va pequeño y entre comillas, debajo de la frase
   pregunta: string;
   color: string;
   comic?: PaginaComic[];
@@ -29,7 +30,8 @@ export const temas: Tema[] = [
     id: "ciberacoso",
     nivel: 1,
     titulo: "Ciberacoso",
-    pilar: "Pilar Respeto: “Trato bien a los demás”",
+    frase: "Trato bien a los demás",
+    pilar: "Respeto",
     pregunta: "¿Qué haces si se burlan de alguien en un grupo?",
     color: "linear-gradient(160deg, #FFB03A, #FF5C8A)",
     queEs: [
@@ -62,7 +64,8 @@ export const temas: Tema[] = [
     id: "desconocidos",
     nivel: 2,
     titulo: "Desconocidos en los videojuegos",
-    pilar: "Pilar Participación: “No me quedo callado”",
+    frase: "No me quedo callado",
+    pilar: "Participación",
     pregunta: "¿Qué haces si un jugador que no conoces quiere saber de ti?",
     color: "linear-gradient(160deg, #B06BFF, #5B4BEF)",
     comic: comicDesconocidos,
@@ -95,7 +98,8 @@ export const temas: Tema[] = [
     id: "datos",
     nivel: 3,
     titulo: "Mis datos personales",
-    pilar: "Pilar Autocuidado: “Me cuido y pido ayuda”",
+    frase: "Me cuido y pido ayuda",
+    pilar: "Autocuidado",
     pregunta: "¿Qué puedes contar en internet y qué es mejor guardar?",
     color: "linear-gradient(160deg, #35D6C6, #1A8FE0)",
     queEs: [
@@ -127,7 +131,8 @@ export const temas: Tema[] = [
     id: "desinformacion",
     nivel: 4,
     titulo: "Noticias falsas",
-    pilar: "Pilar Sentido crítico: “Pienso antes de creer y compartir”",
+    frase: "Pienso antes de creer y compartir",
+    pilar: "Sentido crítico",
     pregunta: "¿Cómo sabes si algo que te llegó es verdad?",
     color: "linear-gradient(160deg, #FFD23F, #FF8A3D)",
     queEs: [
