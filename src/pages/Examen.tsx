@@ -10,6 +10,7 @@ import { useCamino } from "@/hooks/useCamino";
 import { guardarModulo, registrarEvento, sesionActual } from "@/lib/almacen";
 import { acierta, armarExamen, calificar, PARA_APROBAR, PREGUNTAS, TIEMPO_EXAMEN, type EnExamen, type ResultadoExamen } from "@/lib/examen";
 import { enReloj, esModulo, type IdModulo } from "@/lib/progresos";
+import { enRevision } from "@/lib/revision";
 import NotFound from "./NotFound";
 
 export default function PaginaExamen() {
@@ -91,7 +92,7 @@ function Examen({ id }: { id: IdModulo }) {
     if (dadas.length === turno.length) terminar(dadas, true);
   };
 
-  if (faltaMaterial || !paso.juego) {
+  if (!enRevision() && (faltaMaterial || !paso.juego)) {
     return (
       <Layout>
         {volver}

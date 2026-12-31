@@ -22,7 +22,8 @@ El nivel 1 está abierto; cada uno de los demás se abre con la insignia del ant
 - Preguntas: `src/content/examenes.ts`, 20 por nivel. No se repiten hasta que hayan salido todas.
 - Tiempo, cantidad y nota para aprobar: `src/lib/examen.ts`.
 - Si el video no carga o se proyecta para todo el grupo, el docente lo marca como visto en `/docente`.
-- Para revisar un nivel cerrado, en desarrollo: agregar `?prueba` a la dirección, por ejemplo `/temas/datos?prueba`.
+- **Revisar todo sin pasar los niveles:** con `npm run dev` aparece en el inicio el botón «Abrir todos los niveles» (`src/lib/revision.ts`). No existe en la versión publicada.
+- También en desarrollo se puede agregar `?prueba` a la dirección de un nivel, por ejemplo `/temas/datos?prueba`.
 
 ## Juego de parejas: ciberacoso
 

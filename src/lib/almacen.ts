@@ -7,6 +7,7 @@
 */
 import { openDB, type DBSchema, type IDBPDatabase } from "idb";
 import { juegoPasado, ORDEN_MODULOS, progresoConcursoVacio, progresoModuloVacio, progresoRioVacio, progresoSelvaVacio, progresoVacio, type Camino, type IdModulo, type ProgresoModulo, type ProgresoConcurso, type ProgresoJuego, type ProgresoRio, type ProgresoSelva } from "./progresos";
+import { enRevision } from "./revision";
 import { errorDeClave, errorDeUsuario, normalizarUsuario } from "./acceso";
 
 type Secreto = { sal: string; claveHash: string; fallos: number; bloqueadoHasta: number };
@@ -173,6 +174,7 @@ export async function listarProgresos(): Promise<FilaJuego[]> {
 /* ---------- niveles: material, examen e insignia ---------- */
 /* Va dentro de `usuarios` para no cambiar la versión de la base de datos. */
 export async function guardarModulo(usuario: string, id: IdModulo, cambios: Partial<ProgresoModulo>) {
+  if (enRevision()) cambios = cambios.vistas ? { vistas: cambios.vistas } : {};
   const tx = (await abrir()).transaction("usuarios", "readwrite");
   const u = await tx.store.get(usuario);
   if (u) await tx.store.put({ ...u, modulos: { ...u.modulos, [id]: { ...progresoModuloVacio(), ...u.modulos?.[id], ...cambios } } });
@@ -184,7 +186,7 @@ export async function leerCamino(usuario: string): Promise<Camino> {
   const juegos = await Promise.all(ORDEN_MODULOS.map((id) => leerProgreso(usuario, id)));
   let abierto = true; // el primero siempre lo está
   return Object.fromEntries(ORDEN_MODULOS.map((id, i) => {
-    const paso = { ...progresoModuloVacio(), ...guardado?.[id], juego: juegoPasado(id, juegos[i]), abierto };
+    const paso = { ...progresoModuloVacio(), ...guardado?.[id], juego: juegoPasado(id, juegos[i]), abierto: abierto || enRevision() };
     abierto = paso.aprobado;
     return [id, paso];
   })) as Camino;

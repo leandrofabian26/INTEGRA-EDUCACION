@@ -9,6 +9,7 @@ import { nivelesRio } from "@/content/rio";
 import { crearEscenaRio, type EscenaRio, type Marcador } from "@/juego3d/escenaRio";
 import { metrosTotales, proteccionPorId, riesgoPorId, terminarNivel, VIDA_MAXIMA, type Resultado } from "@/lib/rio";
 import type { ProgresoRio } from "@/lib/progresos";
+import { enRevision } from "@/lib/revision";
 import { guardarProgreso, leerProgreso, registrarEvento } from "@/lib/almacen";
 import { useSesion } from "@/hooks/useSesion";
 
@@ -19,8 +20,8 @@ type Fase = "mapa" | "cuenta" | "jugando" | "pausa" | "gano" | "perdio";
 type Aviso = { tipo: "riesgo" | "proteccion" | "perro"; id: string; n: number };
 const MORDISCO = { id: "perro", texto: "¡Te mordió el perro!", significado: "Te frenó y te devolvió un poco. Pedalea rápido para dejarlo atrás." };
 
-/* Solo en desarrollo: con ?prueba en la dirección se abren los 10 niveles para revisarlos. */
-const todoAbierto = import.meta.env.DEV && new URLSearchParams(location.search).has("prueba");
+/* Solo en desarrollo: con el modo de revisión o ?prueba en la dirección se abren los 10 niveles para revisarlos. */
+const todoAbierto = () => enRevision() || (import.meta.env.DEV && new URLSearchParams(location.search).has("prueba"));
 
 const enCorazones = (vida: number) => (vida === 1 ? "medio corazón" : vida === 2 ? "1 corazón" : `${Math.floor(vida / 2)}${vida % 2 ? " y medio" : ""} corazones`);
 
@@ -240,7 +241,7 @@ export default function JuegoRio() {
           <h3 className="mb-2">Elige un nivel</h3>
           <ol className="grid gap-2 grid-cols-2 sm:grid-cols-5">
             {nivelesRio.map((n, i) => {
-              const abierto = todoAbierto || i <= progreso.superados;
+              const abierto = todoAbierto() || i <= progreso.superados;
               const pasado = i < progreso.superados;
               return (
                 <li key={n.nombre}>

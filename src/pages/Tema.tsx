@@ -10,6 +10,7 @@ import { insigniasModulo } from "@/content/insignias";
 import { useCamino } from "@/hooks/useCamino";
 import { guardarModulo, registrarEvento, sesionActual } from "@/lib/almacen";
 import { esModulo } from "@/lib/progresos";
+import { enRevision } from "@/lib/revision";
 import NotFound from "./NotFound";
 
 function Lista({ titulo, lista, icono: Icono, color, n }: { titulo: string; lista: string[]; icono: LucideIcon; color: string; n: number }) {
@@ -58,7 +59,7 @@ export default function PaginaTema() {
     { hecho: paso?.juego, texto: tema.paraPasar },
     { hecho: paso?.aprobado, texto: "Aprueba el examen de 4 preguntas" },
   ];
-  const listo = Boolean(paso?.juego && (paso.material || !hayMaterial));
+  const listo = enRevision() || Boolean(paso?.juego && (paso.material || !hayMaterial));
 
   return (
     <Layout>
