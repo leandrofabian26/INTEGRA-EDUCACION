@@ -45,9 +45,9 @@ export default function PaginaTema() {
       <section className="panel entra p-3 md:p-3 mb-5">
         <div className="rounded-2xl flex justify-center pt-3" style={{ background: tema.color }}><Isla tema={tema.id} className="flota h-44" /></div>
         <div className="p-3">
-          <p className="font-bold text-primary">Nivel {tema.nivel}</p>
-          <h1>{tema.titulo}</h1>
-          <p className="mt-1 mb-3 text-muted-foreground">{tema.pilar}</p>
+          <p className="font-bold text-primary">Nivel {tema.nivel} · {tema.titulo}</p>
+          <h1>{tema.frase}</h1>
+          <p className="mt-1 mb-3 text-muted-foreground">“{tema.pilar}”</p>
           {tema.queEs.map((p) => <p key={p} className="text-[1.1rem] mb-3 last:mb-0">{p}</p>)}
         </div>
       </section>
