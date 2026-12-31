@@ -2,7 +2,7 @@
   Personajes del juego de la selva. Miran hacia +x; +y es arriba y los pies están en y = 0.
   `uT` va de 0 a 1 en cada vuelta de la animación.
 */
-export const jugador = { id: "jugador", cuadros: 8, vista: [-1, 1, -0.45, 2.35], giro: 0.98, glsl: `
+const explorador = { id: "jugador", cuadros: 8, vista: [-1, 1, -0.45, 2.35], giro: 0.98, glsl: `
 void figura(vec3 p){
   float w=uT*TAU,co=uQ,bob=mix(.018*sin(w),.075*abs(sin(w)),co);
   for(int i=0;i<2;i++){float s=i==0?1.:-1.,f=w+(s>0.?0.:PI);
@@ -19,7 +19,7 @@ void figura(vec3 p){
   una(eli(q,vec3(0.,.93,0.),vec3(.27,.36,.29)),#17b9a4,.03,TELA);
   float ab=abs(q.z);pinta(borde(abs(ab-.15)-.045,.008)*step(q.y,1.25)*step(.72,q.y)*step(.0,q.x+.15),#a94c16);
   pinta(borde(abs(q.y-.67)-.045,.006),#6b3a1c);
-  una(eli(q,vec3(.02,1.2,0.),vec3(.2,.075,.21)),#e23b4e,.02,TELA);una(cap(q,vec3(.2,1.17,0.),vec3(.27,1.04,.02),.05,.02),#e23b4e,.02,TELA);
+  una(eli(q,vec3(.02,1.2,0.),vec3(.2,.075,.21)),#e23b4e,.02,TELA);una(cap(vec3(q.xy,abs(q.z)),vec3(.23,1.12,.02),vec3(.27,.99,.1),.045,.03),#e23b4e,.015,TELA);
   for(int i=0;i<2;i++){float s=i==0?1.:-1.,f=w+(s>0.?PI:0.);
     vec3 a=vec3(0.,1.1,.27*s),b=vec3(.06+.3*sin(f)*co,.78+.13*max(0.,sin(f))*co,.36*s),k=(a+b)*.5+vec3(-.07,-.03,.05*s);
     una(cap(q,a,k,.105,.1),#17b9a4,.04,TELA);una(cap(q,k,b,.075,.065),#a86b43,.015,PIEL);una(esf(q,b,.088),#a86b43,.03,PIEL);}
@@ -31,16 +31,18 @@ void figura(vec3 p){
   vec3 z=vec3(h.xy,abs(h.z));
   una(eli(z,vec3(-.02,-.06,.4),vec3(.07,.09,.05)),#a86b43,.02,PIEL);
   ojo(z,vec3(.33,-.03,.155),vec3(.075,.115,.085),vec3(1.,.0,.28),#5a2f14,1.7,0.);
-  una(cap(z,vec3(.375,.115,.09),vec3(.33,.13,.22),.022,.015),#2a1712,.004,MATE);
+  una(cap(z,vec3(.375,.145,.09),vec3(.33,.13,.22),.022,.015),#2a1712,.004,MATE);
   una(eli(h,vec3(.4,-.095,0.),vec3(.045,.032,.042)),#a5633c,.03,PIEL);
   pinta(borde(length((z-vec3(.3,-.16,.26))*vec3(1.,1.3,1.))-.07,.03)*.55,#ef7a5e);
-  vec2 bo=vec2(h.z,h.y+.165);if(h.x>.15){float b1=max(length(bo*vec2(1.,.8))-.125,bo.y);pinta(borde(b1,.007),#7d1828);pinta(borde(max(b1+.014,length(bo+vec2(0.,.15))-.075),.007),#ff7f86);}
+  vec2 bo=vec2(h.z,h.y+.145);if(h.x>.15){float b1=max(length(bo*vec2(1.,.95))-.1,bo.y);pinta(borde(b1,.007),#7d1828);pinta(borde(max(b1+.014,length(bo+vec2(0.,.115))-.06),.007),#ff7f86);}
   // sombrero
   vec3 g=h-vec3(-.03,.24,0.);g.xy=rot(.12)*g.xy;float r=length(g.xz);g.y-=.09*smoothstep(.3,.66,r)*(.4+.6*abs(g.z)/max(r,.01));
   una(cil(g,.66,.032,.03),#f5b62a,.01,TELA);una(eli(g,vec3(0.,.05,0.),vec3(.39,.33,.4)),#ffca3d,.03,TELA);
   if(g.y>.03&&g.y<.16&&r<.5)pinta(borde(abs(g.y-.09)-.05,.006),#d9304a);
   C*=.94+.12*ruido(p*26.);
 }` };
+/* El explorador visto desde cinco lados. El juego voltea estas imágenes para los lados que faltan. */
+export const jugadores = [explorador, ...Object.entries({ frente: 1.45, lado: 0.42, "espalda-lado": -0.72, espalda: -1.45 }).map(([lado, giro]) => ({ ...explorador, id: `jugador-${lado}`, giro }))];
 
 export const enemigos = [
 { id: "virus", cuadros: 6, vista: [-1.1, 1.25, -0.45, 2.2], giro: 0.72, glsl: `

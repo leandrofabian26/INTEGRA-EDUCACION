@@ -1,12 +1,12 @@
 import { esculpir } from "./comun.js";
-import { enemigos, jugador } from "./personajes.js";
+import { enemigos, jugadores } from "./personajes.js";
 import { objetos, pintados, plantas, suelo } from "./selva.js";
 
 /* N: puntos de imagen por cada punto del mundo del juego. `mundo`: puntos del mundo por unidad de la figura. */
 const N = 1.65, LADO = 2048, LADO_SUELO = 1024;
 const TAMANO = { virus: 34, spam: 31, spyware: 35, phishing: 35, gusano: 33, troyano: 36, keylogger: 34, adware: 33, ransomware: 35, smishing: 33, botnet: 32, ingenieria: 35, suplantacion: 35, "fuerza-bruta": 40, wifi: 36, hackeo: 51 };
 const mesa = document.getElementById("mesa");
-const todos = [{ ...jugador, mundo: 37 }, ...enemigos.map((f) => ({ ...f, mundo: TAMANO[f.id] })), ...plantas, ...objetos];
+const todos = [...jugadores.map((f) => ({ ...f, mundo: 37 })), ...enemigos.map((f) => ({ ...f, mundo: TAMANO[f.id] })), ...plantas, ...objetos];
 const mostrar = (o) => { const c = document.createElement("canvas"); c.width = o.width; c.height = o.height; c.getContext("2d").drawImage(o, 0, 0); mesa.append(c); };
 const respirar = () => new Promise((r) => { const m = new MessageChannel(); m.port1.onmessage = r; m.port2.postMessage(0); });
 
@@ -39,7 +39,7 @@ window.hornear = async (calidad = 0.74) => {
   for (const f of todos) {
     const u = f.mundo * N, total = f.cuadros ?? 1, lista = [];
     for (let i = 0; i < total; i++) lista.push(await esculpir(f, u, i / total));
-    if (f === todos[0]) lista.push(await esculpir(f, u, 0.05, true), await esculpir(f, u, 0.5, true));
+    if (f.id.startsWith("jugador")) lista.push(await esculpir(f, u, 0.05, true), await esculpir(f, u, 0.5, true));
     lista.forEach((imagen, i) => piezas.push({ id: f.id, i, imagen, ancla: [-f.vista[0] * u, f.vista[3] * u], r: recortar(imagen) }));
     window.avance = f.id;
     await respirar();

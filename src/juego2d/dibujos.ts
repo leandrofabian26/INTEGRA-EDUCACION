@@ -14,7 +14,7 @@ export type Dibujo = { imagen: HTMLCanvasElement; ancho: number; alto: number };
 /* Un recorte de la imagen grande: de dónde sale, cuánto mide en el mundo y dónde apoya los pies. */
 export type Recorte = { x: number; y: number; w: number; h: number; ancho: number; alto: number; ax: number; ay: number };
 export type IdPlanta = "ceiba" | "moriche" | "platanillo" | "helecho" | "roca" | "flor" | "tronco";
-export type IdFigura = IdAmenaza | IdPlanta | "jugador" | "llave" | "escudo" | "bala" | "humo" | "sombra" | "brillo" | "brillo-azul" | "fuego" | "tierra";
+export type IdFigura = IdAmenaza | IdPlanta | "jugador" | "jugador-frente" | "jugador-lado" | "jugador-espalda-lado" | "jugador-espalda" | "llave" | "escudo" | "bala" | "humo" | "sombra" | "brillo" | "brillo-azul" | "fuego" | "tierra";
 export type Imagenes = { atlas: HTMLImageElement; suelo: HTMLImageElement };
 export type Dibujos = {
   atlas: HTMLCanvasElement;
@@ -69,7 +69,7 @@ const pastilla = (c: Lapiz, x: number, y: number, w: number, h: number) => { c.b
 
 /* ---------- letreros ---------- */
 function nombre(id: IdAmenaza, texto: string, n: number): Dibujo {
-  const letra = id === "hackeo" ? 17 : 12.5, ancho = texto.length * letra * 0.64 + 22, alto = letra * 1.7;
+  const letra = id === "hackeo" ? 19 : 14, ancho = texto.length * letra * 0.64 + 22, alto = letra * 1.7;
   return lienzo(ancho, alto, n, (c) => {
     pastilla(c, 1.5, 1.5, ancho - 3, alto - 3);
     c.fillStyle = degradado(c, alto, "#b3123f", "#6d0a2c"); c.fill();
@@ -78,6 +78,9 @@ function nombre(id: IdAmenaza, texto: string, n: number): Dibujo {
     c.fillStyle = "#fff"; c.fillText(texto, ancho / 2, alto / 2 + 0.6, ancho - 12);
   });
 }
+/* Las palabras se ven un poco más grandes que lo demás, para que se lean aunque la cámara esté lejos. */
+const MAS = 1.14;
+const agrandar = (d: Dibujo): Dibujo => ({ ...d, ancho: d.ancho * MAS, alto: d.alto * MAS });
 function ficha(texto: string, n: number): Dibujo {
   const ancho = texto.length * 10 + 66;
   return lienzo(ancho, 58, n, (c) => {
@@ -124,7 +127,7 @@ export function crearDibujos({ atlas, suelo }: Imagenes, escala: number, radioCa
     suelo: reducir(suelo, Math.min(1, Math.ceil(LADO_SUELO * n) / suelo.naturalWidth)),
     figuras: Object.fromEntries(Object.entries(crudas).map(([id, l]) => [id, l.map(recorte)])) as Dibujos["figuras"],
     nombres: Object.fromEntries(amenazas.map((a) => [a.id, nombre(a.id, a.texto, n)])) as Dibujos["nombres"],
-    fichas: Object.fromEntries(protecciones.map((p) => [p.id, ficha(p.texto, n)])) as Dibujos["fichas"],
+    fichas: Object.fromEntries(protecciones.map((p) => [p.id, agrandar(ficha(p.texto, n * MAS))])) as Dibujos["fichas"],
     campo: campo(radioCampo, n * 0.5), burbujaOro: burbuja(n, "255 236 130", "255 200 50"), burbujaAzul: burbuja(n, "150 230 255", "70 190 255"), flecha: flecha(n),
   };
 }

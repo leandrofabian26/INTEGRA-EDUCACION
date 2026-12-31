@@ -1,7 +1,7 @@
 /* Pinta la selva y la mantiene andando. Las reglas están en mundo.ts. */
 import type { IdAmenaza, IdProteccion } from "@/content/selva";
 import { CADA_PAUSA, DURACION, type ResultadoSelva } from "@/lib/selva";
-import { crearDibujos, LADO_SUELO, type Dibujo, type Dibujos, type IdPlanta, type Imagenes, type Recorte } from "./dibujos";
+import { crearDibujos, LADO_SUELO, type Dibujo, type Dibujos, type IdFigura, type IdPlanta, type Imagenes, type Recorte } from "./dibujos";
 import { balasAntivirus, crearMundo, curar, darPoder, DURA_FUEGO, paso, RADIO_FUEGO, RADIO_ORBITA, RADIO_PRIVACIDAD, respiro, terminarSiAguanto, type Enemigo, type Mundo } from "./mundo";
 
 export type MarcadorSelva = { vida: number; segundos: number; puntos: number; avance: number; nivel: number; escudo: boolean; poderes: Partial<Record<IdProteccion, number>> };
@@ -30,25 +30,29 @@ const azarFijo = (x: number, y: number) => { const n = Math.sin(x * 127.1 + y * 
 const RITMO = { seguir: 1.35, volar: 2.4, saltar: 1 / 1.1, ondular: 1.1, quieto: 0.8 };
 const BAJITAS: IdPlanta[] = ["helecho", "flor", "roca", "helecho", "platanillo", "tronco"];
 type Planta = { id: IdPlanta; x: number; y: number; fase: number };
+/* Las ocho direcciones del explorador, desde la derecha y en el sentido del reloj. `true`: la imagen va volteada. */
+const VISTAS: [IdFigura, boolean][] = [["jugador-lado", false], ["jugador", false], ["jugador-frente", false], ["jugador", true], ["jugador-lado", true], ["jugador-espalda-lado", true], ["jugador-espalda", false], ["jugador-espalda-lado", false]];
+// Lo decide src/lib/rendimiento.ts: menos enemigos, sin adornos y menos nitidez, el mismo juego.
+const esLigero = () => document.documentElement.classList.contains("ligero");
 
 export function crearEscenaSelva(lienzo: HTMLCanvasElement, avisos: Avisos, imagenes: Imagenes): EscenaSelva {
   const c = lienzo.getContext("2d", { alpha: false })!;
-  const ligero = document.documentElement.classList.contains("ligero");
+  let ligero = esLigero();
   const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let nitidez = Math.min(window.devicePixelRatio || 1, ligero ? 0.8 : 1.5);
   let adornos = !ligero;       // brillos, luciérnagas y hojas que se mecen
   let d: Dibujos, hechos = 0;
-  const tope = ligero ? 70 : 130;
-  let m: Mundo = crearMundo(tope);
+  const tope = () => (ligero ? 70 : 130);
+  let m: Mundo = crearMundo(tope());
   let andando = false, destruida = false, pedido = 0, antes = 0;
   let dx = 0, dy = 0, escala = 1, ancho = 0, alto = 0, izq = 0, arr = 0, ultimo = "";
-  let lentos = 0, cuadros = 0, ondaFuego = 0;
+  let lentos = 0, cuadros = 0, ondaFuego = 0, rumbo = 1;
 
   function ajustar() {
     const w = lienzo.clientWidth || innerWidth, h = lienzo.clientHeight || innerHeight;
     lienzo.width = Math.round(w * nitidez); lienzo.height = Math.round(h * nitidez);
     // En cualquier pantalla se ve más o menos la misma cantidad de selva.
-    const zoom = Math.sqrt((w * h) / (1080 * 660));
+    const zoom = Math.sqrt((w * h) / (1230 * 752));
     escala = zoom * nitidez; ancho = w / zoom; alto = h / zoom;
     m.radioVista = Math.hypot(ancho, alto) / 2;
     // Las imágenes solo se rehacen si la pantalla cambió bastante de tamaño.
@@ -116,9 +120,9 @@ export function crearEscenaSelva(lienzo: HTMLCanvasElement, avisos: Avisos, imag
     // Solo llevan nombre los más cercanos de cada clase: así se alcanza a leer.
     const cercanos = new Map<IdAmenaza, { e: Enemigo; d: number }>();
     const yo = () => {
-      const l = d.figuras.jugador, r = l[m.andando ? Math.floor(m.t * (quieto ? 8 : 15)) % 8 : 8 + (quieto ? 0 : Math.floor(m.t * 1.6) % 2)];
+      const [vista, volteado] = VISTAS[rumbo], l = d.figuras[vista], r = l[m.andando ? Math.floor(m.t * (quieto ? 8 : 15)) % 8 : 8 + (quieto ? 0 : Math.floor(m.t * 1.6) % 2)];
       c.globalAlpha = m.intocable > 0 && !m.protegido && Math.floor(m.t * 12) % 2 ? 0.45 : 1;
-      if (m.izquierda) torcida(r, m.x, m.y + 26, -1, 0, 0, 1); else figura(r, m.x, m.y + 26);
+      if (volteado) torcida(r, m.x, m.y + 26, -1, 0, 0, 1); else figura(r, m.x, m.y + 26);
       c.globalAlpha = 1;
       if (m.protegido > 0) poner(d.burbujaOro, m.x, m.y - 6);
       else if (m.poderes.bloqueo && m.escudo <= 0) poner(d.burbujaAzul, m.x, m.y - 6);
@@ -216,23 +220,37 @@ export function crearEscenaSelva(lienzo: HTMLCanvasElement, avisos: Avisos, imag
     }
   }
 
+  /* El explorador mira hacia donde camina. Solo gira si el cambio es claro, para que no tiemble al jugar con el dedo. */
+  function girar() {
+    if (Math.hypot(dx, dy) <= 0.12) return;
+    const a = Math.atan2(dy, dx) / (Math.PI / 4), dif = ((a - rumbo + 12) % 8 + 8) % 8 - 4;
+    if (Math.abs(dif) > 0.62) rumbo = (Math.round(a) + 8) % 8;
+  }
+  function bajar() {
+    m.tope = Math.max(45, m.tope - 20);
+    if (nitidez > 0.6) { nitidez = Math.max(0.6, nitidez - 0.2); ajustar(); pintar(); }
+  }
+
   function cuadro(t: number) {
     if (destruida || !andando) return;
     const real = (t - antes) / 1000;
     antes = t;
     const dt = Math.min(0.05, Math.max(0.001, real));
     const fuegoAntes = m.fuego;
+    girar();
     paso(m, dt, dx, dy);
     ondaFuego = m.fuego > fuegoAntes ? DURA_FUEGO : Math.max(0, ondaFuego - dt);
     pintar();
     avisarMarcador();
     atender();
     // Si el equipo va a saltos, primero quita los adornos y después baja la nitidez y la cantidad de enemigos.
+    // Se revisa cada segundo y no cada tantos cuadros, porque un equipo lento tarda mucho en juntarlos.
     if (real < 0.3) { cuadros++; lentos += real; }
-    if (cuadros === 90) {
+    if (lentos >= 1) {
       const promedio = lentos / cuadros;
-      if (adornos && promedio > 0.021) adornos = false;
-      else if (promedio > 0.026) { m.tope = Math.max(45, m.tope - 20); if (nitidez > 0.6) { nitidez = Math.max(0.6, nitidez - 0.2); ajustar(); } }
+      // Si va muy lento hace las dos cosas de una vez.
+      if (promedio > (adornos ? 0.035 : 0.026)) bajar();
+      if (promedio > 0.021) adornos = false;
       cuadros = 0; lentos = 0;
     }
     if (andando) pedido = requestAnimationFrame(cuadro);
@@ -248,7 +266,13 @@ export function crearEscenaSelva(lienzo: HTMLCanvasElement, avisos: Avisos, imag
   ajustar();
 
   return {
-    iniciar(desde = 0) { m = crearMundo(tope); m.t = desde; m.pausas = Math.floor(desde / CADA_PAUSA); dx = dy = 0; ondaFuego = 0; ultimo = ""; ajustar(); avisarMarcador(); arrancar(); },
+    iniciar(desde = 0) {
+      // Si el equipo pasó a modo ligero después de abrir la página, esta partida ya empieza liviana.
+      if (!ligero && esLigero()) { ligero = true; adornos = false; nitidez = Math.min(nitidez, 0.8); }
+      m = crearMundo(tope()); m.t = desde; m.pausas = Math.floor(desde / CADA_PAUSA);
+      dx = dy = 0; ondaFuego = 0; rumbo = 1; ultimo = "";
+      ajustar(); avisarMarcador(); arrancar();
+    },
     pausar(si) { if (si) { andando = false; cancelAnimationFrame(pedido); } else arrancar(); },
     mover(x, y) { dx = x; dy = y; },
     elegir(id) { darPoder(m, id); respiro(m); atender(); avisarMarcador(); arrancar(); },
