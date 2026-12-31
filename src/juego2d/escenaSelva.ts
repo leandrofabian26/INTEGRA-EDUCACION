@@ -1,6 +1,7 @@
 /* Pinta la selva y la mantiene andando. Las reglas están en mundo.ts. */
 import type { IdAmenaza, IdProteccion } from "@/content/selva";
 import { CADA_PAUSA, DURACION, type ResultadoSelva } from "@/lib/selva";
+import { sonar } from "@/lib/sonidos";
 import { crearDibujos, LADO_SUELO, type Dibujo, type Dibujos, type IdFigura, type IdPlanta, type Imagenes, type Recorte } from "./dibujos";
 import { balasAntivirus, crearMundo, curar, darPoder, DURA_FUEGO, paso, RADIO_FUEGO, RADIO_ORBITA, RADIO_PRIVACIDAD, respiro, terminarSiAguanto, type Enemigo, type Mundo } from "./mundo";
 
@@ -211,8 +212,19 @@ export function crearEscenaSelva(lienzo: HTMLCanvasElement, avisos: Avisos, imag
     if (clave !== ultimo) { ultimo = clave; avisos.alCambiar(marcador); }
   }
 
+  /* Lo que se oye sale de comparar cómo estaba la selva antes y después de cada paso. */
+  function sonarPaso(a: { disparos: number; eliminados: number; reunidas: number; nivel: number; escudo: number }) {
+    if (m.disparos > a.disparos) sonar("disparo");
+    if (m.eliminados > a.eliminados) sonar("derribo");
+    if (m.reunidas > a.reunidas || m.nivel > a.nivel) sonar("llave");
+    if (m.escudo > a.escudo) sonar("escudo");
+  }
+
   function atender() {
     for (const e of m.eventos.splice(0)) {
+      if (e.tipo === "fin") sonar(e.gano ? "victoria" : "derrota");
+      else if (e.tipo === "enemigo") { if (e.id === "hackeo") sonar("jefe"); }
+      else sonar(e.tipo === "golpe" ? "dano" : e.tipo === "pausa" ? "pregunta" : e.tipo);
       if (e.tipo === "subir") { andando = false; avisos.alSubir(e.opciones); }
       else if (e.tipo === "pausa") { andando = false; avisos.alPausa(e.numero); }
       else if (e.tipo === "fin") { andando = false; avisos.alTerminar({ gano: e.gano, segundos: Math.min(DURACION, Math.floor(m.t)), eliminados: m.eliminados, puntos: m.puntos, golpes: [...m.golpes] }); }
@@ -236,9 +248,11 @@ export function crearEscenaSelva(lienzo: HTMLCanvasElement, avisos: Avisos, imag
     const real = (t - antes) / 1000;
     antes = t;
     const dt = Math.min(0.05, Math.max(0.001, real));
-    const fuegoAntes = m.fuego;
+    const fuegoAntes = m.fuego, previo = { disparos: m.disparos, eliminados: m.eliminados, reunidas: m.reunidas, nivel: m.nivel, escudo: m.escudo };
     girar();
     paso(m, dt, dx, dy);
+    sonarPaso(previo);
+    if (m.fuego > fuegoAntes) sonar("fuego");
     ondaFuego = m.fuego > fuegoAntes ? DURA_FUEGO : Math.max(0, ondaFuego - dt);
     pintar();
     avisarMarcador();
