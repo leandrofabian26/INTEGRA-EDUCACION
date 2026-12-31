@@ -7,9 +7,10 @@ import { concursantes, Personaje, Publico, type Animo, type IdConcursante } from
 import LayoutJuego from "@/components/layout/LayoutJuego";
 import { Button } from "@/components/ui/button";
 import { insigniasConcurso } from "@/content/insignias";
-import type { Dificultad, Pregunta } from "@/content/concurso";
+import { temas } from "@/content/temas";
+import type { Pregunta } from "@/content/concurso";
 import {
-  anotarVista, armarPartida, barajar, ganadoCon, llamarAmigo, PREMIOS, puntosAlTerminar, quedan, quitarMitad, seguroDe, SEGUROS, servir, terminarConcurso, TIEMPO, votarPublico,
+  anotarVista, armarPartida, barajar, ganadoCon, grupoDe, llamarAmigo, PREMIOS, puntosAlTerminar, quedan, quitarMitad, seguroDe, SEGUROS, servir, terminarConcurso, TIEMPO, votarPublico,
   type EnJuego, type Final, type IdAyuda, type ResultadoConcurso,
 } from "@/lib/concurso";
 import type { ProgresoConcurso } from "@/lib/progresos";
@@ -23,7 +24,7 @@ const TOTAL = PREMIOS.length;
 /* Solo en desarrollo: con ?prueba en la dirección, la opción correcta lleva una marca para las pruebas. */
 const enPrueba = import.meta.env.DEV && new URLSearchParams(location.search).has("prueba");
 
-type Fase = "inicio" | "pregunta" | "ayuda" | "suspenso" | "revelada" | "pausa" | "retiro" | "final";
+type Fase = "inicio" | "repaso" | "pregunta" | "ayuda" | "suspenso" | "revelada" | "pausa" | "retiro" | "final";
 type Dicho = { quien: "tucan" | "robot"; texto: string; n: number };
 
 const ayudas: { id: IdAyuda; nombre: string; que: string; icono?: LucideIcon }[] = [
@@ -35,6 +36,9 @@ const ayudas: { id: IdAyuda; nombre: string; que: string; icono?: LucideIcon }[]
   { id: "presentador", nombre: "Presentador", que: "Don Tucán te da una pista.", icono: Mic },
 ];
 
+const ORDINALES = ["", "primer", "segundo", "tercer"];
+const PRISA = 10; // segundos: desde aquí el reloj suena el doble de rápido
+
 const alAzar = (lista: string[]) => barajar(lista)[0];
 const saludos = ["Respira hondo y lee con calma.", "¡Ojo, que esta tiene truco!", "Mi pico no dice nada… ¡todavía!", "¿La sabes o te suena?", "Silencio en la selva, por favor.", "Me tiemblan hasta las plumas."];
 const aciertos = ["¡Correctísimo! ¡Casi se me cae el sombrero!", "¡Eso, eso! ¡Qué olfato de detective!", "¡Respuesta correcta! ¡El público enloquece!", "¡Bien! Ni yo la tenía tan clara."];
@@ -43,7 +47,7 @@ const fallos = ["¡Ay, mi pico! Esa no era.", "¡Uy! Por poquito. Mira cuál era
 function Reloj({ segundos, total }: { segundos: number; total: number }) {
   const apura = segundos <= 10;
   return (
-    <div className={`reloj relative h-16 w-16 md:h-20 md:w-20 shrink-0 ${apura ? "apura" : ""}`} role="timer" aria-label={`Quedan ${segundos} segundos`}>
+    <div className={`reloj relative h-16 w-16 md:h-[4.5rem] md:w-[4.5rem] shrink-0 ${apura ? "apura" : ""}`} role="timer" aria-label={`Quedan ${segundos} segundos`}>
       <svg viewBox="0 0 80 80" className="h-full w-full" aria-hidden="true">
         <circle cx="40" cy="40" r="37" fill="#fff" /><circle cx="40" cy="40" r="32" fill="none" stroke="#dfe4f5" strokeWidth="9" />
         <circle className="reloj-aro" cx="40" cy="40" r="32" fill="none" stroke={apura ? "#d6204f" : "#0f9d6a"} strokeWidth="9" strokeLinecap="round" strokeDasharray="201" strokeDashoffset={201 * (1 - Math.min(1, segundos / total))} />
@@ -109,12 +113,14 @@ export default function JuegoConcurso() {
   const decir = (texto: string, quien: Dicho["quien"] = "tucan") => setDicho((d) => ({ quien, texto, n: d.n + 1 }));
   const despues = (ms: number, f: () => void) => { clearTimeout(espera.current); espera.current = setTimeout(f, ms); };
 
-  const mostrar = (p: Pregunta, i: number, frase?: string) => {
+  const mostrar = (p: Pregunta, i: number, frase?: string, cambiada = false) => {
     if (!alDia.current) return;
     guardar({ ...alDia.current, vistas: anotarVista(alDia.current.vistas, p) });
     setQ(servir(p)); setNumero(i); setElegida(null); setVotos(null); setDoble(false); setRevelado(null);
     restante.current = TIEMPO * 1000; setSegundos(TIEMPO);
     decir(frase ?? (i === TOTAL - 1 ? "¡La última pregunta! ¡No me desmayo porque soy un profesional!" : alAzar(saludos)));
+    // Las de repaso se anuncian con la pantalla roja; al cambiar una por otra ya no hace falta.
+    if (p.repaso && !cambiada) { sonar("recuerdo"); return setFase("repaso"); }
     if (i > 0) sonar("pregunta");
     setFase("pregunta");
   };
@@ -150,7 +156,7 @@ export default function JuegoConcurso() {
     guardar({ ...alDia.current, respondidas: alDia.current.respondidas + 1, acertadas: alDia.current.acertadas + (bien ? 1 : 0) });
     registrarEvento(nombre, "actividad", `${JUEGO}: ${q.pregunta.id}, ${bien ? "bien" : como === "tiempo" ? "sin tiempo" : "por repasar"}`);
     setRevelado(como);
-    if (!bien) sonar("fallo"); else if (numero < TOTAL - 1) sonar("acierto"); // la última trae la victoria
+    if (como === "tiempo") sonar("timbre"); else if (!bien) sonar("fallo"); else if (numero < TOTAL - 1) sonar("acierto"); // la última trae la victoria
     decir(bien ? alAzar(aciertos) : como === "tiempo" ? "¡Riiing! Se acabó el tiempo. Mira cuál era." : alAzar(fallos));
     setFase("revelada");
     if (!bien) cerrar(como === "tiempo" ? "tiempo" : "fallo", numero);
@@ -185,8 +191,7 @@ export default function JuegoConcurso() {
       if (elegida !== null && n.quitadas.includes(elegida)) setElegida(null);
       decir("¡Zas! Quedan dos. Una es buena y la otra es pura mentira.");
     } else if (id === "cambio") {
-      const d: Dificultad = q.pregunta.dificultad;
-      mostrar(partida.current.repuestos[d], numero, "¡Cambio! Esa pregunta se fue volando. Aquí va otra.");
+      mostrar(partida.current.repuestos[grupoDe(q.pregunta)], numero, "¡Cambio! Esa pregunta se fue volando. Aquí va otra.", true);
     } else if (id === "doble") {
       setDoble(true);
       decir("Doble oportunidad: si fallas esta vez, puedes intentar de nuevo.");
@@ -227,7 +232,14 @@ export default function JuegoConcurso() {
     return () => clearInterval(t);
   }, [fase, q]);
 
-  useEffect(() => { if (fase === "pregunta" && segundos >= 1 && segundos <= 5) sonar("tic"); }, [fase, segundos]);
+  // Tictac de cada segundo. Con poco tiempo suena más seco y dos veces por segundo.
+  useEffect(() => {
+    if (fase !== "pregunta" || segundos < 1) return;
+    if (segundos > PRISA) return sonar(segundos % 2 ? "relojTac" : "relojTic");
+    sonar("apuroTic");
+    const t = setTimeout(() => sonar("apuroTac"), 500);
+    return () => clearTimeout(t);
+  }, [fase, segundos]);
 
   // La pausa tapa la pregunta. Si el estudiante cambia de pestaña, se pausa solo.
   const pausar = useCallback(() => setFase((f) => (f === "pregunta" ? "pausa" : f)), []);
@@ -252,7 +264,7 @@ export default function JuegoConcurso() {
   useEffect(() => { if (elegida !== null && fase === "pregunta") definitiva.current?.focus({ preventScroll: true }); }, [elegida, fase]);
   useEffect(() => {
     if (fase === "revelada") { seguir.current?.focus({ preventScroll: true }); seguir.current?.scrollIntoView({ block: "nearest" }); }
-    if (["pausa", "retiro", "final"].includes(fase)) tarjeta.current?.focus();
+    if (["pausa", "retiro", "final", "repaso"].includes(fase)) tarjeta.current?.focus();
   }, [fase]);
 
   if (!progreso || !nombre) return <p className="p-8 text-white">Preparando el estudio…</p>;
@@ -261,6 +273,7 @@ export default function JuegoConcurso() {
   const enPartida = fase !== "inicio" && fase !== "final";
   const animoJugador: Animo = revelado === "bien" ? "feliz" : revelado ? "triste" : fase === "suspenso" || segundos <= 10 ? "nervioso" : "piensa";
   const animoOtro: Animo = revelado === "bien" ? "feliz" : revelado ? "triste" : fase === "suspenso" ? "nervioso" : fase === "ayuda" && dicho.quien === "robot" ? "piensa" : "normal";
+  const recuerda = enPartida && q?.pregunta.repaso ? temas.find((t) => t.id === q.pregunta.repaso) : undefined;
   const continuar = () => {
     if (resultado) return setFase("final");
     if (partida.current) mostrar(partida.current.turno[numero + 1], numero + 1);
@@ -277,12 +290,12 @@ export default function JuegoConcurso() {
           <dl className="flex gap-2 text-center text-foreground leading-tight">
             <div className="vidrio rounded-2xl px-2.5 md:px-3 py-1"><dt className="text-[0.85rem]">Pregunta</dt><dd className="font-titulo text-[1.3rem] text-primary tabular-nums">{numero + 1}/{TOTAL}</dd></div>
             <div className="vidrio rounded-2xl px-2.5 md:px-3 py-1"><dt className="text-[0.85rem]">Puntos</dt><dd key={buenas} className="late font-titulo text-[1.3rem] text-primary tabular-nums">{ganadoCon(buenas)}</dd></div>
-            <div className="vidrio rounded-2xl px-2.5 md:px-3 py-1"><dt className="text-[0.85rem]">Seguros</dt><dd className="font-titulo text-[1.3rem] text-navega-alga tabular-nums">{seguroDe(buenas)}</dd></div>
+            <div className="hidden sm:block vidrio rounded-2xl px-2.5 md:px-3 py-1"><dt className="text-[0.85rem]">Seguros</dt><dd className="font-titulo text-[1.3rem] text-navega-alga tabular-nums">{seguroDe(buenas)}</dd></div>
           </dl>
         )}
       </div>
     )}>
-      <div className="estudio" aria-hidden="true">
+      <div className={`estudio ${recuerda ? "alerta" : ""}`} aria-hidden="true">
         {[8, 37, 66].map((x, i) => <span key={x} className="rayo" style={{ left: `${x}%`, background: `linear-gradient(180deg, ${["#ffd23f", "#38c6f4", "#ff5c8a"][i]}, transparent 85%)`, animationDelay: `${i * -2.6}s` }} />)}
         {Array.from({ length: 14 }, (_, i) => <span key={i} className="estrella" style={{ left: `${(i * 37 + 5) % 100}%`, top: `${(i * 23 + 4) % 55}%`, width: 4 + (i % 3) * 2, height: 4 + (i % 3) * 2, "--n": i } as React.CSSProperties} />)}
       </div>
@@ -293,7 +306,7 @@ export default function JuegoConcurso() {
             <Personaje tipo="tucan" animo="feliz" className="w-24 md:w-32 shrink-0" />
             <div>
               <h2 className="text-primary text-[1.5rem] mb-1">¡Soy Don Tucán y este es tu concurso!</h2>
-              <p>Responde 15 preguntas sobre noticias falsas. Tienes {TIEMPO} segundos para cada una y cada vez son más difíciles.</p>
+              <p>Responde 15 preguntas: 12 sobre noticias falsas y 3 sorpresa para recordar los otros pilares. Tienes {TIEMPO} segundos para cada una y cada vez son más difíciles.</p>
             </div>
           </div>
           <div className="grid gap-4 md:grid-cols-[15rem_1fr] mb-4">
@@ -330,10 +343,23 @@ export default function JuegoConcurso() {
         </section>
       )}
 
-      {enPartida && q && (
-        <div className="flex gap-4 max-w-6xl mx-auto">
+      {fase === "repaso" && recuerda && (
+        <section ref={tarjeta} tabIndex={-1} aria-label="Pregunta sorpresa" className="entra max-w-3xl mx-auto mt-[4vh] text-center text-white outline-none flex flex-col items-center">
+          <Personaje tipo="tucan" animo="nervioso" className="h-40 md:h-52" />
+          <h2 className="late font-titulo text-[2.1rem] md:text-[3rem] mt-3">¡Hoy vamos a recordar!</h2>
+          <div className="mt-4 mb-5 rounded-3xl border-4 border-white bg-[#6d0820] px-6 py-4 md:px-10">
+            <p className="mx-auto text-[1.15rem] md:text-[1.35rem]">Del {ORDINALES[recuerda.nivel]} pilar</p>
+            <p className="mx-auto font-titulo text-[1.8rem] md:text-[2.5rem] leading-tight text-[#ffe07a]">“{recuerda.pilar}”</p>
+            <p className="mx-auto text-[1.05rem] md:text-[1.2rem]">{recuerda.titulo}</p>
+          </div>
+          <Button size="lg" variant="outline" onClick={() => setFase("pregunta")}><Play aria-hidden="true" /> ¡Listo, lanza la pregunta!</Button>
+        </section>
+      )}
+
+      {enPartida && fase !== "repaso" && q && (
+        <div className="flex gap-4 max-w-[83rem] mx-auto">
           <div className={`flex-1 min-w-0 flex flex-col gap-2.5 ${fase === "suspenso" ? "suspenso" : ""}`}>
-            <div className="escenario h-[9.5rem] md:h-[clamp(10rem,27vh,17rem)] flex items-end px-1 md:px-[7%] pb-3">
+            <div className="escenario h-[10.9rem] md:h-[clamp(11.5rem,31vh,19.5rem)] flex items-end px-1 md:px-[7%] pb-3">
               <span className="cortina left-0" /><span className="cortina right-0" />
               <div className="relative h-full w-[29%] md:w-[24%] flex flex-col justify-end items-center">
                 <div key={dicho.n} className="habla min-h-0 flex-1 flex items-end"><Personaje tipo={dicho.quien} animo={animoOtro} className="h-full max-w-full" /></div>
@@ -377,7 +403,10 @@ export default function JuegoConcurso() {
               <>
                 <div className="rounded-3xl border-[3px] border-white/70 bg-[#1a0b4d]/90 text-white flex items-center gap-3 p-2.5 md:px-4">
                   <Reloj segundos={segundos} total={TIEMPO} />
-                  <h2 className="flex-1 text-[1.12rem] md:text-[1.4rem]">{q.pregunta.pregunta}</h2>
+                  <div className="flex-1">
+                    {recuerda && <p className="inline-block rounded-full bg-[#ffe07a] text-[#6d0820] font-bold text-[0.9rem] px-3 mb-1">Recordemos: {recuerda.pilar}</p>}
+                    <h2 className="text-[1.12rem] md:text-[1.4rem]">{q.pregunta.pregunta}</h2>
+                  </div>
                 </div>
                 <div className="grid gap-2 sm:grid-cols-2">
                   {q.opciones.map((o, i) => {
@@ -404,7 +433,7 @@ export default function JuegoConcurso() {
                   <div className="sticky bottom-2 z-20 flex flex-wrap items-center justify-center gap-2 min-h-[3rem]">
                     {elegida !== null && fase === "pregunta" && <Button ref={definitiva} className="late" onClick={confirmar}><Check aria-hidden="true" /> ¡Respuesta definitiva!</Button>}
                     {fase === "pregunta" && <Button variant="outline" size="icon" className="p-0 w-12" onClick={pausar} aria-label="Pausar"><Pause aria-hidden="true" /></Button>}
-                    {fase === "pregunta" && numero > 0 && <Button variant="outline" className="px-4" onClick={() => setFase("retiro")}><Hand aria-hidden="true" /> Retirarme</Button>}
+                    {fase === "pregunta" && numero > 0 && <Button variant="outline" className="px-3 sm:px-4" onClick={() => setFase("retiro")}><Hand aria-hidden="true" /> <span className="sr-only sm:not-sr-only">Retirarme</span></Button>}
                   </div>
                 )}
               </>

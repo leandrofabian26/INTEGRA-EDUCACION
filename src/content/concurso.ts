@@ -5,7 +5,7 @@
   - `pista`: lo que dicen el presentador y el amigo. No nombra la opción.
 */
 export type Dificultad = 1 | 2 | 3;
-export type Pregunta = { id: string; dificultad: Dificultad; pregunta: string; opciones: [string, string, string, string]; pista: string; explicacion: string };
+export type Pregunta = { id: string; dificultad: Dificultad; repaso?: TemaRepaso; pregunta: string; opciones: [string, string, string, string]; pista: string; explicacion: string };
 
 const p = (id: string, dificultad: Dificultad, pregunta: string, opciones: Pregunta["opciones"], pista: string, explicacion: string): Pregunta => ({ id, dificultad, pregunta, opciones, pista, explicacion });
 
@@ -155,4 +155,92 @@ export const preguntas: Pregunta[] = [
     ["El dibujo exagera la diferencia", "Una cantidad es el doble de la otra", "Si la barra es grande, el número está mal", "La gráfica está bien: 52 es muchísimo más"],
     "Olvida el dibujo un momento y mira los números.",
     "52 y 50 son casi iguales. Una gráfica puede empezar en un número alto para que la diferencia parezca enorme."),
+];
+
+/*
+  Preguntas sorpresa para recordar los niveles anteriores: 6 por pilar. En cada
+  partida sale una de cada pilar, después de la pantalla roja de aviso.
+  No repiten las de los exámenes (src/content/examenes.ts).
+*/
+export type TemaRepaso = "ciberacoso" | "desconocidos" | "datos";
+const r = (id: string, repaso: TemaRepaso, pregunta: string, opciones: Pregunta["opciones"], pista: string, explicacion: string): Pregunta => ({ id, dificultad: 2, repaso, pregunta, opciones, pista, explicacion });
+
+export const preguntasRepaso: Pregunta[] = [
+  /* Respeto */
+  r("rc1", "ciberacoso", "En el grupo del salón se ríen del audio de una compañera. ¿Qué la ayuda más?",
+    ["Escribirle que cuenta conmigo", "Reírme, pero sin comentar nada", "Guardar el audio para después", "Hacer otro audio imitándola"],
+    "Piensa qué te gustaría recibir si fueras ella.",
+    "Un mensaje de apoyo le muestra que no está sola. Después, cuéntenle juntos a un adulto."),
+  r("rc2", "ciberacoso", "¿Qué es la netiqueta?",
+    ["Las normas de buen trato en internet", "El nombre que uso en los juegos", "La clave para entrar a un grupo", "Una marca de ropa para jugadores"],
+    "Junta «net», que es red, con «etiqueta», que son buenos modales.",
+    "Son los buenos modales de internet: saludar, no insultar, pedir permiso y pensar antes de escribir."),
+  r("rc3", "ciberacoso", "Escribes todo EN MAYÚSCULAS en un chat. ¿Cómo lo puede sentir la otra persona?",
+    ["Como si le estuviera gritando", "Como un saludo cariñoso", "Como un mensaje secreto", "Como una clave muy segura"],
+    "Imagina que lees ese mensaje en voz alta.",
+    "En internet las mayúsculas suenan a grito. Escribe normal para que no parezca que estás bravo."),
+  r("rc4", "ciberacoso", "Estás muy bravo y vas a contestar un mensaje. ¿Qué es lo mejor?",
+    ["Calmarme antes de escribir", "Contestar rápido, sin leerlo otra vez", "Contestar en el grupo para que todos vean", "Pedirle a un amigo que lo insulte por mí"],
+    "Lo que se escribe con rabia después no se puede recoger.",
+    "Cuando te calmas escoges mejor las palabras. Un mensaje bravo puede quedar en una captura para siempre."),
+  r("rc5", "ciberacoso", "Cada semana alguien hace memes con la cara de un compañero, que ya pidió que pare. ¿Qué es?",
+    ["Ciberacoso, aunque digan que es un chiste", "Arte digital, porque los memes son creativos", "Un juego normal entre compañeros", "Una forma de hacerlo famoso"],
+    "Se repite y a él le duele. ¿Eso es un chiste?",
+    "Si se repite y la persona pidió que pare, es ciberacoso. No los compartas y cuéntale a un adulto."),
+  r("rc6", "ciberacoso", "En un chat alguien piensa distinto a ti. ¿Cómo le respondes?",
+    ["Explico mi idea sin atacarlo", "Me burlo de su foto de perfil", "Pido que nadie más le hable", "Repito lo mismo hasta que se canse"],
+    "Se puede discutir una idea sin pelear con la persona.",
+    "Puedes no estar de acuerdo y seguir siendo respetuoso. Se habla de la idea, no de la persona."),
+
+  /* Participación */
+  r("rx1", "desconocidos", "Un jugador que conociste en línea te cae muy bien. ¿Qué sabes de verdad sobre él?",
+    ["Solo lo que él ha querido contar", "Todo, porque jugamos a diario", "Su edad, porque la puso en el perfil", "Su cara, porque tiene una foto"],
+    "En un perfil cualquiera escribe lo que quiera.",
+    "La edad, el nombre y la foto pueden ser inventados. Por eso no le cuentes cosas de tu vida privada."),
+  r("rx2", "desconocidos", "Un jugador te ofrece una «skin» gratis si le das tu número de celular. ¿Qué haces?",
+    ["Le digo que no y lo reporto", "Le doy el número de mi mamá", "Se lo doy si me la entrega primero", "Le pido dos y se lo doy"],
+    "¿Para qué querrá tu número si solo están jugando?",
+    "Un regalo a cambio de tus datos es una trampa. No se lo des, repórtalo y cuéntale a un adulto."),
+  r("rx3", "desconocidos", "Ves que un desconocido le insiste a otro niño para que le mande fotos. ¿Qué haces?",
+    ["Lo reporto y le cuento a un adulto", "Nada, porque no es conmigo", "Me salgo del juego y lo olvido", "Le digo al niño que mande solo una"],
+    "El pilar dice: «No me quedo callado».",
+    "Hablar también protege a los demás. Un adulto puede actuar a tiempo si tú le cuentas."),
+  r("rx4", "desconocidos", "Alguien te incomodó en un juego. ¿Por qué es importante contarlo?",
+    ["Porque así me pueden ayudar", "Porque así gano más puntos", "Porque las reglas del juego me obligan", "Porque así regañan a mis amigos"],
+    "¿Qué puede hacer un adulto si no sabe lo que pasa?",
+    "Contar no es ser sapo: es pedir ayuda. Tú no hiciste nada malo."),
+  r("rx5", "desconocidos", "Te da miedo que te quiten el celular si cuentas lo que pasó. ¿Qué es mejor?",
+    ["Contarlo: mi seguridad va primero", "Callar hasta que se me pase el susto", "Hablarlo solo con ese jugador", "Borrar todo para que nadie sepa"],
+    "¿Qué vale más: el celular o tú?",
+    "Tu seguridad vale más que cualquier aparato. Guarda las pruebas y busca al adulto en quien más confíes."),
+  r("rx6", "desconocidos", "Un desconocido te manda una solicitud de amistad en un juego. ¿Qué haces?",
+    ["No la acepto si no sé quién es", "La acepto para tener más amigos", "La acepto si tiene un nivel alto", "La acepto y le mando mi foto"],
+    "Tener muchos contactos no es lo mismo que tener amigos.",
+    "En tu lista van personas que conoces de verdad. Puedes jugar con otros sin agregarlos."),
+
+  /* Autocuidado */
+  r("rd1", "datos", "Vas a subir una foto y en la puerta se ve la dirección de tu casa. ¿Qué haces?",
+    ["No la subo así", "La subo y pongo el nombre del barrio", "La subo por la noche", "Le pongo un filtro de colores"],
+    "¿Qué podría averiguar un desconocido mirando la foto?",
+    "Los detalles del fondo también cuentan cosas de ti. Revisa la foto completa antes de subirla."),
+  r("rd2", "datos", "¿Cuál de estas claves es más difícil de adivinar?",
+    ["Rio-Tigre-Nube-85", "camila2014", "12345678", "micontraseña"],
+    "Busca la larga y sin datos de nadie.",
+    "Varias palabras sin relación, con símbolos y números, son difíciles de adivinar. Inventa la tuya: no copies esta."),
+  r("rd3", "datos", "Llevas horas en la pantalla y te arden los ojos. ¿Qué haces?",
+    ["Paro, me muevo y descanso la vista", "Le subo el brillo al máximo", "Me acerco más para ver mejor", "Juego otra hora para terminar"],
+    "Tu cuerpo te está avisando algo.",
+    "Cuidarte en internet también es cuidar tu cuerpo. Haz pausas, mira lejos y muévete."),
+  r("rd4", "datos", "Algo que viste en internet te dejó con miedo. ¿Qué haces?",
+    ["Hablo con alguien de confianza", "Lo sigo viendo hasta acostumbrarme", "Se lo mando a otro para que lo vea", "Me lo guardo para que no se burlen"],
+    "El pilar dice: «Me cuido y pido ayuda».",
+    "Contarlo alivia y ayuda a entender lo que viste. Pedir ayuda es una forma de cuidarte."),
+  r("rd5", "datos", "¿Cuáles datos juntos permiten encontrarte?",
+    ["Nombre completo, colegio y barrio", "Color, animal y comida favorita", "Apodo, nivel y puntaje del juego", "Canción, película y libro preferidos"],
+    "Piensa cuáles usaría alguien que te está buscando.",
+    "Un dato solo dice poco, pero varios juntos llevan hasta ti. Esos guárdalos."),
+  r("rd6", "datos", "Una aplicación nueva te pide un nombre para tu perfil. ¿Cuál usas?",
+    ["Un apodo que no diga quién soy", "Mi nombre completo con mi edad", "Mi nombre con el de mi colegio", "Mi número de documento"],
+    "Haz lo mismo que hiciste para entrar a esta app.",
+    "Un apodo te deja participar sin mostrar quién eres ni dónde estudias."),
 ];

@@ -71,6 +71,14 @@ export const recetas = {
   salida: (m: Motor) => { marimba(m, 0, DO2, 0.34); nota(m, 0, SOL, 0.5, { tipo: "triangle", vol: 0.14 }); },
   tic: (m: Motor) => nota(m, 0, LA, 0.07, { tipo: "triangle", vol: 0.2 }),
 
+  // Reloj del concurso: madera suave mientras hay tiempo, y más seco y agudo cuando falta poco
+  relojTic: (m: Motor) => { soplo(m, 0, 2300, 0.06, { vol: 1.04, q: 5, ataque: 0.001 }); nota(m, 0, 1150, 0.07, { vol: 0.46, ataque: 0.001 }); },
+  relojTac: (m: Motor) => { soplo(m, 0, 1650, 0.07, { vol: 1.04, q: 5, ataque: 0.001 }); nota(m, 0, 820, 0.05, { vol: 0.46, ataque: 0.001 }); },
+  apuroTic: (m: Motor) => { soplo(m, 0, 2800, 0.07, { vol: 1.52, q: 4, ataque: 0.001 }); nota(m, 0, 1480, 0.06, { tipo: "triangle", vol: 0.80, ataque: 0.001 }); },
+  apuroTac: (m: Motor) => { soplo(m, 0, 2000, 0.07, { vol: 1.56, q: 4, ataque: 0.001 }); nota(m, 0, 1110, 0.06, { tipo: "triangle", vol: 0.86, ataque: 0.001 }); },
+  timbre: (m: Motor) => { for (let i = 0; i < 12; i++) nota(m, i * 0.055, i % 2 ? 1760 : 2090, 0.09, { vol: 0.13, ataque: 0.003 }); nota(m, 0.7, 233, 0.4, { tipo: "triangle", vol: 0.3, hasta: 196 }); },
+  recuerdo: (m: Motor) => { [0, 0.24, 0.48].forEach((t, i) => nota(m, t, i % 2 ? 440 : 587, 0.24, { tipo: "triangle", vol: 0.22 })); marimba(m, 0.78, DO2, 0.26); },
+
   // Cartas
   voltear: (m: Motor) => { soplo(m, 0, 900, 0.13, { hasta: 2600, vol: 0.42 }); nota(m, 0.09, 420, 0.06, { tipo: "triangle", vol: 0.2, hasta: 260 }); },
   bolsillo: (m: Motor) => { soplo(m, 0, 2400, 0.22, { hasta: 500, vol: 0.2 }); nota(m, 0.16, 300, 0.16, { vol: 0.3, hasta: 620 }); },
