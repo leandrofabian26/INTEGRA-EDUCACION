@@ -56,7 +56,8 @@ export const protecciones: Letrero[] = [
 
 /*
   Un nivel es una fila de tramos:
-  - rio y bajada: la velocidad es automática y va de `velocidad` a `hasta`.
+  - rio: hay que remar. Con unos 2 toques por segundo va de `velocidad` a `hasta`; sin remar, la corriente lo lleva a la mitad.
+  - bajada: la velocidad es automática y va de `velocidad` a `hasta`.
   - subida: hay que pedalear. `velocidad` es solo el ritmo cómodo, para repartir los obstáculos.
 */
 export type Tramo = {
@@ -80,10 +81,14 @@ export type NivelRio = {
 };
 type Textos = Pick<NivelRio, "nombre" | "nuevos" | "consejo">;
 
-/* En el río la cuenta atrás es exacta: llega a cero justo en el puerto. */
+/*
+  `segundos` es lo que se demora remando a buen ritmo. La cuenta atrás da un poco más,
+  y alcanza con toque y medio por segundo.
+*/
+const HOLGURA_RIO = 1.25;
 function canoa(textos: Textos, segundos: number, velocidad: number, hasta: number, separacion: number, dobles: number): NivelRio {
   const metros = (segundos * (hasta - velocidad)) / Math.log(hasta / velocidad);
-  return { ...textos, vehiculo: "canoa", segundos, pedalazo: 0, perro: 0, tramos: [{ tipo: "rio", metros, velocidad, hasta, separacion, dobles }] };
+  return { ...textos, vehiculo: "canoa", segundos: Math.ceil(segundos * HOLGURA_RIO), pedalazo: 0, perro: 0, tramos: [{ tipo: "rio", metros, velocidad, hasta, separacion, dobles }] };
 }
 
 /*
