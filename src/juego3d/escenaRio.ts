@@ -3,7 +3,7 @@
   choques y avisa a la página. Cada obstáculo está en un metro fijo del recorrido;
   el que se mueve es el mundo, y el niño se queda siempre en el mismo sitio.
 */
-import { DirectionalLight, Fog, Group, HemisphereLight, Material, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Scene, Texture, WebGLRenderer } from "three";
+import { DirectionalLight, Fog, Group, HemisphereLight, InstancedMesh, Material, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Scene, Texture, WebGLRenderer } from "three";
 import { nivelesRio, type Tramo } from "@/content/rio";
 import {
   crearFilas, DISTANCIA_PERRO, distanciaPerro, EMPUJON_MORDISCO, metrosTotales, nuevaVelocidad, pedalear, proteccionPorId, PUNTOS_AYUDA, PUNTOS_ESQUIVAR, PUNTOS_MEDIO_CORAZON, riesgoPorId, tramoEn,
@@ -42,7 +42,9 @@ type Cosa = { fila: Fila; grupo: Group; eje?: Group; lado?: number; aro?: Group;
 export function crearEscenaRio(lienzo: HTMLCanvasElement, avisos: Avisos) {
   const calma = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   // Lo decide src/lib/rendimiento.ts: menos árboles y menos nitidez, el mismo juego.
-  const ligero = document.documentElement.classList.contains("ligero");
+  // Puede cambiar mientras se juega, así que se vuelve a mirar al empezar cada nivel.
+  const esLigero = () => document.documentElement.classList.contains("ligero");
+  let ligero = esLigero();
   const renderer = new WebGLRenderer({ canvas: lienzo, antialias: !ligero, powerPreference: "high-performance" });
   let nitidez = Math.min(window.devicePixelRatio || 1, ligero ? 0.8 : 1.5);
   renderer.setPixelRatio(nitidez);
@@ -59,10 +61,24 @@ export function crearEscenaRio(lienzo: HTMLCanvasElement, avisos: Avisos) {
   // Todo lo que se inclina en las bajadas y subidas va en el mundo.
   const mundo = new Group();
   escena.add(mundo);
-  const primero = crearTramo(ligero);
-  const tramos = Array.from({ length: TRAMOS }, (_, i) => (i ? primero.clone() : primero));
-  tramos[1].scale.x = -1; // el del medio va al revés, para que no se note que se repite
-  mundo.add(...tramos);
+  let tramos: Group[] = [];
+  const sembrarSelva = () => {
+    const primero = crearTramo(ligero);
+    tramos = Array.from({ length: TRAMOS }, (_, i) => (i ? primero.clone() : primero));
+    tramos[1].scale.x = -1; // el del medio va al revés, para que no se note que se repite
+    mundo.add(...tramos);
+  };
+  const quitarSelva = () => {
+    mundo.remove(...tramos);
+    tramos.forEach((tramo) => tramo.traverse((o) => {
+      if (!(o instanceof Mesh)) return;
+      o.geometry.dispose();
+      if (o instanceof InstancedMesh) o.dispose();
+      const { map } = o.material as Material & { map?: Texture };
+      if (map) { map.dispose(); (o.material as Material).dispose(); } // el mural; el otro material lo comparten todos
+    }));
+  };
+  sembrarSelva();
 
   // Hay dos ambientes completos y se muestra uno: canoa en el río o bicicleta en la vía.
   const agua = crearAgua(), nino = crearNino();
@@ -399,6 +415,16 @@ export function crearEscenaRio(lienzo: HTMLCanvasElement, avisos: Avisos) {
     cuadros = 0; suma = 0;
   };
 
+  /* Si el equipo pasó a modo ligero en mitad de un nivel, el siguiente ya empieza con menos plantas y menos nitidez. */
+  const revisarModo = () => {
+    if (ligero || !esLigero()) return;
+    ligero = true;
+    quitarSelva();
+    sembrarSelva();
+    if (nitidez > 0.8) cambiarNitidez(0.8);
+    cuadros = 0; suma = 0; antes = 0;
+  };
+
   let anterior = performance.now(), pedido = 0;
   const cuadro = (ahora: number) => {
     pedido = requestAnimationFrame(cuadro);
@@ -423,7 +449,7 @@ export function crearEscenaRio(lienzo: HTMLCanvasElement, avisos: Avisos) {
       modo = "jugando";
     },
     /* Muestra la canoa o la bicicleta mientras corre el 3, 2, 1. */
-    preparar(nuevo: number) { vestir(nivelesRio[nuevo].vehiculo); camino = 1; },
+    preparar(nuevo: number) { revisarModo(); vestir(nivelesRio[nuevo].vehiculo); camino = 1; },
     /* -1 izquierda, 1 derecha */
     girar(lado: -1 | 1) { if (modo === "jugando" && !pausa) camino = Math.max(0, Math.min(2, camino + lado)); },
     /* Un pedalazo por cada toque; solo empuja en las subidas. */
