@@ -1,16 +1,16 @@
 /*
   Almacén local de Navega Seguro (IndexedDB). Nada sale de este equipo.
-  - usuarios: usuario inventado y clave protegida. Sin nombre, correo ni edad.
+  - usuarios: usuario inventado, clave protegida y avance por los niveles. Sin nombre, correo ni edad.
   - eventos: registro de uso para la investigación (exportable a CSV)
   - juegos: partida en curso, puntos e insignias por estudiante
   - ajustes: la clave del docente
 */
 import { openDB, type DBSchema, type IDBPDatabase } from "idb";
-import { progresoConcursoVacio, progresoRioVacio, progresoSelvaVacio, progresoVacio, type ProgresoConcurso, type ProgresoJuego, type ProgresoRio, type ProgresoSelva } from "./progresos";
+import { juegoPasado, ORDEN_MODULOS, progresoConcursoVacio, progresoModuloVacio, progresoRioVacio, progresoSelvaVacio, progresoVacio, type Camino, type IdModulo, type ProgresoModulo, type ProgresoConcurso, type ProgresoJuego, type ProgresoRio, type ProgresoSelva } from "./progresos";
 import { errorDeClave, errorDeUsuario, normalizarUsuario } from "./acceso";
 
 type Secreto = { sal: string; claveHash: string; fallos: number; bloqueadoHasta: number };
-export type Usuario = Secreto & { usuario: string; creadoEn: string };
+export type Usuario = Secreto & { usuario: string; creadoEn: string; modulos?: Partial<Record<IdModulo, ProgresoModulo>> };
 export type Evento = { id?: number; usuario: string; tipo: string; detalle: string; fecha: string; enLinea: boolean };
 export type Resultado = { ok: true } | { ok: false; error: string };
 
@@ -168,6 +168,26 @@ export async function guardarProgreso<J extends keyof Progresos>(usuario: string
 
 export async function listarProgresos(): Promise<FilaJuego[]> {
   return (await abrir()).getAll("juegos");
+}
+
+/* ---------- niveles: material, examen e insignia ---------- */
+/* Va dentro de `usuarios` para no cambiar la versión de la base de datos. */
+export async function guardarModulo(usuario: string, id: IdModulo, cambios: Partial<ProgresoModulo>) {
+  const tx = (await abrir()).transaction("usuarios", "readwrite");
+  const u = await tx.store.get(usuario);
+  if (u) await tx.store.put({ ...u, modulos: { ...u.modulos, [id]: { ...progresoModuloVacio(), ...u.modulos?.[id], ...cambios } } });
+  await tx.done;
+}
+
+export async function leerCamino(usuario: string): Promise<Camino> {
+  const guardado = (await obtenerUsuario(usuario))?.modulos;
+  const juegos = await Promise.all(ORDEN_MODULOS.map((id) => leerProgreso(usuario, id)));
+  let abierto = true; // el primero siempre lo está
+  return Object.fromEntries(ORDEN_MODULOS.map((id, i) => {
+    const paso = { ...progresoModuloVacio(), ...guardado?.[id], juego: juegoPasado(id, juegos[i]), abierto };
+    abierto = paso.aprobado;
+    return [id, paso];
+  })) as Camino;
 }
 
 /* ---------- eventos (registro de uso) ---------- */

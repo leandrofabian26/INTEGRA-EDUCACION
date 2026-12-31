@@ -1,19 +1,31 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, Maximize2, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, CircleCheck, Maximize2, X } from "lucide-react";
 import type { PaginaComic } from "@/content/comics";
 
+const SEGUNDOS_POR_PAGINA = 10; // lo mínimo en una página para que cuente como leída
 const boton = "btn-secundario disabled:opacity-40";
 
 /*
   Lector de cómics. Muestra las páginas como imágenes: pesa mucho menos que un
   lector de PDF y se ve igual en todos los equipos. Solo descarga la página que
-  se está leyendo y la siguiente.
+  se está leyendo y la siguiente. Con `alTerminar` avisa cuando se leyeron todas.
 */
-export default function Comic({ titulo, paginas }: { titulo: string; paginas: PaginaComic[] }) {
+export default function Comic({ titulo, paginas, visto = false, alTerminar }: { titulo: string; paginas: PaginaComic[]; visto?: boolean; alTerminar?: () => void }) {
   const [n, setN] = useState(0);
   const grande = useRef<HTMLDialogElement>(null);
   const hoja = useRef<HTMLDivElement>(null);
   const pagina = paginas[n];
+  const [leidas, setLeidas] = useState<number[]>([]);
+  const terminar = useRef(alTerminar);
+  terminar.current = alTerminar;
+  const completo = leidas.length === paginas.length;
+
+  useEffect(() => {
+    if (visto) return;
+    const t = setTimeout(() => setLeidas((l) => (l.includes(n) ? l : [...l, n])), SEGUNDOS_POR_PAGINA * 1000);
+    return () => clearTimeout(t);
+  }, [n, visto]);
+  useEffect(() => { if (completo) terminar.current?.(); }, [completo]);
 
   useEffect(() => { if (paginas[n + 1]) new Image().src = paginas[n + 1].imagen; }, [n, paginas]);
   useEffect(() => { hoja.current?.scrollTo({ top: 0 }); }, [n]);
@@ -41,6 +53,9 @@ export default function Comic({ titulo, paginas }: { titulo: string; paginas: Pa
         {imagen("block h-auto w-auto max-w-full max-h-[80vh]")}
       </button>
       {controles}
+      {visto
+        ? <p className="mt-3 mx-auto flex items-center justify-center gap-2 font-bold text-navega-alga"><CircleCheck className="h-6 w-6" aria-hidden="true" /> Ya leíste este cómic.</p>
+        : <p className="mt-3 mx-auto text-center">Lee con calma todas las páginas para poder presentar el examen. Páginas leídas: <strong>{leidas.length} de {paginas.length}</strong>{leidas.length > 0 && !completo && ` (te ${paginas.length - leidas.length === 1 ? "falta" : "faltan"} la ${paginas.map((_, i) => i).filter((i) => !leidas.includes(i)).map((i) => i + 1).join(", ")})`}.</p>}
       <p className="mt-3 mx-auto text-center">
         <button type="button" className={boton} onClick={() => grande.current?.showModal()}><Maximize2 className="h-5 w-5" aria-hidden="true" /> Ver en grande</button>
       </p>

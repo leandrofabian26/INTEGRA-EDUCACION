@@ -54,4 +54,28 @@ export type ProgresoConcurso = {
 };
 export const progresoConcursoVacio = (): ProgresoConcurso => ({ puntos: 0, completados: 0, record: 0, respondidas: 0, acertadas: 0, vistas: [], insignias: [] });
 
+/*
+  ---------- el camino de los 4 niveles ----------
+  Cada nivel se abre con la insignia del anterior. La insignia se gana con tres
+  pasos: ver el video o cómic, pasar el juego y aprobar el examen.
+*/
+export const ORDEN_MODULOS = ["ciberacoso", "desconocidos", "datos", "desinformacion"] as const;
+export type IdModulo = (typeof ORDEN_MODULOS)[number];
+export const esModulo = (id?: string): id is IdModulo => (ORDEN_MODULOS as readonly string[]).includes(id ?? "");
+
+export type ProgresoModulo = {
+  material: boolean;     // ya vio el video o leyó el cómic
+  aprobado: boolean;     // tiene la insignia del nivel
+  intentos: number;      // exámenes empezados
+  vistas: string[];      // preguntas que ya salieron, en orden
+};
+export const progresoModuloVacio = (): ProgresoModulo => ({ material: false, aprobado: false, intentos: 0, vistas: [] });
+
+export type Paso = ProgresoModulo & { abierto: boolean; juego: boolean };
+export type Camino = Record<IdModulo, Paso>;
+
+/* En el concurso basta con llegar al segundo seguro (10 buenas); los demás juegos hay que terminarlos. */
+export const juegoPasado = (id: IdModulo, p: { completados: number; insignias: IdInsignia[] }) =>
+  id === "desinformacion" ? p.insignias.includes("lupa-de-plata") : p.completados > 0;
+
 export const enReloj = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;

@@ -141,6 +141,7 @@ export default function JuegoCiberacoso() {
           <p className="mb-5">Hiciste {partida.puntos} puntos en {partida.intentos} intentos.</p>
           <div className="flex flex-wrap justify-center gap-3">
             <Button size="lg" onClick={reiniciar}><RotateCcw aria-hidden="true" /> Jugar otra vez</Button>
+            <Link to="/temas/ciberacoso" className="btn-principal">Seguir al examen</Link>
             <Link to="/logros" className="btn-secundario">Ver mis logros</Link>
           </div>
         </section>

@@ -424,6 +424,7 @@ export default function JuegoConcurso() {
           <div className="flex flex-wrap justify-center gap-3">
             <Button size="lg" onClick={empezar}><RotateCcw aria-hidden="true" /> Jugar otra vez</Button>
             <Button size="lg" variant="outline" onClick={() => setFase("inicio")}>Cambiar personaje</Button>
+            {resultado.buenas >= 10 && <Link to="/temas/desinformacion" className="btn-principal min-h-[3.5rem]">Seguir al examen</Link>}
             <Link to="/logros" className="btn-secundario min-h-[3.5rem]">Ver mis logros</Link>
           </div>
         </section>

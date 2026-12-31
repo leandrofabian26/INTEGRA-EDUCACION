@@ -361,6 +361,7 @@ export default function JuegoRio() {
               ? <Button size="lg" onClick={() => empezar(nivel + 1)}><ArrowRight aria-hidden="true" /> Nivel {nivel + 2}</Button>
               : <Button size="lg" onClick={() => empezar(nivel)}><RotateCcw aria-hidden="true" /> Intentar otra vez</Button>}
             <Button size="lg" variant="outline" onClick={verMapa}><Map aria-hidden="true" /> Ver niveles</Button>
+            {resultado.gano && nivel === TOTAL - 1 && <Link to="/temas/desconocidos" className="btn-principal min-h-[3.5rem]">Seguir al examen</Link>}
             {resultado.gano && nivel === TOTAL - 1 && <Link to="/logros" className="btn-secundario min-h-[3.5rem]">Ver mis logros</Link>}
           </div>
         </section>

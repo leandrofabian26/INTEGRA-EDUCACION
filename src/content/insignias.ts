@@ -1,10 +1,22 @@
-import { Anchor, Brain, Compass, Eye, Flame, Lightbulb, Lock, Medal, Search, Shield, Sparkles, Swords, Trophy, Waves, Sailboat, type LucideIcon } from "lucide-react";
+import { Anchor, Brain, Compass, Eye, Flame, HeartHandshake, KeyRound, Lightbulb, Lock, Medal, Megaphone, Search, Shield, Sparkles, Swords, Trophy, Waves, Sailboat, type LucideIcon } from "lucide-react";
+import type { IdModulo } from "@/lib/progresos";
 
 export type IdInsignia = "primera-pareja" | "racha-3" | "bolsillo-lleno" | "gran-memoria"
   | "primer-puerto" | "remo-firme" | "mitad-del-rio" | "guardian-del-rio"
   | "explorador-selva" | "caza-amenazas" | "mente-protegida" | "guardian-datos"
   | "ojo-curioso" | "lupa-de-plata" | "cabeza-propia" | "detective-verdad";
-export type Insignia = { id: IdInsignia; titulo: string; como: string; icono: LucideIcon; color: string };
+export type IdInsigniaModulo = `nivel-${IdModulo}`;
+type Datos = { titulo: string; como: string; icono: LucideIcon; color: string };
+export type Insignia = Datos & { id: IdInsignia };
+export type InsigniaModulo = Datos & { id: IdInsigniaModulo; modulo: IdModulo };
+
+/* Las 4 grandes, una por nivel: se ganan al aprobar el examen y abren el nivel siguiente. */
+export const insigniasModulo: InsigniaModulo[] = [
+  { id: "nivel-ciberacoso", modulo: "ciberacoso", titulo: "Escudo del Respeto", como: "Aprueba el examen del nivel 1.", icono: HeartHandshake, color: "linear-gradient(160deg, #FFB03A, #FF5C8A)" },
+  { id: "nivel-desconocidos", modulo: "desconocidos", titulo: "Voz de la Participación", como: "Aprueba el examen del nivel 2.", icono: Megaphone, color: "linear-gradient(160deg, #B06BFF, #5B4BEF)" },
+  { id: "nivel-datos", modulo: "datos", titulo: "Llave del Autocuidado", como: "Aprueba el examen del nivel 3.", icono: KeyRound, color: "linear-gradient(160deg, #35D6C6, #1A8FE0)" },
+  { id: "nivel-desinformacion", modulo: "desinformacion", titulo: "Lupa del Sentido Crítico", como: "Aprueba el examen del nivel 4.", icono: Search, color: "linear-gradient(160deg, #FFD23F, #FF8A3D)" },
+];
 
 export const INTENTOS_GRAN_MEMORIA = 40;
 

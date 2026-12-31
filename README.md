@@ -11,6 +11,19 @@ Juegos de ciudadanía digital y autocuidado en línea para niños y niñas de gr
 
 Hay 4 niveles, uno por tema. Cada uno tiene su página en `/temas/<id>`: explicación, video y, abajo, el juego. Los textos, el video y la ruta del juego están en `src/content/temas.ts`.
 
+### Candado, examen e insignia de cada nivel
+
+El nivel 1 está abierto; cada uno de los demás se abre con la insignia del anterior. También se revisa si alguien escribe la dirección a mano (`src/components/layout/RutaModulo.tsx`). Para ganar la insignia hay que cumplir tres pasos:
+
+1. **Ver el material.** El video cuenta al ver el 90 % sin adelantarlo (`src/components/Video.tsx`); el cómic, al pasar 10 segundos en cada página (`src/components/Comic.tsx`). Si el nivel todavía no tiene video ni cómic, este paso no se pide; aparece solo al agregarlo.
+2. **Pasar el juego.** Terminarlo; en el concurso, llegar a 10 respuestas buenas en una partida (`juegoPasado` en `src/lib/progresos.ts`).
+3. **Aprobar el examen** (`/examen/<id>`): 4 preguntas en 3 minutos, con 3 buenas. Se repite sin límite.
+
+- Preguntas: `src/content/examenes.ts`, 20 por nivel. No se repiten hasta que hayan salido todas.
+- Tiempo, cantidad y nota para aprobar: `src/lib/examen.ts`.
+- Si el video no carga o se proyecta para todo el grupo, el docente lo marca como visto en `/docente`.
+- Para revisar un nivel cerrado, en desarrollo: agregar `?prueba` a la dirección, por ejemplo `/temas/datos?prueba`.
+
 ## Juego de parejas: ciberacoso
 
 30 cartas con 15 palabras repetidas (`src/content/palabrasCiberacoso.ts`). Cada pareja da 10 puntos, y 5 más si viene seguida de otra. El juego ocupa toda la pantalla (`LayoutJuego`) y las cartas van numeradas, con figuras inspiradas en el arte rupestre de La Lindosa (`src/components/Pictogramas.tsx`). La partida queda guardada para continuarla después. Las reglas están en `src/lib/memoria.ts`.
@@ -68,9 +81,9 @@ Todo queda en el navegador, en la base `navega-seguro` (IndexedDB). No hay servi
 
 | Almacén | Contenido |
 |---|---|
-| `usuarios` | usuario inventado, clave protegida (PBKDF2 con sal) y fecha de creación |
+| `usuarios` | usuario inventado, clave protegida (PBKDF2 con sal), fecha de creación y, por nivel, material visto, exámenes e insignia |
 | `juegos` | partida en curso, puntos, niveles superados, juegos terminados e insignias |
-| `eventos` | crear usuario, entrar, salir, abrir temas, abrir y terminar juegos, insignias, cambio de clave por el docente y cambios de conexión |
+| `eventos` | crear usuario, entrar, salir, abrir temas, abrir y terminar juegos, material visto, exámenes (con cada pregunta), insignias, cambio de clave por el docente y cambios de conexión |
 | `ajustes` | clave protegida del docente |
 
 ## Desarrollo

@@ -336,6 +336,7 @@ export default function JuegoSelva() {
           )}
           <div className="flex flex-wrap gap-3">
             <Button size="lg" onClick={empezar}><RotateCcw aria-hidden="true" /> Jugar otra vez</Button>
+            {resultado.gano && <Link to="/temas/datos" className="btn-principal min-h-[3.5rem]">Seguir al examen</Link>}
             <Link to="/logros" className="btn-secundario min-h-[3.5rem]">Ver mis logros</Link>
           </div>
         </section>

@@ -21,6 +21,7 @@ export type Tema = {
   senales: { titulo: string; lista: string[] };
   queHacer: { titulo: string; lista: string[] };
   comoSeJuega: string;
+  paraPasar: string; // qué cuenta como pasar el juego (la regla está en juegoPasado, src/lib/progresos.ts)
   juego?: string;
   video?: string;
 };
@@ -57,6 +58,7 @@ export const temas: Tema[] = [
       ],
     },
     comoSeJuega: "Busca las 15 parejas de palabras escondidas en 30 cartas. Con cada pareja aprendes algo para frenar el ciberacoso.",
+    paraPasar: "Encuentra las 15 parejas",
     juego: "/juegos/ciberacoso",
     video: "aivNmojFKAA",
   },
@@ -92,6 +94,7 @@ export const temas: Tema[] = [
       ],
     },
     comoSeJuega: "Rema por el río y después baja y sube en bicicleta por las vías del Guaviare. Esquiva los obstáculos: cada uno trae escrito un riesgo. Son 10 niveles con cuenta atrás y tienes un solo corazón.",
+    paraPasar: "Supera los 10 niveles de la ruta",
     juego: "/juegos/desconocidos",
   },
   {
@@ -125,6 +128,7 @@ export const temas: Tema[] = [
       ],
     },
     comoSeJuega: "Aguanta 5 minutos en la selva mientras llegan virus, spyware y otros enemigos que quieren tus datos. Recoge palabras que protegen para tener más poder. Cada 2 minutos hay una pausa con una pregunta.",
+    paraPasar: "Aguanta los 5 minutos en la selva",
     juego: "/juegos/datos",
   },
   {
@@ -158,6 +162,7 @@ export const temas: Tema[] = [
       ],
     },
     comoSeJuega: "Entra a un concurso de televisión y responde 15 preguntas, cada vez más difíciles. Tienes 30 segundos para cada una y 6 ayudas, como el 50:50 y la llamada a un amigo.",
+    paraPasar: "Responde bien 10 preguntas en una partida del concurso",
     juego: "/juegos/desinformacion",
   },
 ];

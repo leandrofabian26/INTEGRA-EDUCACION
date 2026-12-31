@@ -2,13 +2,15 @@ import { useEffect, useState } from "react";
 import { Lock } from "lucide-react";
 import Layout from "@/components/layout/Layout";
 import PageHeader from "@/components/layout/PageHeader";
-import { insignias, insigniasConcurso, insigniasRio, insigniasSelva } from "@/content/insignias";
+import { insignias, insigniasConcurso, insigniasModulo, insigniasRio, insigniasSelva } from "@/content/insignias";
+import { useCamino } from "@/hooks/useCamino";
 import { leerProgreso } from "@/lib/almacen";
 import { enReloj, progresoConcursoVacio, progresoRioVacio, progresoSelvaVacio, progresoVacio } from "@/lib/progresos";
 import { useSesion } from "@/hooks/useSesion";
 
 export default function Logros() {
   const { usuario } = useSesion();
+  const { camino } = useCamino();
   const [progreso, setProgreso] = useState(progresoVacio);
   const [rio, setRio] = useState(progresoRioVacio);
   const [selva, setSelva] = useState(progresoSelvaVacio);
@@ -20,8 +22,8 @@ export default function Logros() {
     leerProgreso(usuario.usuario, "datos").then(setSelva);
     leerProgreso(usuario.usuario, "desinformacion").then(setConcurso);
   }, [usuario]);
-  const todas = [...insignias, ...insigniasRio, ...insigniasSelva, ...insigniasConcurso];
-  const ganadas: string[] = [...progreso.insignias, ...rio.insignias, ...selva.insignias, ...concurso.insignias];
+  const todas = [...insigniasModulo, ...insignias, ...insigniasRio, ...insigniasSelva, ...insigniasConcurso];
+  const ganadas: string[] = [...insigniasModulo.filter((x) => camino?.[x.modulo].aprobado).map((x) => x.id), ...progreso.insignias, ...rio.insignias, ...selva.insignias, ...concurso.insignias];
 
   return (
     <Layout>
