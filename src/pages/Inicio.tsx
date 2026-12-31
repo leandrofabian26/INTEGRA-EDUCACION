@@ -7,8 +7,8 @@ import { temas } from "@/content/temas";
 import { insigniasModulo } from "@/content/insignias";
 import { useCamino } from "@/hooks/useCamino";
 import { esModulo } from "@/lib/progresos";
-import BotonRevision from "@/components/BotonRevision";
-import { REVISABLE } from "@/lib/revision";
+import PanelRevision from "@/components/PanelRevision";
+import { esDocente } from "@/lib/almacen";
 import { useSesion } from "@/hooks/useSesion";
 
 const pasos = [
@@ -19,7 +19,7 @@ const pasos = [
 
 export default function Inicio() {
   const { usuario } = useSesion();
-  const { camino, recargar } = useCamino();
+  const { camino } = useCamino();
   const { state } = useLocation();
   const cerrado = temas.find((t) => t.id === (state as { cerrado?: string } | null)?.cerrado);
 
@@ -33,7 +33,7 @@ export default function Inicio() {
         </p>
       )}
 
-      {REVISABLE && <BotonRevision alCambiar={recargar} />}
+      {esDocente() && <PanelRevision />}
 
       <section className="panel entra mb-7">
         <h2 className="mb-2 text-primary">¿Qué es Navega Seguro?</h2>

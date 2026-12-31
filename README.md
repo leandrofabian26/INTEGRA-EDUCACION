@@ -22,7 +22,7 @@ El nivel 1 está abierto; cada uno de los demás se abre con la insignia del ant
 - Preguntas: `src/content/examenes.ts`, 20 por nivel. No se repiten hasta que hayan salido todas.
 - Tiempo, cantidad y nota para aprobar: `src/lib/examen.ts`.
 - Si el video no carga o se proyecta para todo el grupo, el docente lo marca como visto en `/docente`.
-- **Revisar todo sin pasar los niveles:** con `npm run dev` aparece en el inicio el botón «Abrir todos los niveles» (`src/lib/revision.ts`). No existe en la versión publicada.
+- **Revisar todo sin pasar los niveles:** en `/docente`, con la clave del docente, el botón «Entrar como Docente Águila». Esa cuenta (`USUARIO_DOCENTE` en `src/lib/acceso.ts`) no tiene candados, no sale en la lista de estudiantes ni en el registro de uso, y guarda su avance aparte.
 - También en desarrollo se puede agregar `?prueba` a la dirección de un nivel, por ejemplo `/temas/datos?prueba`.
 
 ## Juego de parejas: ciberacoso
@@ -73,7 +73,7 @@ Para estudiantes de 11 a 13 años: colores intensos, una isla por sección, pane
 ## Acceso
 
 - **Estudiante:** un usuario inventado (3 a 15 letras o números) y una clave de 4 números. No se pide nombre, correo ni edad. Tras 5 intentos fallidos hay que esperar 30 segundos.
-- **Docente** (`/docente`): la primera vez se crea una clave en cada equipo. **Hágalo antes de entregar el equipo a los estudiantes.** Permite dar una clave nueva a quien la olvidó y descargar el registro de uso.
+- **Docente** (`/docente`): la primera vez se crea una clave en cada equipo. **Hágalo antes de entregar el equipo a los estudiantes.** Permite dar una clave nueva a quien la olvidó y descargar el registro de uso. También abre la cuenta «Docente Águila», que ve todos los niveles sin candados.
 - La sesión se cierra al cerrar la pestaña, porque los equipos se comparten.
 
 ### Límites

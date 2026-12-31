@@ -14,6 +14,14 @@ export function normalizarUsuario(texto: string): string {
   return texto.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 }
 
+/*
+  Cuenta con la que el docente revisa todo sin candados. No tiene clave propia:
+  se entra desde /docente. El espacio y las mayúsculas impiden que un
+  estudiante cree un usuario igual.
+*/
+export const USUARIO_DOCENTE = "Docente Águila";
+export const pareceDocente = (texto: string) => ["docente", "docenteaguila"].includes(normalizarUsuario(texto).replace(/\s/g, ""));
+
 export function sugerirUsuario(): string {
   const animal = ANIMALES[Math.floor(Math.random() * ANIMALES.length)];
   return `${animal}${10 + Math.floor(Math.random() * 90)}`;
@@ -25,6 +33,7 @@ export function errorDeUsuario(texto: string): string | null {
   if (u.length < 3) return "Tu usuario debe tener al menos 3 letras o números.";
   if (u.length > 15) return "Tu usuario es muy largo. Usa máximo 15 letras o números.";
   if (!/^[a-z0-9]+$/.test(u)) return "Usa solo letras y números, sin espacios. Por ejemplo: jaguar27";
+  if (u.startsWith("docente")) return "Ese nombre es para los docentes. Inventa otro, por ejemplo: jaguar27";
   if (/^\d+$/.test(u)) return "Agrega alguna letra. No uses tu número de documento ni tu teléfono.";
   return null;
 }

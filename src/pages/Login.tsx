@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import CampoClave from "@/components/CampoClave";
 import MensajeError from "@/components/MensajeError";
 import PantallaAcceso from "@/components/layout/PantallaAcceso";
-import { LARGO_CLAVE, normalizarUsuario } from "@/lib/acceso";
+import { LARGO_CLAVE, normalizarUsuario, pareceDocente } from "@/lib/acceso";
 import { iniciarSesion, registrarEvento, validarUsuario } from "@/lib/almacen";
 
 export default function Login() {
@@ -19,6 +19,7 @@ export default function Login() {
   const entrar = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!usuario.trim()) return setError("Escribe tu usuario.");
+    if (pareceDocente(usuario)) return navigate("/docente");
     if (clave.length !== LARGO_CLAVE) return setError("Tu clave tiene 4 números.");
     setError("");
     setEnviando(true);
@@ -45,6 +46,7 @@ export default function Login() {
       </form>
       <p className="mt-6">¿Es tu primera vez? <Link to="/registro">Crear mi usuario</Link></p>
       <p className="mt-2">¿Olvidaste tu clave? Tu docente puede darte una nueva.</p>
+      <p className="mt-2">¿Eres docente? <Link to="/docente">Entra por aquí</Link></p>
     </PantallaAcceso>
   );
 }

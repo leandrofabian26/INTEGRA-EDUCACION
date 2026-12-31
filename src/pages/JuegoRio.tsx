@@ -9,8 +9,7 @@ import { nivelesRio } from "@/content/rio";
 import { crearEscenaRio, type EscenaRio, type Marcador } from "@/juego3d/escenaRio";
 import { metrosTotales, proteccionPorId, riesgoPorId, terminarNivel, VIDA_MAXIMA, type Resultado } from "@/lib/rio";
 import type { ProgresoRio } from "@/lib/progresos";
-import { enRevision } from "@/lib/revision";
-import { guardarProgreso, leerProgreso, registrarEvento } from "@/lib/almacen";
+import { esDocente, guardarProgreso, leerProgreso, registrarEvento } from "@/lib/almacen";
 import { ambiente, sonar } from "@/lib/sonidos";
 import { useSesion } from "@/hooks/useSesion";
 
@@ -21,8 +20,8 @@ type Fase = "mapa" | "cuenta" | "jugando" | "pausa" | "gano" | "perdio";
 type Aviso = { tipo: "riesgo" | "proteccion" | "perro"; id: string; n: number };
 const MORDISCO = { id: "perro", texto: "¡Te mordió el perro!", significado: "Te frenó y te devolvió un poco. Pedalea rápido para dejarlo atrás." };
 
-/* Solo en desarrollo: con el modo de revisión o ?prueba en la dirección se abren los 10 niveles para revisarlos. */
-const todoAbierto = () => enRevision() || (import.meta.env.DEV && new URLSearchParams(location.search).has("prueba"));
+/* El docente ve abiertos los 10 niveles. En desarrollo también se abren con ?prueba en la dirección. */
+const todoAbierto = () => esDocente() || (import.meta.env.DEV && new URLSearchParams(location.search).has("prueba"));
 
 const enCorazones = (vida: number) => (vida === 1 ? "medio corazón" : vida === 2 ? "1 corazón" : `${Math.floor(vida / 2)}${vida % 2 ? " y medio" : ""} corazones`);
 

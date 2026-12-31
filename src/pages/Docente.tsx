@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { Download, Film, KeyRound } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { Download, Eye, Film, KeyRound } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -11,9 +11,10 @@ import { palabrasCiberacoso } from "@/content/palabrasCiberacoso";
 import { insignias, insigniasConcurso, insigniasRio, insigniasSelva } from "@/content/insignias";
 import { nivelesRio } from "@/content/rio";
 import { temas } from "@/content/temas";
+import { USUARIO_DOCENTE } from "@/lib/acceso";
 import { enReloj, esModulo, ORDEN_MODULOS } from "@/lib/progresos";
 import {
-  accesoDisponible, cambiarClave, crearDocente, eventosACSV, guardarModulo, hayDocente, leerEventos, listarProgresos, listarUsuarios, registrarEvento, validarDocente, type FilaJuego, type Usuario,
+  accesoDisponible, cambiarClave, crearDocente, entrarComoDocente, eventosACSV, guardarModulo, hayDocente, leerEventos, listarProgresos, listarUsuarios, registrarEvento, validarDocente, type FilaJuego, type Usuario,
 } from "@/lib/almacen";
 
 /* Zona del docente. El permiso vive solo en esta pantalla: al salir o recargar se pide la clave otra vez. */
@@ -46,7 +47,7 @@ export default function Docente() {
       <h1 className="mb-2">Zona del docente</h1>
       <p className="mb-6">
         {existe
-          ? "Escriba su clave para ver los usuarios de este equipo."
+          ? "Escriba su clave para revisar todos los niveles y ver los usuarios de este equipo."
           : "Es la primera vez en este equipo. Cree una clave antes de entregarlo a los estudiantes y guárdela bien: no se puede recuperar."}
       </p>
       <form onSubmit={entrar} className="space-y-5" noValidate>
@@ -75,6 +76,8 @@ function PanelDocente() {
   const [clave, setClave] = useState("");
   const [error, setError] = useState("");
   const [aviso, setAviso] = useState("");
+  const navigate = useNavigate();
+  const revisar = async () => { await entrarComoDocente(); navigate("/inicio"); };
 
   useEffect(() => {
     listarUsuarios().then(setUsuarios);
@@ -137,6 +140,12 @@ function PanelDocente() {
     <PantallaAcceso ancho="max-w-2xl">
       <h1 className="mb-6">Zona del docente</h1>
       {aviso && <p role="status" className="rounded-2xl p-4 bg-navega-algaClaro text-navega-alga font-bold mb-5">{aviso}</p>}
+
+      <section className="rounded-2xl bg-white/70 p-4 mb-5">
+        <h2 className="mb-2">Revisar todos los niveles</h2>
+        <p className="mb-4">Entre como «{USUARIO_DOCENTE}» para ver los videos, los juegos y los exámenes de los 4 niveles, sin candados y sin afectar el avance de los estudiantes.</p>
+        <Button size="lg" onClick={revisar}><Eye aria-hidden="true" /> Entrar como {USUARIO_DOCENTE}</Button>
+      </section>
 
       <section className="rounded-2xl bg-white/70 p-4 mb-5">
         <h2 className="mb-4">Usuarios de este equipo ({usuarios.length})</h2>

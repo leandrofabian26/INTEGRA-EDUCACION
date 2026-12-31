@@ -7,11 +7,10 @@ import { Button } from "@/components/ui/button";
 import { insigniasModulo } from "@/content/insignias";
 import { temas } from "@/content/temas";
 import { useCamino } from "@/hooks/useCamino";
-import { guardarModulo, registrarEvento, sesionActual } from "@/lib/almacen";
+import { esDocente, guardarModulo, registrarEvento, sesionActual } from "@/lib/almacen";
 import { acierta, armarExamen, calificar, PARA_APROBAR, PREGUNTAS, TIEMPO_EXAMEN, type EnExamen, type ResultadoExamen } from "@/lib/examen";
 import { sonar } from "@/lib/sonidos";
 import { enReloj, esModulo, type IdModulo } from "@/lib/progresos";
-import { enRevision } from "@/lib/revision";
 import NotFound from "./NotFound";
 
 export default function PaginaExamen() {
@@ -94,7 +93,7 @@ function Examen({ id }: { id: IdModulo }) {
     if (dadas.length === turno.length) terminar(dadas, true);
   };
 
-  if (!enRevision() && (faltaMaterial || !paso.juego)) {
+  if (!esDocente() && (faltaMaterial || !paso.juego)) {
     return (
       <Layout>
         {volver}

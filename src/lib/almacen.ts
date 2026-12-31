@@ -7,8 +7,7 @@
 */
 import { openDB, type DBSchema, type IDBPDatabase } from "idb";
 import { juegoPasado, ORDEN_MODULOS, progresoConcursoVacio, progresoModuloVacio, progresoRioVacio, progresoSelvaVacio, progresoVacio, type Camino, type IdModulo, type ProgresoModulo, type ProgresoConcurso, type ProgresoJuego, type ProgresoRio, type ProgresoSelva } from "./progresos";
-import { enRevision } from "./revision";
-import { errorDeClave, errorDeUsuario, normalizarUsuario } from "./acceso";
+import { errorDeClave, errorDeUsuario, normalizarUsuario, USUARIO_DOCENTE } from "./acceso";
 
 type Secreto = { sal: string; claveHash: string; fallos: number; bloqueadoHasta: number };
 export type Usuario = Secreto & { usuario: string; creadoEn: string; modulos?: Partial<Record<IdModulo, ProgresoModulo>> };
@@ -95,6 +94,9 @@ export const sesionActual = (): string | null => sessionStorage.getItem(CLAVE_SE
 export const iniciarSesion = (usuario: string) => sessionStorage.setItem(CLAVE_SESION, usuario);
 export const cerrarSesion = () => sessionStorage.removeItem(CLAVE_SESION);
 
+/* Con la cuenta del docente todo está abierto: niveles, exámenes y los 10 tramos del río. */
+export const esDocente = () => sesionActual() === USUARIO_DOCENTE;
+
 /* ---------- usuarios ---------- */
 export async function crearUsuario(nombre: string, clave: string): Promise<Resultado> {
   const error = errorDeUsuario(nombre) ?? errorDeClave(clave);
@@ -123,7 +125,7 @@ export async function obtenerUsuario(usuario: string) {
 }
 
 export async function listarUsuarios(): Promise<Usuario[]> {
-  return (await abrir()).getAll("usuarios");
+  return (await (await abrir()).getAll("usuarios")).filter((u) => u.usuario !== USUARIO_DOCENTE);
 }
 
 export async function cambiarClave(usuario: string, clave: string): Promise<Resultado> {
@@ -158,6 +160,15 @@ export async function validarDocente(clave: string): Promise<Resultado> {
   return resultado;
 }
 
+/* Entra a revisar la app. Se llama solo después de comprobar la clave del docente. */
+export async function entrarComoDocente() {
+  const db = await abrir();
+  if (!(await db.get("usuarios", USUARIO_DOCENTE))) {
+    await db.put("usuarios", { usuario: USUARIO_DOCENTE, creadoEn: ahora(), sal: "", claveHash: "", fallos: 0, bloqueadoHasta: 0 });
+  }
+  iniciarSesion(USUARIO_DOCENTE);
+}
+
 /* ---------- juegos ---------- */
 export async function leerProgreso<J extends keyof Progresos>(usuario: string, juego: J): Promise<Progresos[J]> {
   return ((await (await abrir()).get("juegos", `${usuario}|${juego}`)) as unknown as Progresos[J] | undefined) ?? vacios[juego]();
@@ -174,7 +185,6 @@ export async function listarProgresos(): Promise<FilaJuego[]> {
 /* ---------- niveles: material, examen e insignia ---------- */
 /* Va dentro de `usuarios` para no cambiar la versión de la base de datos. */
 export async function guardarModulo(usuario: string, id: IdModulo, cambios: Partial<ProgresoModulo>) {
-  if (enRevision()) cambios = cambios.vistas ? { vistas: cambios.vistas } : {};
   const tx = (await abrir()).transaction("usuarios", "readwrite");
   const u = await tx.store.get(usuario);
   if (u) await tx.store.put({ ...u, modulos: { ...u.modulos, [id]: { ...progresoModuloVacio(), ...u.modulos?.[id], ...cambios } } });
@@ -186,7 +196,7 @@ export async function leerCamino(usuario: string): Promise<Camino> {
   const juegos = await Promise.all(ORDEN_MODULOS.map((id) => leerProgreso(usuario, id)));
   let abierto = true; // el primero siempre lo está
   return Object.fromEntries(ORDEN_MODULOS.map((id, i) => {
-    const paso = { ...progresoModuloVacio(), ...guardado?.[id], juego: juegoPasado(id, juegos[i]), abierto: abierto || enRevision() };
+    const paso = { ...progresoModuloVacio(), ...guardado?.[id], juego: juegoPasado(id, juegos[i]), abierto: abierto || usuario === USUARIO_DOCENTE };
     abierto = paso.aprobado;
     return [id, paso];
   })) as Camino;
@@ -194,6 +204,7 @@ export async function leerCamino(usuario: string): Promise<Camino> {
 
 /* ---------- eventos (registro de uso) ---------- */
 export async function registrarEvento(usuario: string, tipo: string, detalle = "") {
+  if (usuario === USUARIO_DOCENTE) return; // el registro es solo de los estudiantes
   try {
     await (await abrir()).add("eventos", { usuario, tipo, detalle, fecha: ahora(), enLinea: navigator.onLine });
   } catch { /* el registro nunca debe interrumpir al estudiante */ }
