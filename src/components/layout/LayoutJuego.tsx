@@ -1,8 +1,9 @@
-import { ReactNode, useEffect, useRef, useState } from "react";
-import { Maximize, Menu, Minimize, X } from "lucide-react";
+import { ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Maximize, Menu, Minimize, Volume2, VolumeX, X } from "lucide-react";
 import Navegacion from "./Navegacion";
 import ControlLetra from "./ControlLetra";
 import EstadoConexion from "./EstadoConexion";
+import { alCambiarSilencio, ambiente, cambiarSilencio, enSilencio } from "@/lib/sonidos";
 
 const boton = "vidrio grid place-items-center h-12 w-12 shrink-0 rounded-full text-primary";
 
@@ -13,6 +14,7 @@ const boton = "vidrio grid place-items-center h-12 w-12 shrink-0 rounded-full te
 export default function LayoutJuego({ cabecera, children, alAbrirMenu, en3D }: { cabecera: ReactNode; children: ReactNode; alAbrirMenu?: () => void; en3D?: boolean }) {
   const [abierto, setAbierto] = useState(false);
   const [completa, setCompleta] = useState(Boolean(document.fullscreenElement));
+  const callado = useSyncExternalStore(alCambiarSilencio, enSilencio);
   const cerrar = useRef<HTMLButtonElement>(null);
   const abrir = useRef<HTMLButtonElement>(null);
 
@@ -22,8 +24,8 @@ export default function LayoutJuego({ cabecera, children, alAbrirMenu, en3D }: {
     return () => document.removeEventListener("fullscreenchange", alCambiar);
   }, []);
 
-  // Al salir del juego se sale también de la pantalla completa.
-  useEffect(() => () => { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); }, []);
+  // Al salir del juego se apaga el fondo y se sale también de la pantalla completa.
+  useEffect(() => () => { ambiente(null); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); }, []);
 
   useEffect(() => {
     if (!abierto) return;
@@ -54,6 +56,10 @@ export default function LayoutJuego({ cabecera, children, alAbrirMenu, en3D }: {
         <header className="relative z-10 flex items-center gap-3 mb-3">
           <button ref={abrir} type="button" className={boton} onClick={() => { alAbrirMenu?.(); setAbierto(true); }} aria-label="Mostrar el menú" aria-expanded={abierto}><Menu className="h-6 w-6" aria-hidden="true" /></button>
           <div className="flex-1 min-w-0">{cabecera}</div>
+          {/* Suelta el botón después del clic: si no, la barra espaciadora de la bicicleta lo volvería a oprimir. */}
+          <button type="button" className={boton} onClick={(e) => { cambiarSilencio(); if (e.detail) e.currentTarget.blur(); }} aria-pressed={callado} aria-label="Silenciar los sonidos">
+            {callado ? <VolumeX className="h-6 w-6" aria-hidden="true" /> : <Volume2 className="h-6 w-6" aria-hidden="true" />}
+          </button>
           {document.fullscreenEnabled && (
             <button type="button" className={boton} onClick={cambiarPantalla} aria-label={completa ? "Salir de pantalla completa" : "Ver en pantalla completa"}>
               {completa ? <Minimize className="h-6 w-6" aria-hidden="true" /> : <Maximize className="h-6 w-6" aria-hidden="true" />}

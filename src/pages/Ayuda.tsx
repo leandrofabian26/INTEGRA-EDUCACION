@@ -3,6 +3,8 @@ import PageHeader from "@/components/layout/PageHeader";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
 const preguntas = [
+  { p: "¿Cómo abro el siguiente nivel?", r: "Mira el video o lee el cómic, pasa el juego y aprueba el examen de 4 preguntas. Ganas la insignia del nivel y se abre el que sigue." },
+  { p: "No aprobé el examen. ¿Lo puedo repetir?", r: "Sí, todas las veces que necesites. Cada intento trae otras preguntas." },
   { p: "Olvidé mi clave. ¿Qué hago?", r: "Cuéntale a tu docente. Puede ponerte una clave nueva en este mismo equipo." },
   { p: "¿Puedo entrar desde otro computador?", r: "Por ahora tu usuario solo funciona en el equipo donde lo creaste. Usa siempre el mismo." },
   { p: "¿Qué pasa si no hay internet?", r: "Si ya abriste la app antes en este equipo, puedes seguir usándola sin internet." },

@@ -11,6 +11,7 @@ import { insignias } from "@/content/insignias";
 import { jugar, nuevaPartida, terminada } from "@/lib/memoria";
 import type { ProgresoJuego } from "@/lib/progresos";
 import { guardarProgreso, leerProgreso, registrarEvento } from "@/lib/almacen";
+import { sonar } from "@/lib/sonidos";
 import { useSesion } from "@/hooks/useSesion";
 
 const JUEGO = "ciberacoso";
@@ -49,7 +50,10 @@ export default function JuegoCiberacoso() {
     if (abiertas.length < 2 || !partida) return;
     const pareja = partida.cartas[abiertas[0]] === partida.cartas[abiertas[1]];
     const t = setTimeout(() => setAbiertas([]), pareja ? VER_PAREJA_MS : VER_FALLO_MS);
-    return () => clearTimeout(t);
+    // Primero se oye la carta y después si era la pareja o no.
+    const s = setTimeout(() => sonar(pareja ? "acierto" : "fallo"), 260);
+    const b = pareja ? setTimeout(() => sonar("bolsillo"), 850) : undefined;
+    return () => { clearTimeout(t); clearTimeout(s); clearTimeout(b); };
   }, [abiertas, partida]);
 
   // Le dice a cada carta ganadora hacia dónde volar.
@@ -65,15 +69,28 @@ export default function JuegoCiberacoso() {
     }
   };
 
-  useEffect(() => { if (fin) final.current?.focus(); }, [fin]);
+  const acabaDeGanar = useRef(false);
+  useEffect(() => {
+    if (!fin) return;
+    final.current?.focus();
+    // Al abrir una partida que ya estaba terminada no suena.
+    if (acabaDeGanar.current) sonar("victoria");
+    acabaDeGanar.current = false;
+  }, [fin]);
+  useEffect(() => {
+    if (!nuevas.length) return;
+    const t = setTimeout(() => sonar("insignia"), acabaDeGanar.current ? 2700 : 1500); // después del acierto o de la victoria
+    return () => clearTimeout(t);
+  }, [nuevas]);
 
   if (!progreso || !partida || !nombre) return <p className="p-8 text-white">Preparando las cartas…</p>;
 
   const voltear = (i: number) => {
     if (partida.encontradas.includes(partida.cartas[i])) return; // ya va camino al bolsillo
-    if (abiertas.length !== 1) { setAbiertas([i]); return; }
+    if (abiertas.length !== 1) { sonar("voltear"); setAbiertas([i]); return; }
     const primera = abiertas[0];
     if (primera === i) return;
+    sonar("voltear");
     const siguiente = jugar(progreso, primera, i);
     setAbiertas([primera, i]);
     setProgreso(siguiente);
@@ -86,11 +103,13 @@ export default function JuegoCiberacoso() {
     setNuevas(ganadas);
     ganadas.forEach((x) => registrarEvento(nombre, "insignia", x));
     if (siguiente.partida && terminada(siguiente.partida)) {
+      acabaDeGanar.current = true;
       registrarEvento(nombre, "juego_completado", `${JUEGO}: ${siguiente.partida.puntos} puntos, ${siguiente.partida.intentos} intentos`);
     }
   };
 
   const reiniciar = () => {
+    sonar("barajar");
     const siguiente = { ...progreso, partida: nuevaPartida(ids) };
     setProgreso(siguiente);
     setAbiertas([]); setElegida(null); setNuevas([]);
@@ -141,6 +160,7 @@ export default function JuegoCiberacoso() {
           <p className="mb-5">Hiciste {partida.puntos} puntos en {partida.intentos} intentos.</p>
           <div className="flex flex-wrap justify-center gap-3">
             <Button size="lg" onClick={reiniciar}><RotateCcw aria-hidden="true" /> Jugar otra vez</Button>
+            <Link to="/temas/ciberacoso" className="btn-principal">Seguir al examen</Link>
             <Link to="/logros" className="btn-secundario">Ver mis logros</Link>
           </div>
         </section>

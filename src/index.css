@@ -151,3 +151,14 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------- impresión ---------- */
+/* Del diploma sale solo la hoja, acostada y con sus colores. */
+.hoja-diploma { display: none; }
+@media print {
+  body:has(.hoja-diploma) { background: #fff; }
+  body:has(.hoja-diploma) > #root { display: none; }
+  .hoja-diploma { display: block; page: diploma; break-inside: avoid; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .hoja-diploma svg { display: block; width: 100%; height: auto; max-height: 96vh; }
+}
+@page diploma { size: landscape; margin: 8mm; }

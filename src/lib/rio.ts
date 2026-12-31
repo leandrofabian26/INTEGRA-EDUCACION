@@ -42,11 +42,20 @@ export function tramoEn(indice: number, metros: number): { tramo: Tramo; parte: 
   }
   return { tramo: tramos[tramos.length - 1], parte: 1 };
 }
-const ritmoEn = (t: Tramo, parte: number) => t.velocidad + (t.hasta - t.velocidad) * parte;
+export const ritmoEn = (t: Tramo, parte: number) => t.velocidad + (t.hasta - t.velocidad) * parte;
 
-/* En la subida la bicicleta se va frenando sola; en lo demás acelera hasta su velocidad. */
+/*
+  El río: cada remada empuja y el agua va frenando la canoa hasta dejarla a la
+  velocidad de la corriente. Todo va en proporción al ritmo del tramo.
+*/
+const CORRIENTE = 0.5, TOPE_REMO = 1.15, EMPUJE_REMO = 0.225, FRENO_AGUA = 0.9;
+export const remar = (actual: number, tramo: Tramo, parte: number) => { const r = ritmoEn(tramo, parte); return Math.max(actual, Math.min(r * TOPE_REMO, actual + r * EMPUJE_REMO)); };
+/* De 0 (lo lleva la corriente) a 1 (rema lo más rápido posible). */
+export const fuerzaRemo = (actual: number, tramo: Tramo, parte: number) => { const r = ritmoEn(tramo, parte); return Math.max(0, Math.min(1, (actual / r - CORRIENTE) / (TOPE_REMO - CORRIENTE))); };
+
+/* En la subida la bicicleta se va frenando sola; en la bajada acelera hasta su velocidad. */
 export function nuevaVelocidad(actual: number, tramo: Tramo, parte: number, dt: number): number {
-  if (tramo.tipo === "rio") return ritmoEn(tramo, parte);
+  if (tramo.tipo === "rio") { const corriente = ritmoEn(tramo, parte) * CORRIENTE; return corriente + (actual - corriente) * Math.exp(-FRENO_AGUA * dt); }
   if (tramo.tipo === "bajada") return Math.min(ritmoEn(tramo, parte), actual + 11 * dt);
   return actual * Math.exp(-(actual > VELOCIDAD_MAXIMA_SUBIDA ? 2.5 : FRENO_SUBIDA) * dt);
 }

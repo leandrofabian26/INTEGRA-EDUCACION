@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Home, HelpCircle, LogOut, Medal, User } from "lucide-react";
+import { Award, Home, HelpCircle, LogOut, Medal, User } from "lucide-react";
 import Marca from "@/components/Marca";
 import { cerrarSesion, registrarEvento, sesionActual } from "@/lib/almacen";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -8,6 +8,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 const entradas = [
   { titulo: "Inicio", ruta: "/inicio", icono: Home },
   { titulo: "Logros", ruta: "/logros", icono: Medal },
+  { titulo: "Certificación", corto: "Diploma", ruta: "/certificacion", icono: Award },
   { titulo: "Usuario", ruta: "/cuenta", icono: User },
   { titulo: "Ayuda", ruta: "/ayuda", icono: HelpCircle },
 ];
@@ -26,16 +27,16 @@ export default function Navegacion({ cajon = false }: { cajon?: boolean }) {
   };
 
   if (esMovil && !cajon) {
-    const base = "w-full flex flex-col items-center justify-center gap-0.5 min-h-[3.6rem] rounded-3xl px-1 no-underline text-[0.8rem] font-bold";
+    const base = "w-full flex flex-col items-center justify-center gap-0.5 min-h-[3.6rem] rounded-3xl px-0.5 no-underline text-[0.75rem] font-bold";
     return (
       <nav aria-label="Menú principal" className="vidrio fixed bottom-3 left-3 right-3 rounded-[1.75rem] p-1.5 z-40">
         <ul className="flex justify-around items-stretch">
-          {entradas.map(({ titulo, ruta, icono: Icono }) => {
+          {entradas.map(({ titulo, corto, ruta, icono: Icono }) => {
             const activa = pathname === ruta || (ruta === "/inicio" && /^\/(temas|juegos)\//.test(pathname));
             return (
               <li key={ruta} className="flex-1">
                 <Link to={ruta} aria-current={activa ? "page" : undefined} className={`${base} ${activa ? "text-white bg-primary" : "text-foreground"}`}>
-                  <Icono className="h-6 w-6" aria-hidden="true" /> {titulo}
+                  <Icono className="h-6 w-6" aria-hidden="true" /> {corto ?? titulo}
                 </Link>
               </li>
             );
