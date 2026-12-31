@@ -15,6 +15,7 @@ import { crearEscenaSelva, type EscenaSelva, type MarcadorSelva } from "@/juego2
 import { CADA_PAUSA, DURACION, elegirActividad, PUNTOS_ACTIVIDAD, PUNTOS_FINAL, terminarPartida, VIDA_MAXIMA, type ResultadoSelva } from "@/lib/selva";
 import { enReloj, type ProgresoSelva } from "@/lib/progresos";
 import { guardarProgreso, leerProgreso, registrarEvento } from "@/lib/almacen";
+import { ambiente, sonar } from "@/lib/sonidos";
 import { useSesion } from "@/hooks/useSesion";
 
 const JUEGO = "datos";
@@ -90,6 +91,7 @@ export default function JuegoSelva() {
     guardar(siguiente);
     setResultado(r); setNuevas(ganadas); setAviso(null); setActividad(null);
     setFase(r.gano ? "gano" : "perdio");
+    if (ganadas.length) setTimeout(() => sonar("insignia"), 1500); // después de la victoria
     ganadas.forEach((x) => registrarEvento(nombre, "insignia", x));
     registrarEvento(nombre, r.gano ? "juego_completado" : "partida_perdida", `${JUEGO}: ${enReloj(r.segundos)}, ${r.puntos} puntos, ${r.acertadas} de ${r.respondidas} actividades bien`);
   };
@@ -113,6 +115,9 @@ export default function JuegoSelva() {
     return () => { activa = false; };
   }, [listo, carga]);
   useEffect(() => () => { escena.current?.destruir(); escena.current = null; }, []);
+
+  // Los grillos y las hojas de fondo, solo mientras se juega.
+  useEffect(() => { ambiente(fase === "jugando" ? "selva" : null); }, [fase]);
 
   useEffect(() => {
     if (!aviso) return;
@@ -173,10 +178,12 @@ export default function JuegoSelva() {
     setAviso(null); setResultado(null); setNuevas([]);
     (document.activeElement as HTMLElement | null)?.blur();
     setFase("jugando");
+    sonar("salida");
     escena.current?.iniciar(desdePrueba);
   };
   const responder = (bien: boolean) => {
     if (!actividad) return;
+    sonar(bien ? "acierto" : "fallo");
     if (bien) { partida.current.bien++; escena.current?.premiar(PUNTOS_ACTIVIDAD, true); } else partida.current.falladas.push(...actividad.a.palabras);
     guardar({ ...progreso, respondidas: progreso.respondidas + 1, acertadas: progreso.acertadas + (bien ? 1 : 0) });
     registrarEvento(nombre, "actividad", `${JUEGO}: ${actividad.a.id}, ${bien ? "bien" : "por repasar"}`);
@@ -221,7 +228,7 @@ export default function JuegoSelva() {
           <h1 className={`text-[1.25rem] md:text-[1.6rem] ${enPartida ? "hidden lg:block" : ""}`}>La selva de los datos</h1>
         </div>
         {enPartida && (
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 sm:shrink-0">
             <div className="vidrio rounded-2xl px-2 py-1.5 flex gap-0.5" role="img" aria-label={`Te quedan ${marcador.vida / 2} corazones`}>
               {[0, 1, 2].map((i) => {
                 const lleno = Math.max(0, Math.min(2, marcador.vida - i * 2)) * 50;

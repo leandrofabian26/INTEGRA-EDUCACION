@@ -11,6 +11,7 @@ import { metrosTotales, proteccionPorId, riesgoPorId, terminarNivel, VIDA_MAXIMA
 import type { ProgresoRio } from "@/lib/progresos";
 import { enRevision } from "@/lib/revision";
 import { guardarProgreso, leerProgreso, registrarEvento } from "@/lib/almacen";
+import { ambiente, sonar } from "@/lib/sonidos";
 import { useSesion } from "@/hooks/useSesion";
 
 const JUEGO = "desconocidos";
@@ -94,6 +95,7 @@ export default function JuegoRio() {
     setNuevas(ganadas);
     setAviso(null);
     setFase(r.gano ? "gano" : "perdio");
+    if (ganadas.length) setTimeout(() => sonar("insignia"), 700);
     guardarProgreso(nombre, JUEGO, siguiente);
     ganadas.forEach((x) => registrarEvento(nombre, "insignia", x));
     registrarEvento(nombre, r.gano ? "nivel_superado" : "nivel_perdido", `${JUEGO}: nivel ${nivel + 1}, ${r.puntos} puntos, ${enCorazones(r.vida)}`);
@@ -126,13 +128,24 @@ export default function JuegoRio() {
   // 3, 2, 1 y sale la canoa.
   useEffect(() => {
     if (fase !== "cuenta") return;
+    sonar("cuenta");
     const t = setTimeout(() => {
       if (cuenta > 1) return setCuenta(cuenta - 1);
+      sonar("salida");
       escena.current?.iniciar(nivel);
       setFase("jugando");
     }, 800);
     return () => clearTimeout(t);
   }, [fase, cuenta, nivel]);
+
+  // El agua o el viento de fondo, solo mientras se juega.
+  const { vehiculo } = nivelesRio[nivel];
+  const suena = fase === "cuenta" || fase === "jugando";
+  useEffect(() => { ambiente(!suena ? null : vehiculo === "bici" ? "bici" : "rio"); }, [suena, vehiculo]);
+
+  // En la bicicleta el tiempo sí se acaba: los últimos segundos se oyen.
+  const apura = fase === "jugando" && vehiculo === "bici" && marcador.segundos <= 5 && marcador.segundos > 0;
+  useEffect(() => { if (apura) sonar("tic"); }, [apura, marcador.segundos]);
 
   useEffect(() => {
     if (!aviso) return;

@@ -9,6 +9,7 @@ import { temas } from "@/content/temas";
 import { useCamino } from "@/hooks/useCamino";
 import { guardarModulo, registrarEvento, sesionActual } from "@/lib/almacen";
 import { acierta, armarExamen, calificar, PARA_APROBAR, PREGUNTAS, TIEMPO_EXAMEN, type EnExamen, type ResultadoExamen } from "@/lib/examen";
+import { sonar } from "@/lib/sonidos";
 import { enReloj, esModulo, type IdModulo } from "@/lib/progresos";
 import { enRevision } from "@/lib/revision";
 import NotFound from "./NotFound";
@@ -38,6 +39,7 @@ function Examen({ id }: { id: IdModulo }) {
     const r = calificar(turno, dadas);
     const nueva = r.aprobado && !paso?.aprobado;
     setResultado({ ...r, nueva, aTiempo });
+    sonar(nueva ? "insignia" : r.aprobado ? "victoria" : "fallo");
     const usuario = sesionActual();
     if (!usuario) return;
     const segundos = Math.min(TIEMPO_EXAMEN, Math.round(TIEMPO_EXAMEN - (limite - Date.now()) / 1000));

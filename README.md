@@ -62,6 +62,10 @@ Concurso de preguntas (`/juegos/desinformacion`) basado en los programas de tele
 - El nombre del concursante sale del usuario y se puede cambiar. No se guarda.
 - Personajes (SVG): `src/components/Concursantes.tsx`. Estilos: `src/concurso.css`. No usa motor 3D.
 
+## Sonidos
+
+`src/lib/sonidos.ts` fabrica los sonidos en el navegador: no hay archivos de audio que descargar. En un juego se usa `sonar("acierto")` para un sonido corto y `ambiente("rio")` para el fondo. El botón para silenciar está en `LayoutJuego`, así que sale en todos los juegos, y el equipo recuerda si quedó en silencio.
+
 ## Diseño
 
 Para estudiantes de 11 a 13 años: colores intensos, una isla por sección, paneles de vidrio y movimiento. El fondo (`src/components/Fondo.tsx`) se detiene durante los juegos. Se respetan las opciones del equipo de reducir movimiento y transparencia. Los estilos están en `src/index.css` y las ilustraciones en `src/components/Dibujos.tsx`.

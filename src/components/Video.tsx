@@ -61,7 +61,7 @@ export default function Video({ id, titulo, visto = false, alTerminar }: { id: s
         // Si avanzó más de lo que pudo sonar en este rato, es que adelantó: solo cuenta el segundo al
         // que llegó. Se compara con el reloj porque el navegador revisa menos si la pestaña está oculta.
         const ahora = performance.now();
-        const posible = ((ahora - revisado) / 1000) * VELOCIDAD_MAXIMA + 1;
+        const posible = ((ahora - revisado) / 1000) * VELOCIDAD_MAXIMA + 2;
         const desde = anterior >= 0 && t >= anterior && t - anterior <= posible ? Math.floor(anterior) : Math.floor(t);
         for (let s = desde; s <= t; s++) segundos.add(s);
         anterior = estado === TERMINADO ? -1 : t;

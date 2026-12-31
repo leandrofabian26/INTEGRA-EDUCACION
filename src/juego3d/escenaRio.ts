@@ -5,6 +5,7 @@
 */
 import { DirectionalLight, Fog, Group, HemisphereLight, InstancedMesh, Material, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Scene, Texture, WebGLRenderer } from "three";
 import { nivelesRio, type Tramo } from "@/content/rio";
+import { sonar } from "@/lib/sonidos";
 import {
   crearFilas, DISTANCIA_PERRO, distanciaPerro, EMPUJON_MORDISCO, metrosTotales, nuevaVelocidad, pedalear, proteccionPorId, PUNTOS_AYUDA, PUNTOS_ESQUIVAR, PUNTOS_MEDIO_CORAZON, riesgoPorId, tramoEn,
   VELOCIDAD_MAXIMA_SUBIDA, VIDA_MAXIMA, type Fila, type Resultado,
@@ -122,7 +123,7 @@ export function crearEscenaRio(lienzo: HTMLCanvasElement, avisos: Avisos) {
   let cosas: Cosa[] = [];
   let camino = 1, x = 0, golpe = 0, espera = 0;
   let distancia = 0, reloj = 0, pausa = false, ultimoAviso = "";
-  let cercaPerro = DISTANCIA_PERRO, xPerro = 0, descansoPerro = 0;
+  let cercaPerro = DISTANCIA_PERRO, xPerro = 0, descansoPerro = 0, ladra = 0;
   let rumbo = 0, vuelta = 0; // hacia dónde mira, y el giro que da al caer en un remolino
   let pedal = 0, pedalMeta = 0, inclinacion = 0, polvo = 0;
 
@@ -173,6 +174,7 @@ export function crearEscenaRio(lienzo: HTMLCanvasElement, avisos: Avisos) {
     motivo = por;
     modo = por === "meta" ? "gano" : "perdio";
     espera = por === "meta" ? 1 : 1.4;
+    sonar(por === "meta" ? "victoria" : "derrota");
     if (por === "meta") puntos += vida * PUNTOS_MEDIO_CORAZON;
   };
 
@@ -181,7 +183,7 @@ export function crearEscenaRio(lienzo: HTMLCanvasElement, avisos: Avisos) {
     const alcance = 1.5;
     if (z > alcance) {
       cosa.estado = "pasada";
-      if (cosa.fila.tipo === "riesgo") puntos += PUNTOS_ESQUIVAR;
+      if (cosa.fila.tipo === "riesgo") { puntos += PUNTOS_ESQUIVAR; sonar("esquivar"); }
       return;
     }
     if (z < -alcance) return;
@@ -191,6 +193,7 @@ export function crearEscenaRio(lienzo: HTMLCanvasElement, avisos: Avisos) {
       vida = Math.min(VIDA_MAXIMA, vida + 1);
       chispas.soltar(12, [x, 1.2, -0.6], ["#6df0b0", "#ffe04a", "#ffffff"], 5, 0.17);
       puntos += PUNTOS_AYUDA;
+      sonar("ayuda");
       avisos.alAyuda(cosa.fila.id);
       return;
     }
@@ -199,6 +202,7 @@ export function crearEscenaRio(lienzo: HTMLCanvasElement, avisos: Avisos) {
       cosa.estado = "chocada";
       velocidad *= 0.4;
       golpe = 0.7;
+      sonar("piedritas");
       chispas.soltar(8, [x, 0.4, -0.6], ["#e6dcea", "#d9793f"], 4, 0.15);
       return;
     }
@@ -208,6 +212,7 @@ export function crearEscenaRio(lienzo: HTMLCanvasElement, avisos: Avisos) {
     cosa.estado = "chocada";
     vida -= 1;
     golpe = 1;
+    sonar(cosa.fila.forma === "remolino" ? "remolino" : ambiente === ambientes.bici ? "choque" : "chapuzon");
     chispas.soltar(14, [x, 1, -1], ["#ffe04a", "#ff6a3d", "#ffffff"], 6, 0.2);
     if (ambiente === ambientes.bici) velocidad *= 0.6; // el golpe también frena la bicicleta
     golpes.push(cosa.fila.id);
@@ -231,8 +236,11 @@ export function crearEscenaRio(lienzo: HTMLCanvasElement, avisos: Avisos) {
     if (subiendo) {
       descansoPerro = Math.max(0, descansoPerro - dt);
       if (!descansoPerro) cercaPerro = distanciaPerro(cercaPerro, velocidad, indice, dt);
+      ladra -= dt;
+      if (ladra <= 0 && !descansoPerro && cercaPerro < DISTANCIA_PERRO) { sonar("ladrido"); ladra = 1.5 + Math.random(); }
       if (cercaPerro <= 0.9) {
         velocidad = EMPUJON_MORDISCO;
+        sonar("mordisco");
         golpe = 0.8;
         chispas.soltar(10, [xPerro, 0.8, 1], ["#ffe04a", "#ffffff"], 4, 0.15);
         cercaPerro = 1.6;
@@ -451,11 +459,17 @@ export function crearEscenaRio(lienzo: HTMLCanvasElement, avisos: Avisos) {
     /* Muestra la canoa o la bicicleta mientras corre el 3, 2, 1. */
     preparar(nuevo: number) { revisarModo(); vestir(nivelesRio[nuevo].vehiculo); camino = 1; },
     /* -1 izquierda, 1 derecha */
-    girar(lado: -1 | 1) { if (modo === "jugando" && !pausa) camino = Math.max(0, Math.min(2, camino + lado)); },
+    girar(lado: -1 | 1) {
+      if (modo !== "jugando" || pausa) return;
+      const nuevo = Math.max(0, Math.min(2, camino + lado));
+      if (nuevo !== camino) sonar(ambiente === ambientes.bici ? "giro" : "remada");
+      camino = nuevo;
+    },
     /* Un pedalazo por cada toque; solo empuja en las subidas. */
     pedalear() {
       if (modo !== "jugando" || pausa || tramoEn(indice, recorrido).tramo.tipo !== "subida") return;
       velocidad = pedalear(velocidad, indice);
+      sonar("pedal");
       pedalMeta += Math.PI * 0.8;
     },
     pausar(si: boolean) { pausa = si; },

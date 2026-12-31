@@ -13,6 +13,7 @@ import {
   type EnJuego, type Final, type IdAyuda, type ResultadoConcurso,
 } from "@/lib/concurso";
 import type { ProgresoConcurso } from "@/lib/progresos";
+import { sonar } from "@/lib/sonidos";
 import { guardarProgreso, leerProgreso, registrarEvento } from "@/lib/almacen";
 import { useSesion } from "@/hooks/useSesion";
 
@@ -114,11 +115,13 @@ export default function JuegoConcurso() {
     setQ(servir(p)); setNumero(i); setElegida(null); setVotos(null); setDoble(false); setRevelado(null);
     restante.current = TIEMPO * 1000; setSegundos(TIEMPO);
     decir(frase ?? (i === TOTAL - 1 ? "¡La última pregunta! ¡No me desmayo porque soy un profesional!" : alAzar(saludos)));
+    if (i > 0) sonar("pregunta");
     setFase("pregunta");
   };
 
   const empezar = () => {
     if (!alDia.current) return;
+    sonar("salida");
     const nombreLimpio = apodo.trim() || nombre || "";
     setApodo(nombreLimpio);
     partida.current = armarPartida(alDia.current.vistas);
@@ -135,6 +138,8 @@ export default function JuegoConcurso() {
     const ganadas = siguiente.insignias.filter((x) => !antes.insignias.includes(x));
     guardar(siguiente);
     setResultado(r); setNuevas(ganadas);
+    if (final === "gano") sonar("victoria");
+    if (ganadas.length) setTimeout(() => sonar("insignia"), 1500);
     ganadas.forEach((x) => registrarEvento(nombre, "insignia", x));
     registrarEvento(nombre, final === "gano" ? "juego_completado" : "partida_terminada", `${JUEGO}: ${final}, ${buenas} de ${TOTAL} preguntas bien, ${r.puntos} puntos, ${r.ayudas} ayudas`);
   };
@@ -145,6 +150,7 @@ export default function JuegoConcurso() {
     guardar({ ...alDia.current, respondidas: alDia.current.respondidas + 1, acertadas: alDia.current.acertadas + (bien ? 1 : 0) });
     registrarEvento(nombre, "actividad", `${JUEGO}: ${q.pregunta.id}, ${bien ? "bien" : como === "tiempo" ? "sin tiempo" : "por repasar"}`);
     setRevelado(como);
+    if (!bien) sonar("fallo"); else if (numero < TOTAL - 1) sonar("acierto"); // la última trae la victoria
     decir(bien ? alAzar(aciertos) : como === "tiempo" ? "¡Riiing! Se acabó el tiempo. Mira cuál era." : alAzar(fallos));
     setFase("revelada");
     if (!bien) cerrar(como === "tiempo" ? "tiempo" : "fallo", numero);
@@ -158,6 +164,7 @@ export default function JuegoConcurso() {
     despues(1500, () => {
       if (elegida === q.correcta) return revelar("bien");
       if (!doble) return revelar("mal");
+      sonar("fallo");
       setDoble(false);
       setQ({ ...q, quitadas: [...q.quitadas, elegida] });
       setElegida(null);
@@ -170,6 +177,7 @@ export default function JuegoConcurso() {
   const usar = (id: IdAyuda) => {
     if (!q || !partida.current || !nombre || fase !== "pregunta" || usadas.includes(id)) return;
     setUsadas([...usadas, id]);
+    sonar("poder");
     registrarEvento(nombre, "ayuda", `${JUEGO}: ${id} en ${q.pregunta.id}`);
     if (id === "mitad") {
       const n = quitarMitad(q);
@@ -218,6 +226,8 @@ export default function JuegoConcurso() {
     }, 200);
     return () => clearInterval(t);
   }, [fase, q]);
+
+  useEffect(() => { if (fase === "pregunta" && segundos >= 1 && segundos <= 5) sonar("tic"); }, [fase, segundos]);
 
   // La pausa tapa la pregunta. Si el estudiante cambia de pestaña, se pausa solo.
   const pausar = useCallback(() => setFase((f) => (f === "pregunta" ? "pausa" : f)), []);
