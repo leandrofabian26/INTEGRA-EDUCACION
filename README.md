@@ -38,6 +38,10 @@ Juego en 2D de un solo nivel (`/juegos/datos`): hay que aguantar 5 minutos mient
 - Imágenes: `src/assets/selva` (unos 900 KB, se descargan una vez y quedan guardadas). No se editan a mano: los personajes y las plantas son figuras con volumen escritas en `arte/selva`. Para cambiarlas, corre `node arte/selva/hornear.mjs`, abre http://localhost:8093 en un navegador con tarjeta gráfica y escribe `hornear()` en la consola. El juego nunca carga esa carpeta.
 - Para revisar una parte avanzada, en desarrollo: `/juegos/datos?prueba=200` empieza en el segundo 200.
 
+## Sonidos
+
+`src/lib/sonidos.ts` fabrica los sonidos en el navegador: no hay archivos de audio que descargar. En un juego se usa `sonar("acierto")` para un sonido corto y `ambiente("rio")` para el fondo. El botón para silenciar está en `LayoutJuego`, así que sale en todos los juegos, y el equipo recuerda si quedó en silencio.
+
 ## Diseño
 
 Para estudiantes de 11 a 13 años: colores intensos, una isla por sección, paneles de vidrio y movimiento. El fondo (`src/components/Fondo.tsx`) se detiene durante los juegos. Se respetan las opciones del equipo de reducir movimiento y transparencia. Los estilos están en `src/index.css` y las ilustraciones en `src/components/Dibujos.tsx`.
