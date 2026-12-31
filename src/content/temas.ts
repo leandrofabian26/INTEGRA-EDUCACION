@@ -161,7 +161,7 @@ export const temas: Tema[] = [
         "Si no estás seguro, no la reenvíes.",
       ],
     },
-    comoSeJuega: "Entra a un concurso de televisión y responde 15 preguntas, cada vez más difíciles. Tienes 30 segundos para cada una y 6 ayudas, como el 50:50 y la llamada a un amigo.",
+    comoSeJuega: "Entra a un concurso de televisión y responde 15 preguntas, cada vez más difíciles. Tres son sorpresa: te hacen recordar los otros niveles. Tienes 30 segundos para cada una y 6 ayudas, como el 50:50 y la llamada a un amigo.",
     paraPasar: "Responde bien 10 preguntas en una partida del concurso",
     juego: "/juegos/desinformacion",
   },

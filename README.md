@@ -54,9 +54,10 @@ Juego en 2D de un solo nivel (`/juegos/datos`): hay que aguantar 5 minutos mient
 
 ## ¿Quién quiere ser detective?: noticias falsas
 
-Concurso de preguntas (`/juegos/desinformacion`) basado en los programas de televisión de preguntas y respuestas. Son 15 preguntas por partida, 5 de cada dificultad, con 30 segundos cada una. Al fallar o acabarse el tiempo termina la partida y quedan los puntos del último seguro (preguntas 5 y 10); el estudiante también puede retirarse y llevarse lo ganado.
+Concurso de preguntas (`/juegos/desinformacion`) basado en los programas de televisión de preguntas y respuestas. Son 15 preguntas por partida, con 30 segundos cada una: en cada tramo de 5 hay cuatro de noticias falsas, cada vez más difíciles, y una sorpresa para recordar otro pilar (preguntas 3, 7 y 12, `REPASOS` en `src/lib/concurso.ts`). Antes de la sorpresa la pantalla se pone roja y dice qué pilar toca. Al fallar o acabarse el tiempo termina la partida y quedan los puntos del último seguro (preguntas 5 y 10); el estudiante también puede retirarse y llevarse lo ganado.
 
-- Las 35 preguntas, con pista y explicación: `src/content/concurso.ts`. No se repiten hasta que hayan salido todas las de su dificultad.
+- Las 35 preguntas y las 18 de repaso (6 por pilar), con pista y explicación: `src/content/concurso.ts`. No se repiten hasta que hayan salido todas las de su dificultad o de su pilar.
+- Reloj: suena cada segundo, y dos veces por segundo en los últimos 10.
 - Reglas, premios y ayudas: `src/lib/concurso.ts`. Hay seis ayudas de un solo uso: 50:50, llamada a un amigo, público, cambio de pregunta, doble oportunidad y presentador.
 - El amigo es un robot simulado: no se conecta a ninguna inteligencia artificial. Nunca se equivoca; el público sí, algunas veces, en las preguntas difíciles.
 - El nombre del concursante sale del usuario y se puede cambiar. No se guarda.

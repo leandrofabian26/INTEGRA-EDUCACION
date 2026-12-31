@@ -3,6 +3,10 @@
 .estudio .rayo { position: absolute; top: -12vh; width: 26vw; height: 105vh; transform-origin: 50% 0; clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%); opacity: 0.32; animation: rayo 7s ease-in-out infinite alternate; }
 .estudio .estrella { position: absolute; border-radius: 50%; background: #fff; animation: titila 2.4s ease-in-out infinite alternate; animation-delay: calc(var(--n) * 0.27s); }
 
+/* Pregunta sorpresa de otro pilar: el estudio se pone rojo. Late despacio, sin destellos. */
+.estudio.alerta { background: radial-gradient(ellipse at 50% 30%, #e0203f 0%, #a80f2e 45%, #5c0619 100%); }
+.estudio.alerta::before { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 14vmin 3vmin #ff6a5c; animation: titila 1.1s ease-in-out infinite alternate; }
+
 .escenario { position: relative; overflow: hidden; border-radius: 1.5rem; border: 3px solid rgb(255 255 255 / 0.55); background: linear-gradient(180deg, #2a0f7a 0%, #5a22c9 62%, #ff8a3d 62.5%, #d1541d 100%); }
 .escenario .cortina { position: absolute; top: 0; bottom: 38%; width: 13%; background: repeating-linear-gradient(90deg, #e02f5f 0 14px, #a81848 14px 26px); }
 .tarima { position: relative; z-index: 2; background: linear-gradient(180deg, #ffe07a, #ffab2e); border: 3px solid #fff; color: #231942; }
@@ -14,7 +18,7 @@
 .globo::before { content: ""; position: absolute; left: -11px; bottom: 16px; border: 9px solid transparent; border-right-color: #fff; border-left-width: 3px; }
 
 .opcion { transition: transform 0.15s, filter 0.15s; background: linear-gradient(180deg, #3f51f0, #2430b8); color: #fff; border: 3px solid #a9b8ff; }
-.opcion:not(:disabled):hover { transform: translateY(-2px); filter: brightness(1.15); }
+.opcion:not(:disabled):hover { filter: brightness(1.15); }
 .opcion.elegida { background: linear-gradient(180deg, #ffcf4a, #ff9d1c); color: #231942; border-color: #fff; }
 .opcion.buena { background: linear-gradient(180deg, #14905f, #0a6a45); border-color: #b6ffdb; animation: acierto 0.45s ease-out 2; }
 .opcion.mala { background: linear-gradient(180deg, #c92350, #98113a); border-color: #ffc2d1; animation: falla 0.35s; }
@@ -53,4 +57,4 @@
 @keyframes habla { to { transform: translateY(-4px) rotate(-3deg); } }
 
 /* Modo ligero: quedan los gestos cortos de acierto y fallo; se detiene lo que se mueve siempre. */
-.ligero .estudio *, .ligero .personaje.normal .gesto, .ligero .personaje.piensa .gesto, .ligero .parpadea, .ligero .helice { animation: none; }
+.ligero .estudio *, .ligero .estudio.alerta::before, .ligero .personaje.normal .gesto, .ligero .personaje.piensa .gesto, .ligero .parpadea, .ligero .helice { animation: none; }

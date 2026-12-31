@@ -1,5 +1,5 @@
 /* Reglas del concurso de Noticias falsas. Funciones puras: no guardan ni dibujan nada. */
-import { preguntas, type Dificultad, type Pregunta } from "@/content/concurso";
+import { preguntas, preguntasRepaso, type Dificultad, type Pregunta, type TemaRepaso } from "@/content/concurso";
 import type { ProgresoConcurso } from "./progresos";
 
 export const TIEMPO = 30;               // segundos por pregunta
@@ -7,8 +7,11 @@ export const TIEMPO = 30;               // segundos por pregunta
 export const PREMIOS = [10, 20, 30, 40, 50, 80, 110, 140, 170, 200, 300, 400, 500, 700, 1000];
 /* Preguntas (contando desde 1) que dejan un seguro: esos puntos ya no se pierden. */
 export const SEGUROS = [5, 10];
+/* Lugares (contando desde 1) de las preguntas sorpresa que recuerdan los otros pilares: una en cada tramo. */
+export const REPASOS = [3, 7, 12];
 const POR_DIFICULTAD = PREMIOS.length / 3;
 const DIFICULTADES: Dificultad[] = [1, 2, 3];
+const TEMAS_REPASO: TemaRepaso[] = ["ciberacoso", "desconocidos", "datos"];
 
 export type IdAyuda = "mitad" | "amigo" | "publico" | "cambio" | "doble" | "presentador";
 /* Una pregunta ya en pantalla: opciones barajadas y cuáles se han quitado. */
@@ -28,23 +31,34 @@ export function servir(pregunta: Pregunta): EnJuego {
   return { pregunta, opciones, correcta: opciones.indexOf(pregunta.opciones[0]), quitadas: [] };
 }
 
-/* 5 preguntas de cada dificultad, primero las que no ha visto, y una de repuesto de cada una para el cambio. */
-export function armarPartida(vistas: string[]): { turno: Pregunta[]; repuestos: Record<Dificultad, Pregunta> } {
+/* Las preguntas se sacan por grupos: cada dificultad es uno y cada pilar de repaso es otro. */
+type Grupo = Dificultad | TemaRepaso;
+export const grupoDe = (p: Pregunta): Grupo => p.repaso ?? p.dificultad;
+const TODAS = [...preguntas, ...preguntasRepaso];
+
+/*
+  15 preguntas: en cada tramo de 5, cuatro de su dificultad y una sorpresa de otro
+  pilar, en orden al azar. Van primero las que no ha visto, y queda una de repuesto
+  de cada grupo para el cambio.
+*/
+export function armarPartida(vistas: string[]): { turno: Pregunta[]; repuestos: Record<Grupo, Pregunta> } {
   const turno: Pregunta[] = [];
-  const repuestos = {} as Record<Dificultad, Pregunta>;
-  DIFICULTADES.forEach((d) => {
-    const grupo = barajar(preguntas.filter((p) => p.dificultad === d));
+  const repuestos = {} as Record<Grupo, Pregunta>;
+  const sacar = (g: Grupo, cuantas: number) => {
+    const grupo = barajar(TODAS.filter((p) => grupoDe(p) === g));
     const orden = [...grupo.filter((p) => !vistas.includes(p.id)), ...grupo.filter((p) => vistas.includes(p.id))];
-    turno.push(...orden.slice(0, POR_DIFICULTAD));
-    repuestos[d] = orden[POR_DIFICULTAD];
-  });
+    repuestos[g] = orden[cuantas];
+    return orden.slice(0, cuantas);
+  };
+  DIFICULTADES.forEach((d) => turno.push(...sacar(d, POR_DIFICULTAD - 1)));
+  barajar(TEMAS_REPASO).forEach((t, i) => turno.splice(REPASOS[i] - 1, 0, ...sacar(t, 1)));
   return { turno, repuestos };
 }
 
-/* Anota la pregunta como vista. Cuando ya salieron todas las de su dificultad, esas vuelven a empezar. */
+/* Anota la pregunta como vista. Cuando ya salieron todas las de su grupo, esas vuelven a empezar. */
 export function anotarVista(vistas: string[], p: Pregunta): string[] {
   const nuevas = vistas.includes(p.id) ? vistas : [...vistas, p.id];
-  const grupo = preguntas.filter((x) => x.dificultad === p.dificultad).map((x) => x.id);
+  const grupo = TODAS.filter((x) => grupoDe(x) === grupoDe(p)).map((x) => x.id);
   return grupo.every((id) => nuevas.includes(id)) ? [...nuevas.filter((id) => !grupo.includes(id)), p.id] : nuevas;
 }
 
