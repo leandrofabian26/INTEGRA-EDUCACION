@@ -93,7 +93,7 @@ export const temas: Tema[] = [
         "Cuéntale a un adulto, aunque te haya pedido guardar el secreto.",
       ],
     },
-    comoSeJuega: "Rema por el río y después baja y sube en bicicleta por las vías del Guaviare. Esquiva los obstáculos: cada uno trae escrito un riesgo. Son 10 niveles con cuenta atrás y tienes un solo corazón.",
+    comoSeJuega: "Rema por el río con la barra espaciadora o el botón, y después baja y sube en bicicleta por las vías del Guaviare. Esquiva los obstáculos: cada uno trae escrito un riesgo. Son 10 niveles con cuenta atrás y tienes un solo corazón.",
     paraPasar: "Supera los 10 niveles de la ruta",
     juego: "/juegos/desconocidos",
   },
