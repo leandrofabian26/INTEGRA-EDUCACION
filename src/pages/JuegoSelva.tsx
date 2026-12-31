@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
-  ArrowLeft, BrickWall, EyeOff, Globe, Heart, HeartHandshake, KeyRound, KeySquare, ListChecks, Lock, LogOut, MapPinOff, Pause, Play, RefreshCw, RotateCcw, Save, Shield,
+  ArrowLeft, BrickWall, Crosshair, EyeOff, Globe, Heart, HeartHandshake, KeyRound, KeySquare, ListChecks, Lock, LogOut, MapPinOff, Pause, Play, RefreshCw, RotateCcw, Save, Shield,
   ShieldCheck, Smartphone, UserX, type LucideIcon,
 } from "lucide-react";
 import Confeti from "@/components/Confeti";
@@ -126,7 +126,7 @@ export default function JuegoSelva() {
     setFase("pausa");
   }, [fase]);
 
-  // Teclas para moverse. Si el estudiante cambia de ventana, el juego se pausa solo.
+  // Teclas para moverse y disparar. Si el estudiante cambia de ventana, el juego se pausa solo.
   useEffect(() => {
     if (fase !== "jugando") return;
     const hundidas = new Set<string>();
@@ -138,9 +138,10 @@ export default function JuegoSelva() {
     const baja = (e: KeyboardEvent) => {
       const k = nombreTecla(e.key);
       if (TECLAS[k]) { e.preventDefault(); hundidas.add(k); mover(); }
+      else if (k === " ") { e.preventDefault(); escena.current?.disparar(true); }
       else if (k === "Escape" || k === "p") pausar();
     };
-    const sube = (e: KeyboardEvent) => { if (hundidas.delete(nombreTecla(e.key))) mover(); };
+    const sube = (e: KeyboardEvent) => { if (e.key === " ") escena.current?.disparar(false); else if (hundidas.delete(nombreTecla(e.key))) mover(); };
     const oculta = () => { if (document.hidden) pausar(); };
     window.addEventListener("keydown", baja);
     window.addEventListener("keyup", sube);
@@ -148,6 +149,7 @@ export default function JuegoSelva() {
     document.addEventListener("visibilitychange", oculta);
     return () => {
       escena.current?.mover(0, 0);
+      escena.current?.disparar(false);
       toque.current = null;
       window.removeEventListener("keydown", baja);
       window.removeEventListener("keyup", sube);
@@ -163,6 +165,13 @@ export default function JuegoSelva() {
     window.addEventListener("keydown", tecla);
     return () => window.removeEventListener("keydown", tecla);
   }, [fase, opciones, elegir]);
+
+  // Si la barra espaciadora sigue hundida al salir una pregunta, que no la responda sola.
+  useEffect(() => {
+    const sigue = (e: KeyboardEvent) => { if (e.key === " " && e.repeat) e.preventDefault(); };
+    window.addEventListener("keydown", sigue, true);
+    return () => window.removeEventListener("keydown", sigue, true);
+  }, []);
 
   useEffect(() => { if (["gano", "perdio", "pausa", "subir"].includes(fase)) tarjeta.current?.focus(); }, [fase]);
 
@@ -204,6 +213,10 @@ export default function JuegoSelva() {
     if (palanca.current) palanca.current.style.display = "none";
     escena.current?.mover(0, 0);
   };
+
+  /* Tiene su propio dedo: el otro sigue moviendo la palanca. */
+  const alApretar = (e: React.PointerEvent<HTMLDivElement>) => { e.currentTarget.setPointerCapture(e.pointerId); escena.current?.disparar(true); };
+  const alAflojar = () => escena.current?.disparar(false);
 
   const enPartida = !["inicio", "gano", "perdio"].includes(fase);
   // Segundos hasta la próxima pregunta. En el último tramo ya no hay más.
@@ -251,7 +264,7 @@ export default function JuegoSelva() {
           <p className="max-w-none mb-3">Los enemigos quieren robar tus datos y cada vez llegan más, y más fuertes. Muévete, esquívalos y recoge <strong>palabras que protegen</strong>: cada una te da un poder.</p>
           <ul className="grid gap-2 sm:grid-cols-2 mb-4 text-[0.98rem] leading-snug">
             <li className="rounded-2xl bg-white/80 p-3"><strong>Muévete</strong> con las flechas o con las letras W, A, S y D. En tablet, apoya el dedo y arrástralo.</li>
-            <li className="rounded-2xl bg-white/80 p-3"><strong>Disparas solo.</strong> Apunta siempre al enemigo más cercano.</li>
+            <li className="rounded-2xl bg-white/80 p-3"><strong>Dispara</strong> con la barra espaciadora o con el botón rojo. La bala sale hacia donde miras, y un aro marca a quién le vas a dar.</li>
             <li className="rounded-2xl bg-white/80 p-3"><strong>Recoge las fichas verdes.</strong> La flecha amarilla te muestra dónde hay una. Con las llaves azules subes de nivel.</li>
             <li className="rounded-2xl bg-white/80 p-3"><strong>Cada 2 minutos hay una pausa</strong> con una pregunta. Si aciertas, ganas un corazón.</li>
           </ul>
@@ -275,6 +288,10 @@ export default function JuegoSelva() {
         <>
           <div className="fixed inset-0 z-0 touch-none" aria-hidden="true" onPointerDown={alTocar} onPointerMove={alArrastrar} onPointerUp={alSoltar} onPointerCancel={alSoltar} />
           <div ref={palanca} className="fixed z-10 hidden pointer-events-none h-32 w-32 -ml-16 -mt-16 rounded-full border-4 border-white/80 bg-white/25" aria-hidden="true"><span className="absolute left-8 top-8 h-14 w-14 rounded-full bg-white/90 border-4 border-primary" /></div>
+          <div onPointerDown={alApretar} onPointerUp={alAflojar} onPointerCancel={alAflojar} onContextMenu={(e) => e.preventDefault()} aria-hidden="true"
+            className="fixed z-20 right-4 bottom-20 md:right-8 md:bottom-24 grid place-content-center justify-items-center h-28 w-28 rounded-full border-4 border-white bg-gradient-to-b from-[#ff5b7f]/90 to-[#b3123f]/90 text-white shadow-lg touch-none select-none cursor-pointer active:scale-90 transition-transform">
+            <Crosshair className="h-11 w-11" /><span className="font-titulo leading-none">Disparar</span>
+          </div>
         </>
       )}
 

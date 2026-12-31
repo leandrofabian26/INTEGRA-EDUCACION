@@ -19,7 +19,7 @@ export type Amenaza = { id: IdAmenaza; texto: string; significado: string; enemi
 
 export const protecciones: Proteccion[] = [
   { id: "contrasena", texto: "Contraseña", significado: "Es la llave de tu cuenta. Es personal: no se comparte con amigos.", poder: "Disparas 2 balas a la vez." },
-  { id: "contrasena-segura", texto: "Contraseña segura", significado: "Es larga, mezcla letras, números y símbolos, y no usa tu nombre ni tu cumpleaños.", poder: "Disparas 3 balas cada segundo." },
+  { id: "contrasena-segura", texto: "Contraseña segura", significado: "Es larga, mezcla letras, números y símbolos, y no usa tu nombre ni tu cumpleaños.", poder: "Disparas 3 balas a la vez, como un abanico." },
   { id: "dos-pasos", texto: "Verificación en dos pasos", significado: "Además de la contraseña, la cuenta pide un código. Así no basta con robar la clave.", poder: "Cada bala golpea a más enemigos." },
   { id: "antivirus", texto: "Antivirus", significado: "Programa que busca y elimina programas dañinos en tu equipo.", poder: "Escudos que giran a tu alrededor y golpean." },
   { id: "cortafuegos", texto: "Cortafuegos", significado: "Barrera que bloquea conexiones peligrosas entre internet y tu equipo.", poder: "Un anillo de fuego empuja a los enemigos." },

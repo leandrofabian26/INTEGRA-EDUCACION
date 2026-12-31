@@ -2,13 +2,15 @@
 import type { IdAmenaza, IdProteccion } from "@/content/selva";
 import { CADA_PAUSA, DURACION, type ResultadoSelva } from "@/lib/selva";
 import { crearDibujos, LADO_SUELO, type Dibujo, type Dibujos, type IdFigura, type IdPlanta, type Imagenes, type Recorte } from "./dibujos";
-import { balasAntivirus, crearMundo, curar, darPoder, DURA_FUEGO, paso, RADIO_FUEGO, RADIO_ORBITA, RADIO_PRIVACIDAD, respiro, terminarSiAguanto, type Enemigo, type Mundo } from "./mundo";
+import { apretar, balasAntivirus, blanco, crearMundo, curar, darPoder, DURA_FUEGO, paso, RADIO_FUEGO, RADIO_ORBITA, RADIO_PRIVACIDAD, respiro, terminarSiAguanto, type Enemigo, type Mundo } from "./mundo";
 
 export type MarcadorSelva = { vida: number; segundos: number; puntos: number; avance: number; nivel: number; escudo: boolean; poderes: Partial<Record<IdProteccion, number>> };
 export type EscenaSelva = {
   iniciar(desde?: number): void;
   pausar(si: boolean): void;
   mover(dx: number, dy: number): void;
+  /* Al apretar y al soltar el botón de disparar. */
+  disparar(si: boolean): void;
   elegir(id: IdProteccion): void;
   /* Al cerrar la actividad: `puntos` y corazón si acertó. */
   premiar(puntos: number, corazon: boolean): void;
@@ -42,11 +44,12 @@ export function crearEscenaSelva(lienzo: HTMLCanvasElement, avisos: Avisos, imag
   let nitidez = Math.min(window.devicePixelRatio || 1, ligero ? 0.8 : 1.5);
   let adornos = !ligero;       // brillos, luciérnagas y hojas que se mecen
   let d: Dibujos, hechos = 0;
+  const piso = document.createElement("canvas");
   const tope = () => (ligero ? 70 : 130);
   let m: Mundo = crearMundo(tope());
   let andando = false, destruida = false, pedido = 0, antes = 0;
   let dx = 0, dy = 0, escala = 1, ancho = 0, alto = 0, izq = 0, arr = 0, ultimo = "";
-  let lentos = 0, cuadros = 0, ondaFuego = 0, rumbo = 1;
+  let lentos = 0, cuadros = 0, ondaFuego = 0;
 
   function ajustar() {
     const w = lienzo.clientWidth || innerWidth, h = lienzo.clientHeight || innerHeight;
@@ -57,6 +60,9 @@ export function crearEscenaSelva(lienzo: HTMLCanvasElement, avisos: Avisos, imag
     m.radioVista = Math.hypot(ancho, alto) / 2;
     // Las imágenes solo se rehacen si la pantalla cambió bastante de tamaño.
     if (!hechos || escala > hechos * 1.25 || escala < hechos * 0.6) { d = crearDibujos(imagenes, escala, RADIO_PRIVACIDAD); hechos = escala; }
+    // El pasto llena toda la pantalla: se deja listo en su tamaño exacto para copiarlo sin volver a calcularlo.
+    piso.width = piso.height = Math.round(LADO_SUELO * escala);
+    piso.getContext("2d", { alpha: false })!.drawImage(d.suelo, 0, 0, piso.width, piso.height);
     if (!andando) pintar();
   }
 
@@ -92,16 +98,26 @@ export function crearEscenaSelva(lienzo: HTMLCanvasElement, avisos: Avisos, imag
   }
 
   function pintar() {
-    izq = m.x - ancho / 2; arr = m.y - alto / 2;
+    // La cámara avanza de a puntos completos de pantalla, para que el pasto no tiemble.
+    const px = Math.round((m.x - ancho / 2) * escala), py = Math.round((m.y - alto / 2) * escala), lado = piso.width;
+    izq = px / escala; arr = py / escala;
+    const cx = izq + ancho / 2, cy = arr + alto / 2;
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    for (let x = -(((px % lado) + lado) % lado); x < lienzo.width; x += lado) for (let y = -(((py % lado) + lado) % lado); y < lienzo.height; y += lado) c.drawImage(piso, x, y);
     mundoNormal();
-    for (let x = Math.floor(izq / LADO_SUELO) * LADO_SUELO; x < izq + ancho; x += LADO_SUELO) for (let y = Math.floor(arr / LADO_SUELO) * LADO_SUELO; y < arr + alto; y += LADO_SUELO) c.drawImage(d.suelo, x, y, LADO_SUELO + 0.6, LADO_SUELO + 0.6);
     const T = 560;
     for (let i = Math.floor((izq - 200) / T); i <= (izq + ancho + 200) / T; i++) for (let j = Math.floor((arr - 120) / T); j <= (arr + alto + 120) / T; j++) if (azarFijo(i + 31, j + 17) < 0.6) figura(d.figuras.tierra[0], (i + azarFijo(i, j + 5) * 0.6) * T, (j + azarFijo(i + 5, j) * 0.6) * T);
 
     const plantas = plantasCerca();
     for (const p of plantas) sombra(p.x, p.y, p.id === "ceiba" ? 92 : p.id === "moriche" ? 66 : 46);
     for (const e of m.enemigos) if (Math.abs(e.x - m.x) < ancho / 2 + 60 && Math.abs(e.y - m.y) < alto / 2 + 60) sombra(e.x, e.y + e.radio + 3, e.radio * (e.andar === "volar" ? 0.95 : 1.35));
-    sombra(m.x, m.y + 25, 25);
+    sombra(cx, cy + 25, 25);
+    // Un aro en el piso señala a quién le va a dar.
+    const mira = andando ? blanco(m) : undefined;
+    if (mira) {
+      c.lineWidth = 3; c.strokeStyle = "rgb(255 244 170 / 0.9)";
+      c.beginPath(); c.ellipse(mira.x, mira.y + mira.radio + 3, mira.radio * 1.25, mira.radio * 0.6, 0, 0, 6.283); c.stroke();
+    }
 
     if (m.poderes.privacidad) poner(d.campo, m.x, m.y);
     if (ondaFuego > 0) {
@@ -120,9 +136,9 @@ export function crearEscenaSelva(lienzo: HTMLCanvasElement, avisos: Avisos, imag
     // Solo llevan nombre los más cercanos de cada clase: así se alcanza a leer.
     const cercanos = new Map<IdAmenaza, { e: Enemigo; d: number }>();
     const yo = () => {
-      const [vista, volteado] = VISTAS[rumbo], l = d.figuras[vista], r = l[m.andando ? Math.floor(m.t * (quieto ? 8 : 15)) % 8 : 8 + (quieto ? 0 : Math.floor(m.t * 1.6) % 2)];
+      const [vista, volteado] = VISTAS[m.rumbo], l = d.figuras[vista], r = l[m.andando ? Math.floor(m.t * (quieto ? 8 : 15)) % 8 : 8 + (quieto ? 0 : Math.floor(m.t * 1.6) % 2)];
       c.globalAlpha = m.intocable > 0 && !m.protegido && Math.floor(m.t * 12) % 2 ? 0.45 : 1;
-      if (volteado) torcida(r, m.x, m.y + 26, -1, 0, 0, 1); else figura(r, m.x, m.y + 26);
+      if (volteado) torcida(r, cx, cy + 26, -1, 0, 0, 1); else figura(r, cx, cy + 26);
       c.globalAlpha = 1;
       if (m.protegido > 0) poner(d.burbujaOro, m.x, m.y - 6);
       else if (m.poderes.bloqueo && m.escudo <= 0) poner(d.burbujaAzul, m.x, m.y - 6);
@@ -147,7 +163,7 @@ export function crearEscenaSelva(lienzo: HTMLCanvasElement, avisos: Avisos, imag
       const r = d.figuras[p.id][0], alta = p.id === "ceiba" || p.id === "moriche";
       if (p.x + r.ancho < izq || p.x - r.ancho > izq + ancho || p.y - r.alto > arr + alto) return;
       // Lo que tapa al explorador se vuelve transparente.
-      if (p.y > m.y + 10 && Math.abs(p.x - m.x) < r.ancho * 0.62 && p.y - m.y < r.alto + 30) c.globalAlpha = alta ? 0.38 : 0.6;
+      if (p.y > m.y + 10 && Math.abs(p.x - m.x) < r.ancho * 0.62 && p.y - m.y < r.alto + 30) c.globalAlpha = alta ? 0.28 : 0.5;
       // Cada una con su tamaño, para que no se vean iguales, y mecida por el viento.
       const tam = 0.86 + (p.fase % 1) * 0.3, viento = adornos && !quieto && p.id !== "roca" && p.id !== "tronco" ? Math.sin(m.t * 1.3 + p.fase) * (alta ? 0.018 : 0.05) : 0;
       torcida(r, p.x, p.y, Math.floor(p.fase * 7) % 2 ? tam : -tam, 0, viento, tam);
@@ -220,12 +236,6 @@ export function crearEscenaSelva(lienzo: HTMLCanvasElement, avisos: Avisos, imag
     }
   }
 
-  /* El explorador mira hacia donde camina. Solo gira si el cambio es claro, para que no tiemble al jugar con el dedo. */
-  function girar() {
-    if (Math.hypot(dx, dy) <= 0.12) return;
-    const a = Math.atan2(dy, dx) / (Math.PI / 4), dif = ((a - rumbo + 12) % 8 + 8) % 8 - 4;
-    if (Math.abs(dif) > 0.62) rumbo = (Math.round(a) + 8) % 8;
-  }
   function bajar() {
     m.tope = Math.max(45, m.tope - 20);
     if (nitidez > 0.6) { nitidez = Math.max(0.6, nitidez - 0.2); ajustar(); pintar(); }
@@ -237,7 +247,6 @@ export function crearEscenaSelva(lienzo: HTMLCanvasElement, avisos: Avisos, imag
     antes = t;
     const dt = Math.min(0.05, Math.max(0.001, real));
     const fuegoAntes = m.fuego;
-    girar();
     paso(m, dt, dx, dy);
     ondaFuego = m.fuego > fuegoAntes ? DURA_FUEGO : Math.max(0, ondaFuego - dt);
     pintar();
@@ -270,11 +279,12 @@ export function crearEscenaSelva(lienzo: HTMLCanvasElement, avisos: Avisos, imag
       // Si el equipo pasó a modo ligero después de abrir la página, esta partida ya empieza liviana.
       if (!ligero && esLigero()) { ligero = true; adornos = false; nitidez = Math.min(nitidez, 0.8); }
       m = crearMundo(tope()); m.t = desde; m.pausas = Math.floor(desde / CADA_PAUSA);
-      dx = dy = 0; ondaFuego = 0; rumbo = 1; ultimo = "";
+      dx = dy = 0; ondaFuego = 0; ultimo = "";
       ajustar(); avisarMarcador(); arrancar();
     },
     pausar(si) { if (si) { andando = false; cancelAnimationFrame(pedido); } else arrancar(); },
     mover(x, y) { dx = x; dy = y; },
+    disparar(si) { apretar(m, si); },
     elegir(id) { darPoder(m, id); respiro(m); atender(); avisarMarcador(); arrancar(); },
     premiar(puntos, corazon) { m.puntos += puntos; if (corazon) curar(m, 2); avisarMarcador(); },
     seguir() { respiro(m); if (terminarSiAguanto(m)) atender(); else arrancar(); },
