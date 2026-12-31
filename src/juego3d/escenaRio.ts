@@ -7,7 +7,7 @@ import { DirectionalLight, Fog, Group, HemisphereLight, InstancedMesh, Material,
 import { nivelesRio, type Tramo } from "@/content/rio";
 import { sonar } from "@/lib/sonidos";
 import {
-  crearFilas, DISTANCIA_PERRO, distanciaPerro, EMPUJON_MORDISCO, metrosTotales, nuevaVelocidad, pedalear, proteccionPorId, PUNTOS_AYUDA, PUNTOS_ESQUIVAR, PUNTOS_MEDIO_CORAZON, riesgoPorId, tramoEn,
+  crearFilas, DISTANCIA_PERRO, distanciaPerro, EMPUJON_MORDISCO, fuerzaRemo, metrosTotales, nuevaVelocidad, pedalear, proteccionPorId, PUNTOS_AYUDA, PUNTOS_ESQUIVAR, PUNTOS_MEDIO_CORAZON, remar, riesgoPorId, ritmoEn, tramoEn,
   VELOCIDAD_MAXIMA_SUBIDA, VIDA_MAXIMA, type Fila, type Resultado,
 } from "@/lib/rio";
 import { ANCHO_CAMINO, bordes, crearAyuda, crearChispas, crearMeta, crearObstaculo, crearPiedra, crearPiedritas, crearRemolino, olvidarComunes } from "./obstaculos";
@@ -18,7 +18,7 @@ export type Marcador = {
   segundos: number; vida: number; puntos: number;
   avance: number;          // de 0 a 100, hasta la meta
   terreno: Tramo["tipo"];
-  fuerza: number;          // de 0 a 10, solo en las subidas
+  fuerza: number;          // de 0 a 10, en el río y en las subidas
   perro: boolean;          // el perro está por alcanzarlo
 };
 export type Avisos = {
@@ -38,7 +38,7 @@ const FIN_SELVA = 132;     // un poco después de donde la neblina lo tapa todo
 const AVISO_PIEDRA = 0.95; // segundos antes de llegar en que la piedra deja de seguir al niño: el tiempo para esquivarla
 const INCLINACION = { rio: 0, bajada: -0.13, subida: 0.15 };
 
-type Cosa = { fila: Fila; grupo: Group; eje?: Group; lado?: number; aro?: Group; estado: "viene" | "chocada" | "pasada"; tiempo: number };
+type Cosa = { fila: Fila; grupo: Group; eje?: Group; lado?: number; aro?: Group; estado: "viene" | "chocada" | "pasada"; tiempo: number; fija?: boolean };
 
 export function crearEscenaRio(lienzo: HTMLCanvasElement, avisos: Avisos) {
   const calma = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -126,6 +126,7 @@ export function crearEscenaRio(lienzo: HTMLCanvasElement, avisos: Avisos) {
   let cercaPerro = DISTANCIA_PERRO, xPerro = 0, descansoPerro = 0, ladra = 0;
   let rumbo = 0, vuelta = 0; // hacia dónde mira, y el giro que da al caer en un remolino
   let pedal = 0, pedalMeta = 0, inclinacion = 0, polvo = 0;
+  let brazada = 1, ladoRemo = 1; // la remada va de 0 a 1, una vez por cada lado
 
   let ambiente = ambientes.canoa;
   const vestir = (vehiculo: "canoa" | "bici") => {
@@ -137,12 +138,12 @@ export function crearEscenaRio(lienzo: HTMLCanvasElement, avisos: Avisos) {
 
   // Solo avisa cuando cambia algo que se ve, para no redibujar la página en cada cuadro.
   const avisar = () => {
-    const { tramo } = tramoEn(indice, recorrido);
+    const { tramo, parte } = tramoEn(indice, recorrido);
     const m: Marcador = {
       segundos: Math.max(0, Math.ceil(nivelesRio[indice].segundos - transcurrido)), vida: Math.max(0, vida), puntos,
       avance: Math.min(100, Math.round((recorrido / metrosTotales(indice)) * 50) * 2),
       terreno: tramo.tipo,
-      fuerza: tramo.tipo === "subida" ? Math.max(0, Math.min(10, Math.round((velocidad / VELOCIDAD_MAXIMA_SUBIDA) * 10))) : 0,
+      fuerza: tramo.tipo === "subida" ? Math.max(0, Math.min(10, Math.round((velocidad / VELOCIDAD_MAXIMA_SUBIDA) * 10))) : tramo.tipo === "rio" ? Math.round(fuerzaRemo(velocidad, tramo, parte) * 10) : 0,
       perro: tramo.tipo === "subida" && cercaPerro < 4,
     };
     const clave = Object.values(m).join();
@@ -220,6 +221,13 @@ export function crearEscenaRio(lienzo: HTMLCanvasElement, avisos: Avisos) {
     if (vida <= 0) terminar("golpes");
   };
 
+  /* Mete el remo al agua, una vez por cada lado. */
+  const darRemada = () => {
+    brazada = 0;
+    ladoRemo = -ladoRemo;
+    if (!calma) chispas.soltar(ligero ? 3 : 6, [x + ladoRemo * 1.7, 0.15, -0.5], ["#ffffff", "#9ff0ee"], 3.2, 0.14);
+  };
+
   const mover = (dt: number) => {
     reloj += dt;
     const enBici = ambiente === ambientes.bici;
@@ -263,7 +271,9 @@ export function crearEscenaRio(lienzo: HTMLCanvasElement, avisos: Avisos) {
       if (piedra && modo === "jugando" && cosa.estado === "viene") {
         const { position } = cosa.grupo;
         // Busca al niño y, cuando ya está cerca, sigue derecho por el camino que escogió.
-        const sigue = -falta > velocidad * AVISO_PIEDRA;
+        // Cuenta como si remara a buen ritmo, para que frenar o acelerar no cambie la decisión.
+        cosa.fija ||= -falta <= Math.max(velocidad, ritmoEn(tramo, parte)) * AVISO_PIEDRA;
+        const sigue = !cosa.fija;
         const hacia = sigue ? (camino - 1) * ANCHO_CAMINO : Math.round(position.x / ANCHO_CAMINO) * ANCHO_CAMINO;
         const paso = (sigue ? 3.4 : 9) * dt;
         position.x += Math.max(-paso, Math.min(paso, hacia - position.x));
@@ -288,8 +298,7 @@ export function crearEscenaRio(lienzo: HTMLCanvasElement, avisos: Avisos) {
     const meta = metrosTotales(indice);
     if (modo === "jugando") {
       if (recorrido >= meta) terminar("meta");
-      // En el río la cuenta atrás termina justo en el puerto, así que solo cuenta en la bicicleta.
-      else if (enBici && transcurrido >= nivelesRio[indice].segundos) terminar("tiempo");
+      else if (transcurrido >= nivelesRio[indice].segundos) terminar("tiempo");
       avisar();
     } else if (modo !== "paseo") {
       espera -= dt;
@@ -328,12 +337,22 @@ export function crearEscenaRio(lienzo: HTMLCanvasElement, avisos: Avisos) {
       bici.cuerpo.rotation.z = subiendo ? Math.sin(pedal) * 0.12 : 0;
     } else {
       jugador.position.y = Math.sin(reloj * 2.3) * 0.05;
-      jugador.rotation.x = Math.sin(reloj * 1.9) * 0.02;
-      jugador.rotation.z = -giro * 0.12 + ladeo;
+      // En el menú rema solo; en el juego, una remada por cada toque.
+      if (modo === "paseo" && brazada >= 1.9) darRemada();
+      brazada += dt / 0.42;
+      const parteRemo = Math.min(1, brazada), hala = Math.sin(parteRemo * Math.PI);
+      // El remo entra adelante, va hacia atrás por el agua y el cuerpo lo acompaña.
+      const sigueRemo = Math.min(1, dt * 24), { remada, cuerpo } = nino;
+      const barre = brazada < 1 ? ladoRemo * (0.75 - parteRemo * 1.5) : 0;
+      remada.rotation.y += (barre - remada.rotation.y) * sigueRemo;
+      remada.rotation.z += (-ladoRemo * (0.1 + hala * 0.5) - remada.rotation.z) * sigueRemo;
+      cuerpo.rotation.x += (hala * (0.5 - parteRemo) * -0.7 - cuerpo.rotation.x) * sigueRemo;
+      cuerpo.rotation.z = -ladoRemo * hala * 0.1;
+      jugador.position.z += ((calma ? 0 : hala * -0.45) - jugador.position.z) * Math.min(1, dt * 14);
+      jugador.rotation.x = Math.sin(reloj * 1.9) * 0.02 + (calma ? 0 : hala * 0.05);
+      jugador.rotation.z = -giro * 0.12 + ladeo - (calma ? 0 : ladoRemo * hala * 0.05);
       estela.position.x = x;
-      const ritmo = reloj * (modo === "paseo" ? 2.4 : 6);
-      nino.remada.rotation.set(0, Math.cos(ritmo) * 0.45, Math.sin(ritmo) * 0.42);
-      nino.cuerpo.rotation.z = Math.sin(ritmo) * 0.07;
+      estela.scale.z = modo === "jugando" ? 0.45 + fuerzaRemo(velocidad, tramo, parte) * 0.75 : 0.7;
       // La tonina salta cerca de una orilla, lejos del camino de la canoa.
       const salto = calma ? 9 : (reloj + 5) % 9, orilla = Math.floor((reloj + 5) / 9) % 2 ? 1 : -1;
       tonina.visible = salto < 1.5;
@@ -345,12 +364,11 @@ export function crearEscenaRio(lienzo: HTMLCanvasElement, avisos: Avisos) {
     }
     ambiente.ondear(calma ? 0 : reloj, Math.min(1, Math.abs(velocidad) / 26));
 
-    // Gotas del remo o polvo de las llantas.
+    // Polvo de las llantas.
     polvo -= dt;
-    if (!calma && polvo <= 0 && velocidad > (enBici ? 11 : 0)) {
-      polvo = enBici ? 0.09 : modo === "paseo" ? 0.65 : 0.26;
-      if (enBici) chispas.soltar(2, [x, 0.15, 1.2], ["#f0a468", "#ffd0a0"], 2.4, 0.1);
-      else chispas.soltar(ligero ? 2 : 3, [x + (Math.sin(reloj * (modo === "paseo" ? 2.4 : 6)) > 0 ? -1.7 : 1.7), 0.15, -0.3], ["#ffffff", "#9ff0ee"], 2.4, 0.12);
+    if (!calma && enBici && polvo <= 0 && velocidad > 11) {
+      polvo = 0.09;
+      chispas.soltar(2, [x, 0.15, 1.2], ["#f0a468", "#ffd0a0"], 2.4, 0.1);
     }
     chispas.mover(dt, velocidad * dt);
 
@@ -462,12 +480,19 @@ export function crearEscenaRio(lienzo: HTMLCanvasElement, avisos: Avisos) {
     girar(lado: -1 | 1) {
       if (modo !== "jugando" || pausa) return;
       const nuevo = Math.max(0, Math.min(2, camino + lado));
-      if (nuevo !== camino) sonar(ambiente === ambientes.bici ? "giro" : "remada");
+      if (nuevo !== camino) sonar("giro");
       camino = nuevo;
     },
-    /* Un pedalazo por cada toque; solo empuja en las subidas. */
-    pedalear() {
-      if (modo !== "jugando" || pausa || tramoEn(indice, recorrido).tramo.tipo !== "subida") return;
+    /* Una remada o un pedalazo por cada toque. En las bajadas no hace falta. */
+    impulsar() {
+      if (modo !== "jugando" || pausa) return;
+      const { tramo, parte } = tramoEn(indice, recorrido);
+      if (tramo.tipo === "rio") {
+        velocidad = remar(velocidad, tramo, parte);
+        darRemada();
+        sonar("remada");
+      }
+      if (tramo.tipo !== "subida") return;
       velocidad = pedalear(velocidad, indice);
       sonar("pedal");
       pedalMeta += Math.PI * 0.8;

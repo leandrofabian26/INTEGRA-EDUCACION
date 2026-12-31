@@ -142,8 +142,8 @@ export default function JuegoRio() {
   const suena = fase === "cuenta" || fase === "jugando";
   useEffect(() => { ambiente(!suena ? null : vehiculo === "bici" ? "bici" : "rio"); }, [suena, vehiculo]);
 
-  // En la bicicleta el tiempo sí se acaba: los últimos segundos se oyen.
-  const apura = fase === "jugando" && vehiculo === "bici" && marcador.segundos <= 5 && marcador.segundos > 0;
+  // Los últimos segundos se oyen.
+  const apura = fase === "jugando" && marcador.segundos <= 5 && marcador.segundos > 0;
   useEffect(() => { if (apura) sonar("tic"); }, [apura, marcador.segundos]);
 
   useEffect(() => {
@@ -164,8 +164,8 @@ export default function JuegoRio() {
     const tecla = (e: KeyboardEvent) => {
       const lado = ["ArrowLeft", "a", "A"].includes(e.key) ? -1 : ["ArrowRight", "d", "D"].includes(e.key) ? 1 : 0;
       if (lado) { e.preventDefault(); if (!e.repeat) escena.current?.girar(lado); }
-      // Dejar la barra hundida no sirve: cada pedalazo es un toque.
-      else if (e.code === "Space") { e.preventDefault(); if (!e.repeat) escena.current?.pedalear(); }
+      // Dejar la barra hundida no sirve: cada remada o pedalazo es un toque.
+      else if (e.code === "Space") { e.preventDefault(); if (!e.repeat) escena.current?.impulsar(); }
       else if (["Escape", "p", "P"].includes(e.key)) pausar();
     };
     const oculta = () => { if (document.hidden) pausar(); };
@@ -196,6 +196,12 @@ export default function JuegoRio() {
   const enRio = fase === "jugando" || fase === "cuenta" || fase === "pausa";
   const enBici = datos.vehiculo === "bici";
   const subiendo = fase === "jugando" && marcador.terreno === "subida";
+  const conFuerza = !enBici || subiendo; // aquí avanza por su propio esfuerzo
+  const animo = subiendo
+    ? marcador.perro ? "¡Viene el perro! ¡Pedalea!" : marcador.fuerza < 4 ? "¡Subida! ¡Pedalea más rápido!" : "¡Subida! ¡Sigue pedaleando!"
+    : !enBici && marcador.fuerza < 4 ? "¡Rema! ¡Rema más rápido!" : "";
+  const accion = enBici ? (subiendo ? "¡Pedalea!" : "Pedalear") : "¡Rema!";
+  const IconoAccion = enBici ? Bike : Sailboat;
   const letrero = aviso && (aviso.tipo === "perro" ? MORDISCO : (aviso.tipo === "riesgo" ? riesgoPorId : proteccionPorId)[aviso.id]);
 
   const flecha = (lado: -1 | 1) => (
@@ -205,7 +211,7 @@ export default function JuegoRio() {
       // Responde al tocar, no al soltar. El clic solo cuenta si viene del teclado.
       onPointerDown={() => escena.current?.girar(lado)}
       onClick={(e) => { if (e.detail === 0) escena.current?.girar(lado); }}
-      className={`vidrio pointer-events-auto grid place-items-center rounded-full text-primary touch-manipulation select-none active:scale-90 transition-transform ${enBici ? "h-16 w-16 sm:h-20 sm:w-20" : "h-20 w-20"}`}
+      className={`vidrio pointer-events-auto grid place-items-center rounded-full text-primary touch-manipulation select-none active:scale-90 transition-transform h-16 w-16 sm:h-20 sm:w-20`}
     >
       {lado < 0 ? <ArrowLeft className="h-10 w-10" aria-hidden="true" /> : <ArrowRight className="h-10 w-10" aria-hidden="true" />}
     </button>
@@ -246,7 +252,7 @@ export default function JuegoRio() {
           </p>
           <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4 mb-4 text-[0.98rem] leading-snug">
             <li className="rounded-2xl bg-white/80 p-3 flex sm:flex-col gap-2"><span className="flex gap-1 shrink-0" aria-hidden="true"><kbd className="grid place-items-center h-8 w-8 rounded-lg bg-primary text-white"><ArrowLeft className="h-5 w-5" /></kbd><kbd className="grid place-items-center h-8 w-8 rounded-lg bg-primary text-white"><ArrowRight className="h-5 w-5" /></kbd></span>Gira con las flechas del teclado o con los botones.</li>
-            <li className="rounded-2xl bg-white/80 p-3 flex sm:flex-col gap-2"><Bike className="h-8 w-8 shrink-0 text-primary" aria-hidden="true" />En las subidas pedalea: toca muchas veces la barra espaciadora o el botón, o te muerde el perro.</li>
+            <li className="rounded-2xl bg-white/80 p-3 flex sm:flex-col gap-2"><span className="flex gap-1 shrink-0 text-primary" aria-hidden="true"><Sailboat className="h-8 w-8" /><Bike className="h-8 w-8" /></span>Toca muchas veces la barra espaciadora o el botón para remar en el río y pedalear en las subidas, donde te persigue un perro.</li>
             <li className="rounded-2xl bg-white/80 p-3 flex sm:flex-col gap-2"><Heart className="h-8 w-8 shrink-0 text-[#d6204f] fill-[#ff3f6c]" aria-hidden="true" />Tienes un solo corazón. Con 2 golpes lo pierdes.</li>
             <li className="rounded-2xl bg-white/80 p-3 flex sm:flex-col gap-2"><LifeBuoy className="h-8 w-8 shrink-0 text-navega-alga" aria-hidden="true" />Las ayudas verdes te devuelven medio corazón.</li>
           </ul>
@@ -316,27 +322,26 @@ export default function JuegoRio() {
           )}
           {fase === "jugando" && (
             <>
-              {subiendo && (
+              {animo && (
                 <p className="fixed inset-x-0 bottom-32 sm:bottom-36 z-10 pointer-events-none text-center font-titulo text-[1.5rem] sm:text-[1.9rem] text-white max-w-none [text-shadow:0_2px_10px_rgb(20_10_80/0.95)]" role="status">
-                  {marcador.perro ? "¡Viene el perro! ¡Pedalea!" : marcador.fuerza < 4 ? "¡Subida! ¡Pedalea más rápido!" : "¡Subida! ¡Sigue pedaleando!"}
+                  {animo}
                 </p>
               )}
               <div className="fixed inset-x-0 bottom-4 z-10 px-4 flex items-end justify-between pointer-events-none">
-                {enBici ? <div className="flex gap-2">{flecha(-1)}{flecha(1)}</div> : flecha(-1)}
+                {/* Un pulgar gira y el otro rema o pedalea. */}
+                <div className="flex gap-2">{flecha(-1)}{flecha(1)}</div>
                 <button type="button" onClick={pausar} aria-label="Pausar" className="vidrio pointer-events-auto grid place-items-center h-12 w-12 rounded-full text-primary"><Pause className="h-6 w-6" aria-hidden="true" /></button>
-                {enBici ? (
-                  <button
+                <button
                     type="button"
-                    aria-label="Pedalear"
-                    onPointerDown={() => escena.current?.pedalear()}
-                    onClick={(e) => { if (e.detail === 0) escena.current?.pedalear(); }}
-                    className={`pointer-events-auto relative overflow-hidden grid place-items-center h-24 w-24 sm:h-28 sm:w-28 rounded-full border-4 border-white text-white leading-none touch-manipulation select-none active:scale-90 transition-transform ${subiendo ? "bg-[#a3420f]" : "bg-[#5d6484]"}`}
+                    aria-label={enBici ? "Pedalear" : "Remar"}
+                    onPointerDown={() => escena.current?.impulsar()}
+                    onClick={(e) => { if (e.detail === 0) escena.current?.impulsar(); }}
+                    className={`pointer-events-auto relative overflow-hidden grid place-items-center h-24 w-24 sm:h-28 sm:w-28 rounded-full border-4 border-white text-white leading-none touch-manipulation select-none active:scale-90 transition-transform ${conFuerza ? "bg-[#a3420f]" : "bg-[#5d6484]"}`}
                   >
                     {/* Se llena con la fuerza que lleva. */}
                     <span className="absolute inset-x-0 bottom-0 bg-[#18875a]" style={{ height: `${marcador.fuerza * 10}%` }} aria-hidden="true" />
-                    <span className="relative flex flex-col items-center gap-1"><Bike className="h-9 w-9" aria-hidden="true" /><span className="text-[0.95rem] font-bold">{subiendo ? "¡Pedalea!" : "Pedalear"}</span></span>
-                  </button>
-                ) : flecha(1)}
+                    <span className="relative flex flex-col items-center gap-1"><IconoAccion className="h-9 w-9" aria-hidden="true" /><span className="text-[0.95rem] font-bold">{accion}</span></span>
+                </button>
               </div>
             </>
           )}
@@ -353,7 +358,7 @@ export default function JuegoRio() {
           ) : (
             <>
               <h2 className="mb-1 text-[1.8rem] text-[#a3123f]">¡Te ha alcanzado el acosador!</h2>
-              <p className="mb-3 max-w-none">{resultado.motivo === "tiempo" && "Se acabó el tiempo: en la subida, pedalea con toques más rápidos. "}Esta vez no pudiste bloquearlo, pero puedes volver a intentarlo. Si algo así te pasa de verdad, <strong>no es tu culpa</strong> y sí hay qué hacer:</p>
+              <p className="mb-3 max-w-none">{resultado.motivo === "tiempo" && `Se acabó el tiempo: ${enBici ? "en la subida, pedalea" : "rema"} con toques más rápidos. `}Esta vez no pudiste bloquearlo, pero puedes volver a intentarlo. Si algo así te pasa de verdad, <strong>no es tu culpa</strong> y sí hay qué hacer:</p>
               <ol className="grid gap-2 sm:grid-cols-2 mb-3">
                 {["No le respondas más.", "Guarda capturas como prueba.", "Bloquéalo y repórtalo.", "Cuéntale a un adulto de confianza."].map((paso, i) => (
                   <li key={paso} className="rounded-2xl bg-white/80 p-2.5 flex items-center gap-3"><span className="grid place-items-center h-8 w-8 shrink-0 rounded-full bg-navega-alga text-white font-titulo">{i + 1}</span>{paso}</li>

@@ -19,8 +19,8 @@ Hay 4 niveles, uno por tema. Cada uno tiene su página en `/temas/<id>`: explica
 
 Juego en 3D de 10 niveles (`/juegos/desconocidos`). Los obstáculos llevan escrito un riesgo y hay que esquivarlos. Hay un corazón por nivel y cada golpe quita medio (`VIDA_MAXIMA` en `src/lib/rio.ts`); las ayudas verdes devuelven medio. Al perder se repite solo ese nivel.
 
-- **Niveles 1 a 3, en canoa:** además de árboles hay remolinos en la mitad y piedras que flotan hacia el niño. El río va cada vez más rápido y la cuenta atrás es lo que falta para llegar al puerto.
-- **Niveles 4 a 10, en bicicleta:** en la bajada hay que esquivar, también piedras pequeñas que solo frenan. En la subida hay que pedalear con la barra espaciadora o el botón de la pantalla; si un perro alcanza la bicicleta, la frena y la devuelve un poco. Aquí la cuenta atrás es un límite: si se acaba antes de la meta, se pierde.
+- **Niveles 1 a 3, en canoa:** además de árboles hay remolinos en la mitad y piedras que flotan hacia el niño. Se rema con la barra espaciadora o el botón de la pantalla, una remada por toque. Sin remar, la corriente lleva la canoa a la mitad de la velocidad y no alcanza el tiempo; con toque y medio por segundo sí.
+- **Niveles 4 a 10, en bicicleta:** en la bajada hay que esquivar, también piedras pequeñas que solo frenan. En la subida hay que pedalear con la barra espaciadora o el botón de la pantalla; si un perro alcanza la bicicleta, la frena y la devuelve un poco. En todos los niveles la cuenta atrás es un límite: si se acaba antes de la meta, se pierde.
 
 - Textos, tiempos y dificultad: `src/content/rio.ts`.
 - Reglas: `src/lib/rio.ts`. Siempre queda un camino libre.
