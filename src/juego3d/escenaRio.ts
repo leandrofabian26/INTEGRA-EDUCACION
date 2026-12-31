@@ -33,6 +33,7 @@ const MEDIO_NINO = 0.55;   // ancho para los choques, un poco menor que el dibuj
 const VELOCIDAD_LADO = ANCHO_CAMINO / 0.2;
 const VELOCIDAD_PASEO = 5;
 const TRAMOS = 3;
+const FIN_SELVA = 132;     // un poco después de donde la neblina lo tapa todo
 const AVISO_PIEDRA = 0.95; // segundos antes de llegar en que la piedra deja de seguir al niño: el tiempo para esquivarla
 const INCLINACION = { rio: 0, bajada: -0.13, subida: 0.15 };
 
@@ -348,7 +349,11 @@ export function crearEscenaRio(lienzo: HTMLCanvasElement, avisos: Avisos) {
 
     // Paisaje
     ambiente.suelo.avanzar(distancia);
-    tramos.forEach((t, i) => { t.position.z = ((distancia + i * LARGO_TRAMO) % (LARGO_TRAMO * TRAMOS)) - 125; });
+    tramos.forEach((t, i) => {
+      t.position.z = ((distancia + i * LARGO_TRAMO) % (LARGO_TRAMO * TRAMOS)) - 125;
+      // Lo que está más allá de la neblina no se dibuja.
+      t.children.forEach((mitad, k) => { mitad.visible = t.position.z - (k * LARGO_TRAMO) / 2 > -FIN_SELVA; });
+    });
     nubes.position.x = Math.sin(reloj * 0.02) * 14;
     aves.aletear(reloj);
     aves.grupo.position.set(((reloj * 3.2) % 90) - 45, 10 + Math.sin(reloj) * 0.6, -34);

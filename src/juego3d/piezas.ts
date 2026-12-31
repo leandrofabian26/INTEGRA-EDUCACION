@@ -65,7 +65,7 @@ function entre(desde: Punto, hasta: Punto, crear: (largo: number) => BufferGeome
   const medio = a.clone().add(b).multiplyScalar(0.5);
   return crear(a.distanceTo(b)).applyQuaternion(hacia(a, b)).translate(medio.x, medio.y, medio.z);
 }
-export const palo = (a: Punto, b: Punto, grosor: number, punta = grosor, lados = 6) => entre(a, b, (l) => new CylinderGeometry(punta, grosor, l, lados));
+export const palo = (a: Punto, b: Punto, grosor: number, punta = grosor, lados = 6) => entre(a, b, (l) => new CylinderGeometry(punta, grosor, l, lados, 1, true));
 export const miembro = (a: Punto, b: Punto, grosor: number) => entre(a, b, (l) => new CapsuleGeometry(grosor, l, 3, 8));
 
 /* Pone una malla hecha a lo largo de Y entre dos puntos. */

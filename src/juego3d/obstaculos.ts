@@ -102,8 +102,8 @@ const comunes = () => ({
     ...[-1.3, 1.3].flatMap((x) => [pinta(palo([x, -0.15, -0.1], [x, 1.1, -0.1], 0.1), "#a8713f", "#6b3f1f"), pinta(new TorusGeometry(0.11, 0.035, 3, 6).rotateX(Math.PI / 2).translate(x, 0.74, -0.1), "#ffe3a3")]),
   ]),
   salvavidas: juntar([
-    pinta(new TorusGeometry(0.85, 0.28, 9, 22).rotateX(Math.PI / 2), "#ff7a33", "#f0480f"),
-    ...[0, 1, 2, 3].map((i) => pinta(new TorusGeometry(0.85, 0.3, 9, 5, 0.5).rotateX(Math.PI / 2).rotateY((i * Math.PI) / 2), "#ffffff")),
+    pinta(new TorusGeometry(0.85, 0.28, 7, 16).rotateX(Math.PI / 2), "#ff7a33", "#f0480f"),
+    ...[0, 1, 2, 3].map((i) => pinta(new TorusGeometry(0.85, 0.3, 7, 3, 0.5).rotateX(Math.PI / 2).rotateY((i * Math.PI) / 2), "#ffffff")),
   ]),
   escudo: escudo(),
   rocas: juntar([roca(0.95, -0.95, 0.1, 0, 0.3), roca(1.15, 0.1, 0.2, 0.1, 1.4, "#c4b9cc"), roca(0.8, 1.1, 0, -0.1, 2.2), musgo(0.55, 0, 1.13, 0), musgo(0.4, -1, 0.85, 0)]),
@@ -147,12 +147,12 @@ function troncoCaido(desde: number, hasta: number, copa: boolean) {
   const sentido = Math.sign(hasta - desde) || 1, largo = Math.abs(hasta - desde);
   const en = (d: number) => desde + sentido * d;
   const piezas = [pinta(palo([desde, 0, 0], [hasta, 0, 0], 0.58, copa ? 0.42 : 0.5, 9), "#a9713f", "#5c3620")];
-  for (let d = 0.8; d < largo - 0.4; d += 1.1) piezas.push(pinta(new TorusGeometry(0.52, 0.06, 3, 9).rotateY(Math.PI / 2).translate(en(d), 0, 0), "#7a4a2a"));
+  for (let d = 0.8; d < largo - 0.4; d += 1.5) piezas.push(pinta(new TorusGeometry(0.52, 0.06, 3, 8).rotateY(Math.PI / 2).translate(en(d), 0, 0), "#7a4a2a"));
   // Corte claro con anillos
   for (const [x, lado] of [[desde, -1], [hasta, 1]]) piezas.push(pinta(new CylinderGeometry(0.4, 0.4, 0.06, 9).rotateZ(Math.PI / 2).translate(x + lado * sentido * 0.02, 0, 0), "#f0c890"), pinta(new CylinderGeometry(0.2, 0.2, 0.08, 9).rotateZ(Math.PI / 2).translate(x + lado * sentido * 0.03, 0, 0), "#c98a4a"));
   for (const d of [largo * 0.3, largo * 0.62]) piezas.push(musgo(0.42, en(d), 0.5, 0.1), pinta(palo([en(d + 0.4), 0.3, 0.2], [en(d + 0.75), 0.95, 0.5], 0.12, 0.07, 5), "#8f5a36"));
   if (copa) {
-    for (const [d, y, z, s] of [[-0.5, 0.25, -0.75, 0.8], [-0.9, -0.05, 0.6, 0.62], [-1.9, 0.25, -0.8, 0.7], [-0.1, 0.1, 0, 0.55]]) piezas.push(pinta(facetar(new IcosahedronGeometry(s, 1)), "#9be35c", "#1d8a4b").translate(hasta + sentido * d, y, z));
+    for (const [d, y, z, s] of [[-0.5, 0.25, -0.75, 0.8], [-0.9, -0.05, 0.6, 0.62], [-1.9, 0.25, -0.8, 0.7], [-0.1, 0.1, 0, 0.55]]) piezas.push(pinta(facetar(new IcosahedronGeometry(s, s > 0.7 ? 1 : 0)), "#9be35c", "#1d8a4b").translate(hasta + sentido * d, y, z));
     for (const [d, z] of [[-0.4, 0.75], [-1.5, -0.6], [-0.7, -0.9]]) piezas.push(pinta(new IcosahedronGeometry(0.13, 0), "#ff6fa8").translate(hasta + sentido * d, 0.85, z));
   }
   return juntar(piezas);

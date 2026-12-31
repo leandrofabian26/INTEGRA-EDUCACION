@@ -1,7 +1,7 @@
 /* El cielo, el río, la vía y la selva del Guaviare. */
 import {
   BoxGeometry, BufferAttribute, BufferGeometry, Color, ConeGeometry, CylinderGeometry, DoubleSide, Euler, Group, IcosahedronGeometry, InstancedMesh,
-  Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, PlaneGeometry, Quaternion, RepeatWrapping, SphereGeometry, Vector3,
+  Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, OctahedronGeometry, PlaneGeometry, Quaternion, RepeatWrapping, SphereGeometry, Vector3,
 } from "three";
 import { animalesDeOrilla } from "./personajes";
 import { caricatura, facetar, figura, juntar, lienzo, miembro, palo, pinta, pintado } from "./piezas";
@@ -28,14 +28,14 @@ export function crearCerros() {
     [-34, 17, 17, -148, "#6a50c4", "#c077b8", "#3f8f86"], [27, 15, 13, -146, "#6a50c4", "#c077b8", "#3f8f86"], [76, 22, 21, -148, "#5f48b8", "#b56fb2", "#378378"], [-92, 24, 19, -148, "#5f48b8", "#b56fb2", "#378378"],
   ];
   const piezas = datos.flatMap(([x, ancho, alto, z, sombra, luz, monte], n) => {
-    const roca = new CylinderGeometry(ancho * 0.72, ancho * 1.05, alto + 45, 14, 9), p = roca.attributes.position;
+    const roca = new CylinderGeometry(ancho * 0.72, ancho * 1.05, alto + 45, 12, 5, true), p = roca.attributes.position;
     for (let i = 0; i < p.count; i++) {
       // Cada capa entra o sale un poco, como la piedra gastada.
-      const a = Math.round(((Math.atan2(p.getZ(i), p.getX(i)) + Math.PI) / (Math.PI * 2)) * 14) % 14, piso = Math.round(p.getY(i) / 3);
+      const a = Math.round(((Math.atan2(p.getZ(i), p.getX(i)) + Math.PI) / (Math.PI * 2)) * 12) % 12, piso = Math.round(p.getY(i) / 3);
       const k = 1 + Math.sin(a * 2.3 + n) * 0.09 + Math.sin(piso * 2.1 + n) * 0.045;
       p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k * 0.5);
     }
-    const tapa = new SphereGeometry(ancho * 0.76, 14, 5, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.13, 0.5);
+    const tapa = new SphereGeometry(ancho * 0.76, 12, 3, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.13, 0.5);
     // Bajan mucho más allá del suelo, para que en las bajadas no se vea el vacío.
     return [pinta(roca.translate(x, alto / 2 - 23, z), luz, sombra), pinta(tapa.translate(x, alto - 0.8, z), monte)];
   });
@@ -43,10 +43,10 @@ export function crearCerros() {
 
   const halo = lienzo(128, 128, (c) => {
     const g = c.createRadialGradient(64, 64, 14, 64, 64, 64);
-    g.addColorStop(0, "#fffbe0"); g.addColorStop(0.27, "#fff3b8"); g.addColorStop(0.3, "rgba(255,232,150,.5)"); g.addColorStop(1, "rgba(255,190,140,0)");
+    g.addColorStop(0, "#fffbe0"); g.addColorStop(0.37, "#fff3b8"); g.addColorStop(0.4, "rgba(255,232,150,.5)"); g.addColorStop(1, "rgba(255,190,140,0)");
     c.fillStyle = g; c.fillRect(0, 0, 128, 128);
   });
-  const sol = new Mesh(new PlaneGeometry(66, 66), new MeshBasicMaterial({ map: halo, transparent: true, fog: false, depthWrite: false }));
+  const sol = new Mesh(new PlaneGeometry(48, 48), new MeshBasicMaterial({ map: halo, transparent: true, fog: false, depthWrite: false }));
   sol.position.set(11, 21, -130);
   grupo.add(sol);
   return grupo;
@@ -54,7 +54,7 @@ export function crearCerros() {
 
 export function crearNubes() {
   const lugares: [number, number, number][] = [[-70, 27, 1.2], [-34, 34, 0.9], [16, 32, 1.1], [52, 27, 1.3], [92, 35, 1], [-108, 34, 1.1]];
-  const piezas = lugares.flatMap(([x, y, s], n) => [[-6, 0, 3.4], [-2, 1.4, 4.4], [3, 0.6, 3.9], [7.5, -0.3, 2.7]].map(([dx, dy, r], i) => pinta(new SphereGeometry(r * s, 10, 7).scale(1.25, 0.62, 0.5).translate(x + dx * s, y + dy * s, -140 - (n % 2) * 4 - i * 0.2), "#fffaf2", "#ffb9b0")));
+  const piezas = lugares.flatMap(([x, y, s], n) => [[-6, 0, 3.4], [-2, 1.4, 4.4], [3, 0.6, 3.9], [7.5, -0.3, 2.7]].map(([dx, dy, r], i) => pinta(new SphereGeometry(r * s, 8, 5).scale(1.25, 0.62, 0.5).translate(x + dx * s, y + dy * s, -140 - (n % 2) * 4 - i * 0.2), "#fffaf2", "#ffb9b0")));
   return new Mesh(juntar(piezas), sinNeblina());
 }
 
@@ -188,44 +188,45 @@ function sembrar(g: BufferGeometry, lugares: Lugar[], tonos: string[]) {
 const bulto = (r: number, x: number, y: number, z: number, detalle = 1, alto = 1) => new IcosahedronGeometry(r, detalle).scale(1, alto, 1).translate(x, y, z);
 const TRONCO = "#8f5a36", RAIZ = "#5c3620";
 
-const arbolRedondo = (detalle: number) => juntar([
-  pinta(new CylinderGeometry(0.22, 0.5, 4, 6).translate(0, 2, 0), TRONCO, RAIZ), pinta(palo([0, 2.6, 0], [1.3, 4, 0.5], 0.16, 0.08, 5), TRONCO),
-  pinta(facetar(juntar([bulto(2.2, 0, 5.4, 0), bulto(1.6, 1.6, 4.3, 0.5, detalle), bulto(1.5, -1.5, 4.5, -0.3, detalle)])), "#8be35c", "#16804a"),
+/* Solo la bola grande lleva más caras; las del lado son sencillas. */
+const arbolRedondo = () => juntar([
+  pinta(new CylinderGeometry(0.22, 0.5, 4, 6, 1, true).translate(0, 2, 0), TRONCO, RAIZ), pinta(palo([0, 2.6, 0], [1.3, 4, 0.5], 0.16, 0.08, 5), TRONCO),
+  pinta(facetar(juntar([bulto(2.2, 0, 5.4, 0), bulto(1.7, 1.6, 4.3, 0.5, 0), bulto(1.6, -1.5, 4.5, -0.3, 0)])), "#8be35c", "#16804a"),
 ]);
 /* Ceiba: alta, con raíces como aletas y la copa en pisos. */
 const ceiba = () => juntar([
-  pinta(new CylinderGeometry(0.3, 0.55, 6.4, 7).translate(0, 3.2, 0), "#b98f6c", "#7a5238"),
-  ...[0, 1, 2, 3].map((i) => pinta(new ConeGeometry(0.55, 2.2, 3).scale(1, 1, 0.3).translate(0.55, 1, 0).rotateY((i * Math.PI) / 2), "#a57c5a", "#6b4530")),
-  pinta(facetar(juntar([bulto(3, 0, 7, 0, 1, 0.42), bulto(1.9, 0.5, 8.1, 0.2, 1, 0.5), bulto(1.5, -2, 6.1, 0.8, 1, 0.45)])), "#5fd06a", "#0f6a52"),
+  pinta(new CylinderGeometry(0.3, 0.55, 6.4, 6, 1, true).translate(0, 3.2, 0), "#b98f6c", "#7a5238"),
+  ...[0, 1, 2, 3].map((i) => pinta(new ConeGeometry(0.55, 2.2, 3, 1, true).scale(1, 1, 0.3).translate(0.55, 1, 0).rotateY((i * Math.PI) / 2), "#a57c5a", "#6b4530")),
+  pinta(facetar(juntar([bulto(3, 0, 7, 0, 1, 0.42), bulto(2, 0.5, 8.1, 0.2, 0, 0.5), bulto(1.6, -2, 6.1, 0.8, 0, 0.45)])), "#5fd06a", "#0f6a52"),
 ]);
 /* Guayacán: el tono de cada árbol lo vuelve amarillo o rosado. */
 const florido = () => juntar([
-  pinta(new CylinderGeometry(0.17, 0.4, 3.6, 6).translate(0, 1.8, 0), "#8a6a58", "#54382c"), pinta(palo([0, 2.2, 0], [-1.1, 3.6, 0.3], 0.13, 0.07, 5), "#8a6a58"),
-  pinta(facetar(juntar([bulto(1.8, 0.2, 4.7, 0), bulto(1.3, -1.4, 4, 0.3), bulto(1.2, 1.4, 3.9, -0.3)])), "#ffffff", "#b98a8a"),
+  pinta(new CylinderGeometry(0.17, 0.4, 3.6, 5, 1, true).translate(0, 1.8, 0), "#8a6a58", "#54382c"), pinta(palo([0, 2.2, 0], [-1.1, 3.6, 0.3], 0.13, 0.07, 5), "#8a6a58"),
+  pinta(facetar(juntar([bulto(1.8, 0.2, 4.7, 0), bulto(1.4, -1.4, 4, 0.3, 0), bulto(1.3, 1.4, 3.9, -0.3, 0)])), "#ffffff", "#b98a8a"),
 ]);
 
 /* Una hoja larga que se arquea con su peso. */
 function hojaLarga(largo: number, ancho: number, caida: number) {
-  const g = new ConeGeometry(ancho, largo, 3, 3, true).scale(1, 1, 0.22).translate(0, largo / 2, 0).rotateZ(-Math.PI / 2), p = g.attributes.position;
+  const g = new ConeGeometry(ancho, largo, 3, 2, true).scale(1, 1, 0.22).translate(0, largo / 2, 0).rotateZ(-Math.PI / 2), p = g.attributes.position;
   for (let i = 0; i < p.count; i++) p.setY(i, p.getY(i) + p.getX(i) * 0.35 - p.getX(i) ** 2 * caida);
   g.computeVertexNormals();
   return g;
 }
 const palma = () => juntar([
-  pinta(new CylinderGeometry(0.14, 0.26, 5.4, 6).translate(0, 2.7, 0), "#d3a36c", "#8f6238"),
-  ...[1, 2, 3, 4].map((y) => pinta(new CylinderGeometry(0.25, 0.22, 0.1, 6, 1, true).translate(0, y, 0), "#7d5430")),
+  pinta(new CylinderGeometry(0.14, 0.26, 5.4, 5, 1, true).translate(0, 2.7, 0), "#d3a36c", "#8f6238"),
+  ...[1.2, 2.6, 4].map((y) => pinta(new CylinderGeometry(0.25, 0.22, 0.12, 5, 1, true).translate(0, y, 0), "#7d5430")),
   ...Array.from({ length: 8 }, (_, i) => pinta(hojaLarga(2.9 - (i % 2) * 0.5, 0.42, 0.22).rotateY((i * Math.PI) / 4).translate(0, 5.3 + (i % 2) * 0.22, 0), i % 2 ? "#a4ea5a" : "#5fce55", "#1f8f52")),
-  ...[0, 1, 2].map((i) => pinta(bulto(0.2, Math.cos(i * 2.1) * 0.28, 5.02, Math.sin(i * 2.1) * 0.28, 0), "#ff8a2b")),
+  ...[0, 1, 2].map((i) => pinta(new OctahedronGeometry(0.23).translate(Math.cos(i * 2.1) * 0.28, 5.02, Math.sin(i * 2.1) * 0.28), "#ff8a2b")),
 ]);
-const mata = () => pinta(facetar(juntar([bulto(0.95, 0, 0.35, 0, 1, 0.8), bulto(0.75, 0.85, 0.2, 0.2, 0, 0.8), bulto(0.65, -0.75, 0.2, 0.3, 0, 0.85)])), "#8fe05a", "#1d8a4b");
+const mata = () => pinta(facetar(juntar([bulto(1.05, 0, 0.35, 0, 0, 0.8), bulto(0.75, 0.85, 0.2, 0.2, 0, 0.8), bulto(0.65, -0.75, 0.2, 0.3, 0, 0.85)])), "#8fe05a", "#1d8a4b");
 /* Platanillo: hojas anchas y flor roja con puntas amarillas. */
 const platanillo = () => juntar([
-  ...[0, 1, 2, 3, 4].map((i) => pinta(new SphereGeometry(1, 5, 4).scale(0.3, 0.95, 0.07).translate(0, 0.95, 0).rotateX(0.35 + (i % 2) * 0.25).rotateY(i * 1.26), "#6fdb5a", "#188a4c")),
-  ...[0, 1, 2, 3].map((i) => pinta(new ConeGeometry(0.13, 0.5, 4).rotateZ((i % 2 ? 1 : -1) * 1.15).translate((i % 2 ? -1 : 1) * 0.2, 1.35 + i * 0.22, 0.12), i === 3 ? "#ffd23f" : "#ff3b3b")),
+  ...[0, 1, 2, 3, 4].map((i) => pinta(new SphereGeometry(1, 4, 3).scale(0.32, 0.95, 0.08).translate(0, 0.95, 0).rotateX(0.35 + (i % 2) * 0.25).rotateY(i * 1.26), "#6fdb5a", "#188a4c")),
+  ...[0, 1, 2, 3].map((i) => pinta(new ConeGeometry(0.13, 0.5, 3, 1, true).rotateZ((i % 2 ? 1 : -1) * 1.15).translate((i % 2 ? -1 : 1) * 0.2, 1.35 + i * 0.22, 0.12), i === 3 ? "#ffd23f" : "#ff3b3b")),
 ]);
 /* La flor del Guaviare: motas blancas y rosadas sobre un tallo fino. */
 const florGuaviare = () => juntar([
-  ...[0, 1, 2, 3, 4].map((i) => pinta(new ConeGeometry(0.06, 0.8, 3).translate(0, 0.35, 0).rotateX(0.55).rotateY(i * 1.25), "#7ed957", "#2f9a4c")),
+  ...[0, 1, 2, 3, 4].map((i) => pinta(new ConeGeometry(0.06, 0.8, 3, 1, true).translate(0, 0.35, 0).rotateX(0.55).rotateY(i * 1.25), "#7ed957", "#2f9a4c")),
   ...([[0, 1, 0, 0.2], [0.34, 0.78, 0.1, 0.16], [-0.3, 0.84, 0.16, 0.17]] as const).flatMap(([x, y, z, r]) => [pinta(palo([x * 0.3, 0, z * 0.3], [x, y, z], 0.022, 0.022, 3), "#4fae46"), pinta(facetar(bulto(r * 1.1, x, y, z, 0)), "#ffffff", "#ff6fa8")]),
 ]);
 
@@ -240,9 +241,11 @@ function maloca() {
   ];
 }
 
-/* Un pedazo de selva de 70 m. Se repite para que el camino no termine nunca. */
+/* Un pedazo de selva de 70 m, que se repite para que el camino no termine nunca. Va en dos mitades: así no se dibuja la que ya quedó atrás. */
 export function crearTramo(ligero: boolean) {
   const tramo = new Group();
+  const mitades = [new Group(), new Group()];
+  tramo.add(...mitades);
   // Ruido fijo: la selva se ve igual siempre y no depende de la suerte.
   const r = (i: number) => { const v = Math.sin(i * 127.1) * 43758.5453; return v - Math.floor(v); };
   const redondos: Lugar[] = [], ceibas: Lugar[] = [], floridos: Lugar[] = [], palmas: Lugar[] = [], matas: Lugar[] = [], platanillos: Lugar[] = [], flores: Lugar[] = [], piedras: Lugar[] = [];
@@ -256,15 +259,19 @@ export function crearTramo(ligero: boolean) {
     for (let i = 0; i < 6; i++) palmas.push([lado * (ORILLA + 2.8 + r(base + i + 120) * 2.2), 0.4, -i * 11.6 - r(base + i + 160) * 7, 0.85 + r(base + i + 200) * 0.45]);
     for (let i = 0; i < 18; i += ligero ? 3 : 1) matas.push([lado * (ORILLA + 2.4 + r(base + i + 240) * 5), 0.55, -i * 3.9 - r(base + i + 280) * 3, 0.5 + r(base + i + 320) * 0.7]);
     for (let i = 0; i < 9; i += ligero ? 2 : 1) platanillos.push([lado * (ORILLA + 2.2 + r(base + i + 360) * 2.4), 0.5, -i * 7.8 - r(base + i + 380) * 5, 0.75 + r(base + i + 400) * 0.4]);
-    for (let i = 0; i < 18; i += ligero ? 2 : 1) flores.push([lado * (ORILLA + 1.5 + r(base + i + 420) * 1.6), 0.45, -i * 3.9 - r(base + i + 440) * 3, 0.75 + r(base + i + 460) * 0.45]);
+    for (let i = 0; i < 18; i += ligero ? 2 : 1.5) flores.push([lado * (ORILLA + 1.5 + r(base + i + 420) * 1.6), 0.45, -i * 3.9 - r(base + i + 440) * 3, 0.75 + r(base + i + 460) * 0.45]);
     for (let i = 0; i < 10; i += ligero ? 2 : 1) piedras.push([lado * (ORILLA + 0.75 + r(base + i + 480) * 0.9), 0.22, -i * 7 - r(base + i + 490) * 5, 0.28 + r(base + i + 495) * 0.42]);
   }
-  tramo.add(
-    sembrar(arbolRedondo(ligero ? 0 : 1), redondos, ["#ffffff", "#c9f0d8", "#fff2b8", "#a9dcc8"]), sembrar(ceiba(), ceibas, ["#ffffff", "#d6f5c8"]),
-    sembrar(florido(), floridos, ["#ffc928", "#ff86b8", "#ffb52e", "#d98cff"]), sembrar(palma(), palmas, ["#ffffff", "#e4f7c0"]),
-    sembrar(mata(), matas, ["#ffffff", "#c4f0d0", "#ffe9a0"]), sembrar(platanillo(), platanillos, ["#ffffff"]), sembrar(florGuaviare(), flores, ["#ffffff", "#ffe6f2"]),
-    sembrar(pinta(facetar(bulto(1, 0, 0, 0, 1, 0.7)), "#d3cbd6", "#8d8298"), piedras, ["#ffffff", "#e8d8c8"]),
-  );
+  const plantas: [BufferGeometry, Lugar[], string[]][] = [
+    [arbolRedondo(), redondos, ["#ffffff", "#c9f0d8", "#fff2b8", "#a9dcc8"]], [ceiba(), ceibas, ["#ffffff", "#d6f5c8"]],
+    [florido(), floridos, ["#ffc928", "#ff86b8", "#ffb52e", "#d98cff"]], [palma(), palmas, ["#ffffff", "#e4f7c0"]],
+    [mata(), matas, ["#ffffff", "#c4f0d0", "#ffe9a0"]], [platanillo(), platanillos, ["#ffffff"]], [florGuaviare(), flores, ["#ffffff", "#ffe6f2"]],
+    [pinta(facetar(bulto(1.1, 0, 0, 0, 0, 0.7)), "#d3cbd6", "#8d8298"), piedras, ["#ffffff", "#e8d8c8"]],
+  ];
+  mitades.forEach((mitad, k) => plantas.forEach(([g, lugares, tonos]) => {
+    const suyos = lugares.filter(([, , z]) => (z < -LARGO_TRAMO / 2) === (k === 1));
+    if (suyos.length) mitad.add(sembrar(g, suyos, tonos));
+  }));
 
   // Mural en la roca, con el borde irregular y monte encima.
   const pared = new BoxGeometry(11.5, 7, 3, 8, 5, 1), p = pared.attributes.position;
@@ -275,13 +282,15 @@ export function crearTramo(ligero: boolean) {
   const mural = new Mesh(facetarConDibujo(pared), caricatura({ map: texturaRoca() }));
   mural.position.set(-ORILLA - 7.6, 3.6, -33);
   mural.rotation.y = 0.55;
-  tramo.add(mural);
+  mitades[0].add(mural);
 
   const techo = [-4.6, -2.2, 0.4, 2.8, 4.9].map((x, i) => pinta(facetar(bulto(1.1 + (i % 2) * 0.35, x, 7.1 + Math.sin(x * 0.9) * 0.3, 0, 1, 0.6)), "#8fe05a", "#1d8a4b").rotateY(0.55).translate(-ORILLA - 7.6, 0, -33));
   const casa = juntar(maloca()).rotateY(-0.55).translate(ORILLA + 5.2, 0.7, -58);
   const cerca = [0, 1, 2, 3].map((i) => pinta(palo([ORILLA + 2.3, 0.4, -50 - i * 1.5], [ORILLA + 2.3, 1.5, -50 - i * 1.5], 0.08), "#a8743f"));
   cerca.push(pinta(miembro([ORILLA + 2.3, 1.15, -49.6], [ORILLA + 2.3, 1.15, -55], 0.05), "#c98a4a"));
-  tramo.add(figura(juntar([...techo, casa, ...cerca, ...animalesDeOrilla(ORILLA)])));
+  const { cerca: primeros, lejos: segundos } = animalesDeOrilla(ORILLA);
+  mitades[0].add(figura(juntar([...techo, ...primeros])));
+  mitades[1].add(figura(juntar([casa, ...cerca, ...segundos])));
   return tramo;
 }
 

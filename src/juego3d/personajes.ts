@@ -1,6 +1,6 @@
 /* El niño, la canoa, la bicicleta, el perro y el desconocido. Miran hacia -Z: la cámara los ve de espaldas. */
 import {
-  BoxGeometry, BufferGeometry, CapsuleGeometry, ConeGeometry, CylinderGeometry, ExtrudeGeometry, Group, Mesh, PlaneGeometry, Shape, SphereGeometry,
+  BoxGeometry, BufferGeometry, CapsuleGeometry, ConeGeometry, CylinderGeometry, ExtrudeGeometry, Group, Mesh, OctahedronGeometry, PlaneGeometry, Shape, SphereGeometry,
   TorusGeometry, Vector3,
 } from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
@@ -25,7 +25,7 @@ function estrella(radio: number, x: number, y: number, z: number, color: string)
 /* ---------- canoa ---------- */
 function casco(fuera: string, franja: string, borde: string) {
   const forma = (escala: number) => {
-    const g = new SphereGeometry(1, 18, 7, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2);
+    const g = new SphereGeometry(1, 16, 5, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2);
     const p = g.attributes.position;
     for (let i = 0; i < p.count; i++) {
       const z = p.getZ(i), punta = Math.abs(z) ** 3;
@@ -313,20 +313,22 @@ export function crearPerro() {
 }
 
 /* ---------- animales del paisaje ---------- */
+// Orejas, ojos y hocico: muy pocas caras, porque se ven de lejos.
+const punto = (r: number, x: number, y: number, z: number, color: string, ex = 1, ey = 1, ez = 1) => pinta(new OctahedronGeometry(r).scale(ex, ey, ez).translate(x, y, z), color);
 const chiguiro = () => juntar([
-  pinta(new CapsuleGeometry(0.42, 0.6, 4, 10).rotateX(Math.PI / 2).translate(0, 0.68, 0), "#b9783f", "#8a5228"), bola(0.27, 0, 1.02, -0.68, "#b9783f"),
-  caja(0.36, 0.34, 0.42, 0, 0.98, -0.9, "#a3673a", 0.1), bola(0.06, 0, 1.06, -1.12, "#3a2216", 1.8, 0.8, 0.6),
-  ...LADOS.flatMap((l) => [bola(0.075, l * 0.18, 1.27, -0.58, "#7a4522"), bola(0.045, l * 0.2, 1.1, -0.85, "#1c1420"), ...[-0.36, 0.36].map((z) => pinta(new CylinderGeometry(0.1, 0.09, 0.45, 7).translate(l * 0.22, 0.22, z), "#7a4522"))]),
+  pinta(new CapsuleGeometry(0.42, 0.6, 3, 8).rotateX(Math.PI / 2).translate(0, 0.68, 0), "#b9783f", "#8a5228"), bola(0.27, 0, 1.02, -0.68, "#b9783f"),
+  pinta(new BoxGeometry(0.34, 0.32, 0.42).translate(0, 0.98, -0.9), "#b0713f", "#8a5228"), punto(0.08, 0, 1.06, -1.12, "#3a2216", 1.8, 0.8, 0.6),
+  ...LADOS.flatMap((l) => [punto(0.1, l * 0.18, 1.27, -0.58, "#7a4522"), punto(0.06, l * 0.19, 1.1, -0.85, "#1c1420"), ...[-0.36, 0.36].map((z) => pinta(new CylinderGeometry(0.1, 0.09, 0.45, 5, 1, true).translate(l * 0.22, 0.22, z), "#7a4522"))]),
 ]);
 const garza = () => juntar([
-  bola(0.26, 0, 1.15, 0, BLANCO, 0.8, 0.8, 1.4), pinta(miembro([0, 1.2, -0.28], [0, 1.85, -0.36], 0.07), BLANCO), bola(0.12, 0, 1.95, -0.4, BLANCO),
-  pinta(new ConeGeometry(0.05, 0.42, 6).rotateX(-Math.PI / 2).translate(0, 1.94, -0.7), "#ffb300"), ...LADOS.map((l) => pinta(palo([l * 0.08, 1, 0], [l * 0.08, 0, 0], 0.025), "#3a3340")),
+  bola(0.26, 0, 1.15, 0, BLANCO, 0.8, 0.8, 1.4), pinta(palo([0, 1.15, -0.26], [0, 1.95, -0.38], 0.08, 0.06, 5), BLANCO), bola(0.12, 0, 1.95, -0.4, BLANCO),
+  pinta(new ConeGeometry(0.05, 0.42, 6).rotateX(-Math.PI / 2).translate(0, 1.94, -0.7), "#ffb300"), ...LADOS.map((l) => pinta(palo([l * 0.08, 1, 0], [l * 0.08, 0, 0], 0.03, 0.03, 3), "#3a3340")),
 ]);
-/* Todos quedan en una sola pieza: no se mueven. */
-export const animalesDeOrilla = (orilla: number) => [
-  chiguiro().rotateY(-0.7).translate(orilla + 1.7, 0.42, -14), chiguiro().scale(0.6, 0.6, 0.6).rotateY(-1.5).translate(orilla + 2.7, 0.5, -11.8), chiguiro().scale(0.9, 0.9, 0.9).rotateY(1.2).translate(-orilla - 2.1, 0.48, -52),
-  garza().rotateY(0.9).translate(-orilla - 1.1, 0.25, -21), garza().rotateY(-1.4).translate(orilla + 1.2, 0.28, -41),
-];
+/* No se mueven: se unen con la mitad del paisaje en la que están. */
+export const animalesDeOrilla = (orilla: number) => ({
+  cerca: [chiguiro().rotateY(-0.7).translate(orilla + 1.7, 0.42, -14), chiguiro().scale(0.6, 0.6, 0.6).rotateY(-1.5).translate(orilla + 2.7, 0.5, -11.8), garza().rotateY(0.9).translate(-orilla - 1.1, 0.25, -21)],
+  lejos: [chiguiro().scale(0.9, 0.9, 0.9).rotateY(1.2).translate(-orilla - 2.1, 0.48, -52), garza().rotateY(-1.4).translate(orilla + 1.2, 0.28, -41)],
+});
 
 /* Tonina, el delfín rosado del río Guaviare. */
 export function crearTonina() {
