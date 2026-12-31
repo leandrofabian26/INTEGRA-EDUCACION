@@ -8,7 +8,7 @@ import CampoClave from "@/components/CampoClave";
 import MensajeError from "@/components/MensajeError";
 import PantallaAcceso from "@/components/layout/PantallaAcceso";
 import { palabrasCiberacoso } from "@/content/palabrasCiberacoso";
-import { insignias, insigniasRio, insigniasSelva } from "@/content/insignias";
+import { insignias, insigniasConcurso, insigniasRio, insigniasSelva } from "@/content/insignias";
 import { nivelesRio } from "@/content/rio";
 import { enReloj } from "@/lib/progresos";
 import {
@@ -87,6 +87,8 @@ function PanelDocente() {
       ? `Desconocidos: ${s.puntos} puntos · ${s.superados} de ${nivelesRio.length} niveles superados · insignias: ${s.insignias.length} de ${insigniasRio.length}`
       : s.juego === "datos"
       ? `Mis datos personales: ${s.puntos} puntos · respuestas correctas: ${s.acertadas} de ${s.respondidas} · mejor tiempo: ${enReloj(s.mejorTiempo)} · insignias: ${s.insignias.length} de ${insigniasSelva.length}`
+      : s.juego === "desinformacion"
+      ? `Noticias falsas: ${s.puntos} puntos · respuestas correctas: ${s.acertadas} de ${s.respondidas} · récord: ${s.record} puntos · insignias: ${s.insignias.length} de ${insigniasConcurso.length}`
       : `Ciberacoso: ${s.puntos} puntos · ${s.partida?.encontradas.length ?? 0} de ${palabrasCiberacoso.length} parejas en su juego actual · juegos terminados: ${s.completados} · insignias: ${s.insignias.length} de ${insignias.length}`);
   };
 

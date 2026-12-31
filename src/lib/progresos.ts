@@ -43,4 +43,15 @@ export type ProgresoSelva = {
 };
 export const progresoSelvaVacio = (): ProgresoSelva => ({ puntos: 0, completados: 0, mejorTiempo: 0, respondidas: 0, acertadas: 0, vistas: [], insignias: [] });
 
+export type ProgresoConcurso = {
+  puntos: number;
+  completados: number;   // veces que respondió bien las 15
+  record: number;        // más puntos en una sola partida
+  respondidas: number;
+  acertadas: number;
+  vistas: string[];      // preguntas que ya salieron, para no repetirlas
+  insignias: IdInsignia[];
+};
+export const progresoConcursoVacio = (): ProgresoConcurso => ({ puntos: 0, completados: 0, record: 0, respondidas: 0, acertadas: 0, vistas: [], insignias: [] });
+
 export const enReloj = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;

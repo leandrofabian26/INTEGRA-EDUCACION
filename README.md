@@ -4,8 +4,8 @@ Juegos de ciudadanía digital y autocuidado en línea para niños y niñas de gr
 
 ## Estado
 
-- **Listo:** identidad de la app, acceso de estudiantes, zona del docente, funcionamiento sin internet, puntos, insignias y los juegos de las tres primeras secciones (ciberacoso, desconocidos en los videojuegos y datos personales).
-- **Siguiente:** el juego de la última sección (`src/content/temas.ts`): noticias falsas.
+- **Listo:** identidad de la app, acceso de estudiantes, zona del docente, funcionamiento sin internet, puntos, insignias y los juegos de las cuatro secciones.
+- **Siguiente:** los videos de datos personales y noticias falsas.
 
 ## Niveles
 
@@ -36,6 +36,16 @@ Juego en 2D de un solo nivel (`/juegos/datos`): hay que aguantar 5 minutos mient
 - Enemigos, poderes y dificultad: `src/juego2d/mundo.ts`. No dibuja, así que se puede simular sin pantalla.
 - Dibujos y pantalla: `src/juego2d/dibujos.ts` y `escenaSelva.ts`. Hay un máximo de 130 enemigos (70 en modo ligero) y baja solo si el equipo va lento.
 - Para revisar una parte avanzada, en desarrollo: `/juegos/datos?prueba=200` empieza en el segundo 200.
+
+## ¿Quién quiere ser detective?: noticias falsas
+
+Concurso de preguntas (`/juegos/desinformacion`) basado en los programas de televisión de preguntas y respuestas. Son 15 preguntas por partida, 5 de cada dificultad, con 30 segundos cada una. Al fallar o acabarse el tiempo termina la partida y quedan los puntos del último seguro (preguntas 5 y 10); el estudiante también puede retirarse y llevarse lo ganado.
+
+- Las 35 preguntas, con pista y explicación: `src/content/concurso.ts`. No se repiten hasta que hayan salido todas las de su dificultad.
+- Reglas, premios y ayudas: `src/lib/concurso.ts`. Hay seis ayudas de un solo uso: 50:50, llamada a un amigo, público, cambio de pregunta, doble oportunidad y presentador.
+- El amigo es un robot simulado: no se conecta a ninguna inteligencia artificial. Nunca se equivoca; el público sí, algunas veces, en las preguntas difíciles.
+- El nombre del concursante sale del usuario y se puede cambiar. No se guarda.
+- Personajes (SVG): `src/components/Concursantes.tsx`. Estilos: `src/concurso.css`. No usa motor 3D.
 
 ## Diseño
 

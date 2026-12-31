@@ -157,6 +157,7 @@ export const temas: Tema[] = [
         "Si no estás seguro, no la reenvíes.",
       ],
     },
-    comoSeJuega: "Estamos preparando el juego de este nivel.",
+    comoSeJuega: "Entra a un concurso de televisión y responde 15 preguntas, cada vez más difíciles. Tienes 30 segundos para cada una y 6 ayudas, como el 50:50 y la llamada a un amigo.",
+    juego: "/juegos/desinformacion",
   },
 ];

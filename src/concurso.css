@@ -1,0 +1,56 @@
+/* Concurso de Noticias falsas. Solo se mueve con transform y opacity: es lo más liviano para el equipo. */
+.estudio { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: radial-gradient(ellipse at 50% 30%, #7a2ce0 0%, #3d1599 42%, #180a52 100%); }
+.estudio .rayo { position: absolute; top: -12vh; width: 26vw; height: 105vh; transform-origin: 50% 0; clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%); opacity: 0.32; animation: rayo 7s ease-in-out infinite alternate; }
+.estudio .estrella { position: absolute; border-radius: 50%; background: #fff; animation: titila 2.4s ease-in-out infinite alternate; animation-delay: calc(var(--n) * 0.27s); }
+
+.escenario { position: relative; overflow: hidden; border-radius: 1.5rem; border: 3px solid rgb(255 255 255 / 0.55); background: linear-gradient(180deg, #2a0f7a 0%, #5a22c9 62%, #ff8a3d 62.5%, #d1541d 100%); }
+.escenario .cortina { position: absolute; top: 0; bottom: 38%; width: 13%; background: repeating-linear-gradient(90deg, #e02f5f 0 14px, #a81848 14px 26px); }
+.tarima { position: relative; z-index: 2; background: linear-gradient(180deg, #ffe07a, #ffab2e); border: 3px solid #fff; color: #231942; }
+.publico { position: absolute; inset: auto 0 -10px; display: flex; justify-content: space-between; pointer-events: none; }
+.publico svg { width: 7.5%; min-width: 34px; fill: #1a0b4d; overflow: visible; margin: 0 -4px; }
+.publico.celebra svg { animation: salta 0.4s ease-out calc(var(--n) * 0.07s) 5 alternate; }
+
+.globo { position: relative; background: #fff; color: #231942; border-radius: 1.2rem; }
+.globo::before { content: ""; position: absolute; left: -11px; bottom: 16px; border: 9px solid transparent; border-right-color: #fff; border-left-width: 3px; }
+
+.opcion { transition: transform 0.15s, filter 0.15s; background: linear-gradient(180deg, #3f51f0, #2430b8); color: #fff; border: 3px solid #a9b8ff; }
+.opcion:not(:disabled):hover { transform: translateY(-2px); filter: brightness(1.15); }
+.opcion.elegida { background: linear-gradient(180deg, #ffcf4a, #ff9d1c); color: #231942; border-color: #fff; }
+.opcion.buena { background: linear-gradient(180deg, #14905f, #0a6a45); border-color: #b6ffdb; animation: acierto 0.45s ease-out 2; }
+.opcion.mala { background: linear-gradient(180deg, #c92350, #98113a); border-color: #ffc2d1; animation: falla 0.35s; }
+.opcion.quitada { visibility: hidden; }
+.suspenso .opcion.elegida { animation: titila 0.28s ease-in-out infinite alternate; }
+
+.reloj-aro { transform: rotate(-90deg); transform-origin: center; }
+.reloj.apura { animation: apura 0.5s ease-in-out infinite alternate; }
+
+/* ---------- gestos de los personajes ---------- */
+.personaje { overflow: visible; }
+.personaje .gesto { transform-origin: 50% 100%; transform-box: fill-box; animation: respira 2.6s ease-in-out infinite; }
+.personaje.feliz .gesto { animation: brinca 0.42s ease-out infinite alternate; }
+.personaje.nervioso .gesto { animation: tiembla 0.13s linear infinite alternate; }
+.personaje.triste .gesto { animation: niega 0.9s ease-in-out infinite; }
+.personaje.piensa .gesto { animation: ladea 2.2s ease-in-out infinite alternate; }
+.personaje .parpadea { transform-origin: center; transform-box: fill-box; animation: parpadea 3.7s infinite; }
+.personaje .helice { transform-origin: 100px 23px; animation: helice 1.4s linear infinite; }
+.personaje .foco { animation: titila 0.7s infinite alternate; }
+.personaje .sudor { animation: gotea 0.8s ease-in infinite; }
+.habla .pico { animation: habla 0.17s ease-in-out 9 alternate; }
+
+@keyframes rayo { from { transform: rotate(-14deg); } to { transform: rotate(14deg); } }
+@keyframes titila { to { opacity: 0.35; } }
+@keyframes salta { to { transform: translateY(-16px); } }
+@keyframes acierto { 50% { transform: scale(1.03); filter: brightness(1.35); } }
+@keyframes apura { to { transform: scale(1.12); } }
+@keyframes respira { 50% { transform: scaleY(1.025); } }
+@keyframes brinca { from { transform: translateY(4px) scaleY(0.95); } to { transform: translateY(-15px) rotate(3deg); } }
+@keyframes tiembla { from { transform: translateX(-1.8px); } to { transform: translateX(1.8px); } }
+@keyframes niega { 0%, 100% { transform: rotate(-3.5deg); } 50% { transform: rotate(3.5deg); } }
+@keyframes ladea { from { transform: rotate(-3deg); } to { transform: rotate(4deg); } }
+@keyframes parpadea { 0%, 94%, 100% { transform: none; } 97% { transform: scaleY(0.1); } }
+@keyframes helice { 50% { transform: scaleX(-1); } to { transform: scaleX(1); } }
+@keyframes gotea { from { transform: translateY(-4px); opacity: 1; } to { transform: translateY(20px); opacity: 0; } }
+@keyframes habla { to { transform: translateY(-4px) rotate(-3deg); } }
+
+/* Modo ligero: quedan los gestos cortos de acierto y fallo; se detiene lo que se mueve siempre. */
+.ligero .estudio *, .ligero .personaje.normal .gesto, .ligero .personaje.piensa .gesto, .ligero .parpadea, .ligero .helice { animation: none; }
